@@ -132,6 +132,7 @@ async function askGemini(question, data, env) {
 export default {
   async fetch(request, env, ctx) {
     if (request.method === "GET") {
+      if (env.ASSETS) return env.ASSETS.fetch(request);
       return new Response("AI Radar Telegram Bot Worker is running.", { status: 200 });
     }
     if (request.method !== "POST") {
