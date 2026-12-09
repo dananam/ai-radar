@@ -379,15 +379,15 @@ def generate_daily_summary(data: dict[str, Any], now_utc: str, timeout: int, off
             in_tok, out_tok = int(u.get("prompt_tokens", 0)), int(u.get("completion_tokens", 0))
         else:
             provider = "Google Gemini"
-            model = custom_model or "gemini-3.8-flash"
+            model = custom_model or "gemini-3.5-flash-lite"
             url = f"https://generativelanguage.googleapis.com/v1beta/models/{urllib.parse.quote(model)}:generateContent?key={urllib.parse.quote(gemini_key)}"
             headers = {"Content-Type": "application/json", "User-Agent": USER_AGENT}
             body = json.dumps({
                 "contents": [{"parts": [{"text": prompt}]}],
-                "generationConfig": {"temperature": 0.2, "maxOutputTokens": 450, "responseMimeType": "application/json"},
+                "generationConfig": {"temperature": 0.2, "maxOutputTokens": 650, "responseMimeType": "application/json"},
             }).encode("utf-8")
             req = urllib.request.Request(url, data=body, headers=headers, method="POST")
-            with urllib.request.urlopen(req, timeout=max(timeout, 20)) as resp:
+            with urllib.request.urlopen(req, timeout=max(timeout, 25)) as resp:
                 res = json.loads(resp.read().decode("utf-8"))
             content = res["candidates"][0]["content"]["parts"][0]["text"]
             u = res.get("usageMetadata") or {}
@@ -400,8 +400,13 @@ def generate_daily_summary(data: dict[str, Any], now_utc: str, timeout: int, off
         if not bullets:
             raise ValueError("Empty bullets from LLM")
 
-        # Conservative cost estimate based on ~$0.10/$0.50 (Luna) or ~$0.75/$3.75 (Flash)
-        rate_in, rate_out = (0.75, 3.75) if "flash" in model.lower() else (0.10, 0.50)
+        # Conservative cost estimate per 1M tokens
+        if "flash-lite" in model.lower():
+            rate_in, rate_out = (0.30, 2.50)
+        elif "flash" in model.lower():
+            rate_in, rate_out = (0.75, 3.75)
+        else:
+            rate_in, rate_out = (0.10, 0.50)
         est_cost = round((in_tok * rate_in + out_tok * rate_out) / 1_000_000, 6)
 
         return {
