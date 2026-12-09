@@ -717,6 +717,9 @@ def merge_and_build(offline: bool, timeout: int, extra_out: str | None) -> dict[
 </head>"""
     pages_html = rendered.replace("</head>", standalone_css, 1)
     (DIST_OUT_PATH.parent / "index.html").write_text(pages_html, encoding="utf-8")
+    (DIST_OUT_PATH.parent / "data.json").write_text(
+        json.dumps(data, ensure_ascii=False), encoding="utf-8"
+    )
 
     if extra_out:
         out_path = Path(extra_out).expanduser().resolve()

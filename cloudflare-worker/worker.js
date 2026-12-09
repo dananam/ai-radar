@@ -1,0 +1,180 @@
+/**
+ * AI & Cyber Security Radar — 24/7 Serverless Telegram Q&A Bot (Cloudflare Worker)
+ *
+ * Free tier: 100,000 requests/day on Cloudflare Workers (always-on, zero server maintenance).
+ *
+ * Secrets to set via `wrangler secret put` or Cloudflare Dashboard:
+ *   - TELEGRAM_BOT_TOKEN
+ *   - GEMINI_API_KEY
+ *   - ALLOWED_CHAT_ID   (optional: restrict replies to your own Telegram chat ID)
+ *   - WEBHOOK_SECRET    (optional: secret token verified via X-Telegram-Bot-Api-Secret-Token)
+ */
+
+const DEFAULT_DATA_URL = "https://dananam.github.io/ai-radar/data.json";
+const DEFAULT_MODEL = "gemini-3.5-flash-lite";
+
+function escHtml(s) {
+  return String(s || "").replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]));
+}
+
+async function sendTelegram(token, chatId, text, parseMode = null) {
+  const payload = { chat_id: chatId, text: text.slice(0, 4000), disable_web_page_preview: true };
+  if (parseMode) payload.parse_mode = parseMode;
+  await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload),
+  });
+}
+
+function buildContext(data) {
+  const meta = data.meta || {};
+  const brief = data.dailySummary || {};
+  const models = (data.models || [])
+    .map(
+      (m) =>
+        `- ${m.name} (${m.provider}, ${m.tier}${m.openWeight ? ", Open " + (m.license || "") : ""}): intel=${m.intelligence}, $${m.input}/$${m.output} per 1M, ctx=${m.contextK}K | ${(m.abilities || "").slice(0, 120)}`
+    )
+    .join("\n");
+  const platforms = (data.platformUpdates || [])
+    .map((u) => `- [${u.platform} | ${u.date}] ${u.title}: ${(u.summary || "").slice(0, 150)}`)
+    .join("\n");
+  const news = (data.news || [])
+    .slice(0, 25)
+    .map((n) => `- [${n.date} | ${n.source}] ${n.title}: ${(n.summary || "").slice(0, 140)} (${n.url || ""})`)
+    .join("\n");
+  const incidents = (data.incidents || [])
+    .slice(0, 30)
+    .map(
+      (i) =>
+        `- [${i.severity} | ${i.platform} | ${i.date}] ${i.id} - ${i.title}: ${(i.summary || "").slice(0, 140)} | Action: ${(i.action || "").slice(0, 110)}`
+    )
+    .join("\n");
+  const deadlines = (data.deadlines || []).map((d) => `- ${d.date} (${d.vendor}): ${d.text}`).join("\n");
+
+  return [
+    `LAST UPDATED (UTC): ${meta.lastUpdatedUtc || "unknown"}`,
+    `DAILY BRIEF: ${brief.headline || ""}`,
+    (brief.bullets || []).map((b) => `- ${b}`).join("\n"),
+    `MODELS & LIVE PRICING:\n${models}`,
+    `PLATFORM UPDATES:\n${platforms}`,
+    `LATEST AI NEWS:\n${news}`,
+    `SECURITY INCIDENTS (HKCERT / CISA KEV / AI CVES):\n${incidents}`,
+    `UPCOMING DEADLINES:\n${deadlines}`,
+  ].join("\n\n");
+}
+
+function handleCommand(text, data) {
+  const cmd = text.split(/\s+/)[0].split("@")[0].toLowerCase();
+  if (cmd === "/start" || cmd === "/help") {
+    return (
+      "📡 <b>AI &amp; Cyber Security Radar Bot</b>\n\n" +
+      "Ask me anything about today's AI models, pricing, Copilot/Gemini/Grok updates, or Hong Kong &amp; Global security incidents!\n\n" +
+      "<b>Quick Commands:</b>\n" +
+      "/brief — Today's AI Executive Brief\n" +
+      "/hk — Latest Hong Kong (HKCERT) alerts\n" +
+      "/kev — Latest Global CISA KEV exploited CVEs\n" +
+      "/models — Top AI models &amp; live API prices\n\n" +
+      "<b>Example questions:</b>\n" +
+      "• <i>Summarize today's HK security alerts</i>\n" +
+      "• <i>Which AI model has the best price/performance?</i>\n" +
+      "• <i>Any critical Microsoft Copilot or MCP CVEs?</i>"
+    );
+  }
+  if (cmd === "/brief") {
+    const b = data.dailySummary || {};
+    return [
+      `<b>🧠 ${escHtml(b.headline || "Daily Brief")}</b>`,
+      `<i>Risk: ${escHtml(b.riskLevel || "Elevated")}</i>`,
+      "",
+      ...(b.bullets || []).map((x) => `• ${escHtml(x)}`),
+      '\n🔗 <a href="https://dananam.github.io/ai-radar/">Open Live Dashboard</a>',
+    ].join("\n");
+  }
+  if (cmd === "/hk") {
+    const items = (data.incidents || []).filter((i) => i.platform === "Hong Kong (HKCERT)").slice(0, 6);
+    if (!items.length) return "No Hong Kong (HKCERT) advisories found.";
+    return ["<b>🇭🇰 Latest Hong Kong (HKCERT) Advisories</b>", "", ...items.map((i) => `• <b>[${escHtml(i.severity)}]</b> (${escHtml(i.date)}) ${escHtml(i.title)}`)].join("\n");
+  }
+  if (cmd === "/kev") {
+    const items = (data.incidents || []).filter((i) => i.platform === "Global (CISA KEV)").slice(0, 6);
+    if (!items.length) return "No CISA KEV items found.";
+    return ["<b>🌍 Latest Global Actively Exploited (CISA KEV)</b>", "", ...items.map((i) => `• <b>${escHtml(i.id)}</b> (${escHtml(i.date)}) ${escHtml(i.title)}`)].join("\n");
+  }
+  if (cmd === "/models") {
+    const top = [...(data.models || [])].sort((a, b) => (b.intelligence || 0) - (a.intelligence || 0)).slice(0, 8);
+    return ["<b>🤖 Top AI Models &amp; Live API Prices ($/1M)</b>", "", ...top.map((m) => `• <b>${escHtml(m.name)}</b> — Intel ${m.intelligence} | $${m.input} in / $${m.output} out`)].join("\n");
+  }
+  return null;
+}
+
+async function askGemini(question, data, env) {
+  const model = env.GEMINI_MODEL || DEFAULT_MODEL;
+  const prompt =
+    "You are the AI & Cyber Security Radar Telegram assistant. Answer concisely and accurately using ONLY the live radar data below. " +
+    "Use plain text or simple bullets (no Markdown tables). Cite dates, CVE IDs, prices, or sources where relevant. Keep under 1,600 characters.\n\n" +
+    `=== LIVE RADAR DATA ===\n${buildContext(data)}\n\n=== USER QUESTION ===\n${question}`;
+
+  const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(env.GEMINI_API_KEY)}`;
+  const resp = await fetch(url, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      contents: [{ parts: [{ text: prompt }] }],
+      generationConfig: { temperature: 0.25, maxOutputTokens: 700 },
+    }),
+  });
+  if (!resp.ok) throw new Error(`Gemini HTTP ${resp.status}`);
+  const json = await resp.json();
+  return json.candidates?.[0]?.content?.parts?.[0]?.text?.trim() || "No response generated.";
+}
+
+export default {
+  async fetch(request, env, ctx) {
+    if (request.method === "GET") {
+      return new Response("AI Radar Telegram Bot Worker is running.", { status: 200 });
+    }
+    if (request.method !== "POST") {
+      return new Response("Method not allowed", { status: 405 });
+    }
+    if (env.WEBHOOK_SECRET) {
+      const hdr = request.headers.get("X-Telegram-Bot-Api-Secret-Token");
+      if (hdr !== env.WEBHOOK_SECRET) return new Response("Unauthorized", { status: 401 });
+    }
+
+    const update = await request.json();
+    const msg = update?.message;
+    const chatId = msg?.chat?.id ? String(msg.chat.id) : null;
+    const text = (msg?.text || "").trim();
+
+    if (!chatId || !text) return new Response("OK", { status: 200 });
+    if (env.ALLOWED_CHAT_ID && chatId !== String(env.ALLOWED_CHAT_ID).trim()) {
+      return new Response("OK", { status: 200 });
+    }
+
+    ctx.waitUntil(
+      (async () => {
+        try {
+          const dataResp = await fetch(env.RADAR_DATA_URL || DEFAULT_DATA_URL, { cf: { cacheTtl: 300 } });
+          const data = await dataResp.json();
+          const cmdReply = text.startsWith("/") ? handleCommand(text, data) : null;
+          if (cmdReply) {
+            await sendTelegram(env.TELEGRAM_BOT_TOKEN, chatId, cmdReply, "HTML");
+          } else {
+            await fetch(`https://api.telegram.org/bot${env.TELEGRAM_BOT_TOKEN}/sendChatAction`, {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ chat_id: chatId, action: "typing" }),
+            });
+            const answer = await askGemini(text, data, env);
+            await sendTelegram(env.TELEGRAM_BOT_TOKEN, chatId, answer);
+          }
+        } catch (err) {
+          await sendTelegram(env.TELEGRAM_BOT_TOKEN, chatId, `Error answering your question: ${err.message}`);
+        }
+      })()
+    );
+
+    return new Response("OK", { status: 200 });
+  },
+};

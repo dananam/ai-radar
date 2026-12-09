@@ -1,0 +1,7 @@
+name = "ai-radar-telegram-bot"
+main = "worker.js"
+compatibility_date = "2026-12-01"
+
+[vars]
+RADAR_DATA_URL = "https://dananam.github.io/ai-radar/data.json"
+GEMINI_MODEL = "gemini-3.5-flash-lite"

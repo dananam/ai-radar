@@ -68,3 +68,32 @@ By default, the daily refresh runs at **0 tokens** using an automatic extractive
    - `GEMINI_API_KEY` (defaults to `gemini-3.8-flash`, free tier or ~\$0.002/day)
 3. *(Optional)* Add a repository variable `AI_RADAR_MODEL` if you want to override the default model (for example `deepseek/deepseek-v4.1-flash` or `anthropic/claude-haiku-5.5`).
 
+## Interactive Telegram Q&A Chatbot
+
+Ask your Telegram bot natural-language questions about today's AI news, model pricing, Hong Kong (HKCERT) alerts, and Global (CISA KEV) CVEs, or use quick commands (`/brief`, `/hk`, `/kev`, `/models`).
+
+### Option 1 — Free 24/7 Serverless Cloud (Cloudflare Workers, Recommended)
+1. Install Wrangler or use the Cloudflare Dashboard (`Workers & Pages → Create Worker` and paste `cloudflare-worker/worker.js`).
+2. Add secrets:
+   ```bash
+   cd cloudflare-worker
+   npx wrangler secret put TELEGRAM_BOT_TOKEN
+   npx wrangler secret put GEMINI_API_KEY
+   npx wrangler secret put ALLOWED_CHAT_ID
+   npx wrangler deploy
+   ```
+3. Register the Telegram webhook once (replace `<TOKEN>` and `<WORKER_URL>`):
+   ```bash
+   curl -X POST "https://api.telegram.org/bot<TOKEN>/setWebhook" \
+     -d "url=https://<WORKER_URL>"
+   ```
+
+### Option 2 — Local / Always-On VM (Zero Dependencies)
+```bash
+export TELEGRAM_BOT_TOKEN="your-bot-token"
+export GEMINI_API_KEY="your-gemini-key"
+export TELEGRAM_CHAT_ID="your-chat-id"   # optional allowlist
+python3 telegram_bot.py
+```
+
+

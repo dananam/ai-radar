@@ -2,7 +2,7 @@
   "meta": {
     "title": "Global AI Technology, News & Security Radar",
     "snapshotDate": "2026-12-08",
-    "lastUpdatedUtc": "2026-12-09T08:37:09Z",
+    "lastUpdatedUtc": "2026-12-09T08:53:41Z",
     "sourceMode": "live-merged",
     "liveSources": [
       {
@@ -720,7 +720,7 @@
   ],
   "news": [
     {
-      "id": "rss-97260348",
+      "id": "rss-33747288",
       "date": "2026-12-09",
       "category": "Models & Research",
       "source": "ArXiv cs.AI Research",
@@ -730,7 +730,7 @@
       "live": true
     },
     {
-      "id": "rss-802375258",
+      "id": "rss-809461968",
       "date": "2026-12-09",
       "category": "Models & Research",
       "source": "ArXiv cs.AI Research",
@@ -740,7 +740,7 @@
       "live": true
     },
     {
-      "id": "rss-33756436",
+      "id": "rss-378767101",
       "date": "2026-12-09",
       "category": "Models & Research",
       "source": "ArXiv cs.AI Research",
@@ -750,7 +750,7 @@
       "live": true
     },
     {
-      "id": "rss-742841176",
+      "id": "rss-705755323",
       "date": "2026-12-09",
       "category": "Models & Research",
       "source": "ArXiv cs.AI Research",
@@ -760,7 +760,7 @@
       "live": true
     },
     {
-      "id": "rss-502911495",
+      "id": "rss-111596372",
       "date": "2026-12-09",
       "category": "Models & Research",
       "source": "ArXiv cs.AI Research",
@@ -770,7 +770,7 @@
       "live": true
     },
     {
-      "id": "rss-663019522",
+      "id": "rss-699897886",
       "date": "2026-12-08",
       "category": "Models & Research",
       "source": "OpenAI News",
@@ -780,7 +780,7 @@
       "live": true
     },
     {
-      "id": "rss-925253611",
+      "id": "rss-12477381",
       "date": "2026-12-08",
       "category": "Models & Research",
       "source": "OpenAI News",
@@ -790,7 +790,7 @@
       "live": true
     },
     {
-      "id": "rss-683268541",
+      "id": "rss-852353836",
       "date": "2026-12-08",
       "category": "Models & Research",
       "source": "OpenAI News",
@@ -800,7 +800,7 @@
       "live": true
     },
     {
-      "id": "rss-70706398",
+      "id": "rss-560771270",
       "date": "2026-12-08",
       "category": "Models & Research",
       "source": "Google AI Blog",
@@ -810,7 +810,7 @@
       "live": true
     },
     {
-      "id": "rss-95319650",
+      "id": "rss-412831118",
       "date": "2026-12-08",
       "category": "Models & Research",
       "source": "Google AI Blog",
@@ -820,7 +820,7 @@
       "live": true
     },
     {
-      "id": "rss-46144326",
+      "id": "rss-906071308",
       "date": "2026-12-08",
       "category": "Agents & Products",
       "source": "AWS Machine Learning & Bedrock",
@@ -830,7 +830,7 @@
       "live": true
     },
     {
-      "id": "rss-778151311",
+      "id": "rss-636940899",
       "date": "2026-12-08",
       "category": "Agents & Products",
       "source": "AWS Machine Learning & Bedrock",
@@ -840,7 +840,7 @@
       "live": true
     },
     {
-      "id": "rss-943921795",
+      "id": "rss-925361305",
       "date": "2026-12-08",
       "category": "Agents & Products",
       "source": "AWS Machine Learning & Bedrock",
@@ -850,7 +850,7 @@
       "live": true
     },
     {
-      "id": "rss-499229924",
+      "id": "rss-77863703",
       "date": "2026-12-08",
       "category": "Agents & Products",
       "source": "AWS Machine Learning & Bedrock",
@@ -860,7 +860,7 @@
       "live": true
     },
     {
-      "id": "rss-688521419",
+      "id": "rss-351581720",
       "date": "2026-12-08",
       "category": "Chips & Open Source",
       "source": "Hugging Face Blog",
@@ -870,7 +870,7 @@
       "live": true
     },
     {
-      "id": "rss-205817075",
+      "id": "rss-201892380",
       "date": "2026-12-08",
       "category": "Chips & Open Source",
       "source": "Hugging Face Blog",
@@ -880,7 +880,7 @@
       "live": true
     },
     {
-      "id": "rss-135872124",
+      "id": "rss-783513789",
       "date": "2026-12-08",
       "category": "Agents & Products",
       "source": "Simon Willison (AI Eng)",
@@ -890,7 +890,7 @@
       "live": true
     },
     {
-      "id": "rss-108045741",
+      "id": "rss-811725672",
       "date": "2026-12-08",
       "category": "Agents & Products",
       "source": "Simon Willison (AI Eng)",
@@ -900,7 +900,7 @@
       "live": true
     },
     {
-      "id": "rss-845958333",
+      "id": "rss-627498519",
       "date": "2026-12-08",
       "category": "Models & Research",
       "source": "The Decoder",
@@ -910,7 +910,7 @@
       "live": true
     },
     {
-      "id": "rss-527487592",
+      "id": "rss-786129429",
       "date": "2026-12-08",
       "category": "Models & Research",
       "source": "The Decoder",
@@ -920,7 +920,7 @@
       "live": true
     },
     {
-      "id": "rss-870859538",
+      "id": "rss-445762960",
       "date": "2026-12-08",
       "category": "Models & Research",
       "source": "The Decoder",
@@ -930,7 +930,7 @@
       "live": true
     },
     {
-      "id": "rss-72853777",
+      "id": "rss-836278224",
       "date": "2026-12-08",
       "category": "Models & Research",
       "source": "The Decoder",
@@ -940,7 +940,7 @@
       "live": true
     },
     {
-      "id": "rss-428923344",
+      "id": "rss-367064517",
       "date": "2026-12-08",
       "category": "Models & Research",
       "source": "The Decoder",
@@ -950,7 +950,7 @@
       "live": true
     },
     {
-      "id": "rss-318010912",
+      "id": "rss-406266506",
       "date": "2026-12-08",
       "category": "Security & Policy",
       "source": "BleepingComputer (AI Security)",
@@ -960,7 +960,7 @@
       "live": true
     },
     {
-      "id": "rss-528751619",
+      "id": "rss-985216881",
       "date": "2026-12-08",
       "category": "Security & Policy",
       "source": "BleepingComputer (AI Security)",
@@ -970,7 +970,7 @@
       "live": true
     },
     {
-      "id": "rss-801355277",
+      "id": "rss-296110644",
       "date": "2026-12-07",
       "category": "Models & Research",
       "source": "Google AI Blog",
@@ -980,7 +980,7 @@
       "live": true
     },
     {
-      "id": "rss-85614710",
+      "id": "rss-650265154",
       "date": "2026-12-07",
       "category": "Agents & Products",
       "source": "AWS Machine Learning & Bedrock",
@@ -990,7 +990,7 @@
       "live": true
     },
     {
-      "id": "rss-496881530",
+      "id": "rss-952461969",
       "date": "2026-12-07",
       "category": "Models & Research",
       "source": "Meta AI / Engineering",
@@ -1000,7 +1000,7 @@
       "live": true
     },
     {
-      "id": "rss-471057172",
+      "id": "rss-527095727",
       "date": "2026-12-07",
       "category": "Chips & Open Source",
       "source": "Hugging Face Blog",
@@ -1010,7 +1010,7 @@
       "live": true
     },
     {
-      "id": "rss-393072456",
+      "id": "rss-278818903",
       "date": "2026-12-07",
       "category": "Agents & Products",
       "source": "Simon Willison (AI Eng)",
@@ -1020,7 +1020,7 @@
       "live": true
     },
     {
-      "id": "rss-133189389",
+      "id": "rss-750622490",
       "date": "2026-12-07",
       "category": "Agents & Products",
       "source": "Simon Willison (AI Eng)",
@@ -1030,7 +1030,7 @@
       "live": true
     },
     {
-      "id": "rss-172431078",
+      "id": "rss-263860817",
       "date": "2026-12-07",
       "category": "Agents & Products",
       "source": "Simon Willison (AI Eng)",
@@ -1040,7 +1040,7 @@
       "live": true
     },
     {
-      "id": "rss-623489048",
+      "id": "rss-192854255",
       "date": "2026-12-05",
       "category": "Models & Research",
       "source": "OpenAI News",
@@ -1050,7 +1050,7 @@
       "live": true
     },
     {
-      "id": "rss-198113937",
+      "id": "rss-490160584",
       "date": "2026-12-04",
       "category": "Models & Research",
       "source": "OpenAI News",
@@ -1060,7 +1060,7 @@
       "live": true
     },
     {
-      "id": "rss-526541885",
+      "id": "rss-271341596",
       "date": "2026-12-04",
       "category": "Models & Research",
       "source": "Meta AI / Engineering",
@@ -1990,23 +1990,23 @@
     }
   ],
   "dailySummary": {
-    "mode": "ai",
-    "provider": "Google Gemini",
-    "model": "gemini-3.5-flash-lite",
-    "generatedUtc": "2026-12-09T08:37:09Z",
-    "riskLevel": "High",
-    "headline": "AI Security Alert: Critical NVIDIA and Microsoft Vulnerabilities Exploited as Industry Expands Agentic Tools",
+    "mode": "extractive-fallback",
+    "reason": "LLM call failed (HTTPError)",
+    "generatedUtc": "2026-12-09T08:53:41Z",
+    "riskLevel": "Elevated",
+    "headline": "Daily AI Radar synced 43 news stories, 23 models, and 44 security advisories.",
     "bullets": [
-      "Models & Pricing: Claude Fable 5.2 and GPT-6.2 Astra lead pricing tiers at $8.0/$40.0 per 1M tokens, while AWS introduces real-time world model inference on EC2 P6-B200.",
-      "Platforms & Agents: Enterprise adoption surges with Perplexity integrating GPT-6 Astra/Sol via Codex and Daybreak, and advanced hardware design agents improving RTL and circuit verification.",
-      "Hong Kong & Global Incidents: HKCERT highlights critical exploits in NVIDIA drivers leading to hypervisor breaches, alongside CISA KEV alerts for actively exploited Microsoft Azure and Exchange flaws.",
-      "Immediate Action/Watch: Patch December Microsoft and Adobe updates immediately, audit Azure API authorizations, and monitor growing risks from automated AI cyberattack tools like ARTEX."
+      "Top News: Trustworthy LLMs for Healthcare: Benchmarking Clinical Safety, Empathy, and Sycophancy (ArXiv cs.AI Research).",
+      "Models & Pricing: Claude Fable 5.2 leads intelligence (65.0); 22 of 23 tracked models refreshed with live API rates.",
+      "Security Posture: 8 Critical and 44 total AI advisories tracked; latest highlight is HKCERT-20261209-B1 (Hong Kong (HKCERT)).",
+      "Action Watch: OpenAI retires Custom GPTs (Dec 11) & GPT-5.6 (Dec 23); Gemini 3.8 Flash doubles Jan 1; Google Workspace enforces MCP-only Feb 1."
     ],
+    "model": null,
     "usage": {
-      "promptTokens": 1715,
-      "completionTokens": 218,
-      "totalTokens": 1933,
-      "estimatedCostUsd": 0.001059
+      "promptTokens": 0,
+      "completionTokens": 0,
+      "totalTokens": 0,
+      "estimatedCostUsd": 0.0
     }
   }
 }
