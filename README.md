@@ -28,19 +28,19 @@ Outputs:
 
 ## Automate Daily / Hourly Updates
 
-### Option A: Linux / macOS Cron (every 6 hours)
+### Option A: Linux / macOS Cron (daily at 08:45 HKT / 00:45 UTC)
 ```cron
-0 */6 * * * /usr/bin/python3 /home/antigravity/ai-radar/fetch_updates.py >> /home/antigravity/ai-radar/sync.log 2>&1
+45 0 * * * /usr/bin/python3 /home/antigravity/ai-radar/fetch_updates.py >> /home/antigravity/ai-radar/sync.log 2>&1
 ```
 
 ### Option B: GitHub Actions + GitHub Pages
-Save as `.github/workflows/update-radar.yml`:
+Already configured in `.github/workflows/update-radar.yml` to run daily at **08:45 HKT (00:45 UTC)**:
 
 ```yaml
 name: Refresh AI Radar
 on:
   schedule:
-    - cron: "0 */6 * * *"
+    - cron: "45 0 * * *"
   workflow_dispatch:
 
 jobs:
