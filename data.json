@@ -2,7 +2,7 @@
   "meta": {
     "title": "Global AI Technology, News & Security Radar",
     "snapshotDate": "2026-12-08",
-    "lastUpdatedUtc": "2026-12-09T07:10:31Z",
+    "lastUpdatedUtc": "2026-12-09T08:37:09Z",
     "sourceMode": "live-merged",
     "liveSources": [
       {
@@ -15,6 +15,18 @@
         "name": "NVD AI CVE Feed (v2.0)",
         "ok": true,
         "count": 13,
+        "status": "ok"
+      },
+      {
+        "name": "Global CISA KEV (Actively Exploited)",
+        "ok": true,
+        "count": 8,
+        "status": "ok"
+      },
+      {
+        "name": "Hong Kong HKCERT (Bulletins & News)",
+        "ok": true,
+        "count": 10,
         "status": "ok"
       },
       {
@@ -583,8 +595,8 @@
       ],
       "release": "Dec 2026",
       "intelligence": 36.0,
-      "input": 0.06,
-      "output": 0.36,
+      "input": 0.024,
+      "output": 0.144,
       "contextK": 1000,
       "cacheReadMult": 0.15,
       "batchDiscount": 0.0,
@@ -708,7 +720,7 @@
   ],
   "news": [
     {
-      "id": "rss-101564542",
+      "id": "rss-97260348",
       "date": "2026-12-09",
       "category": "Models & Research",
       "source": "ArXiv cs.AI Research",
@@ -718,7 +730,7 @@
       "live": true
     },
     {
-      "id": "rss-279415874",
+      "id": "rss-802375258",
       "date": "2026-12-09",
       "category": "Models & Research",
       "source": "ArXiv cs.AI Research",
@@ -728,7 +740,7 @@
       "live": true
     },
     {
-      "id": "rss-381491256",
+      "id": "rss-33756436",
       "date": "2026-12-09",
       "category": "Models & Research",
       "source": "ArXiv cs.AI Research",
@@ -738,7 +750,7 @@
       "live": true
     },
     {
-      "id": "rss-369655325",
+      "id": "rss-742841176",
       "date": "2026-12-09",
       "category": "Models & Research",
       "source": "ArXiv cs.AI Research",
@@ -748,7 +760,7 @@
       "live": true
     },
     {
-      "id": "rss-35549661",
+      "id": "rss-502911495",
       "date": "2026-12-09",
       "category": "Models & Research",
       "source": "ArXiv cs.AI Research",
@@ -758,7 +770,7 @@
       "live": true
     },
     {
-      "id": "rss-152678147",
+      "id": "rss-663019522",
       "date": "2026-12-08",
       "category": "Models & Research",
       "source": "OpenAI News",
@@ -768,7 +780,7 @@
       "live": true
     },
     {
-      "id": "rss-387374054",
+      "id": "rss-925253611",
       "date": "2026-12-08",
       "category": "Models & Research",
       "source": "OpenAI News",
@@ -778,7 +790,7 @@
       "live": true
     },
     {
-      "id": "rss-193897571",
+      "id": "rss-683268541",
       "date": "2026-12-08",
       "category": "Models & Research",
       "source": "OpenAI News",
@@ -788,7 +800,7 @@
       "live": true
     },
     {
-      "id": "rss-941475806",
+      "id": "rss-70706398",
       "date": "2026-12-08",
       "category": "Models & Research",
       "source": "Google AI Blog",
@@ -798,7 +810,7 @@
       "live": true
     },
     {
-      "id": "rss-630669131",
+      "id": "rss-95319650",
       "date": "2026-12-08",
       "category": "Models & Research",
       "source": "Google AI Blog",
@@ -808,7 +820,7 @@
       "live": true
     },
     {
-      "id": "rss-470309851",
+      "id": "rss-46144326",
       "date": "2026-12-08",
       "category": "Agents & Products",
       "source": "AWS Machine Learning & Bedrock",
@@ -818,7 +830,7 @@
       "live": true
     },
     {
-      "id": "rss-164096720",
+      "id": "rss-778151311",
       "date": "2026-12-08",
       "category": "Agents & Products",
       "source": "AWS Machine Learning & Bedrock",
@@ -828,7 +840,7 @@
       "live": true
     },
     {
-      "id": "rss-271177091",
+      "id": "rss-943921795",
       "date": "2026-12-08",
       "category": "Agents & Products",
       "source": "AWS Machine Learning & Bedrock",
@@ -838,7 +850,7 @@
       "live": true
     },
     {
-      "id": "rss-866457213",
+      "id": "rss-499229924",
       "date": "2026-12-08",
       "category": "Agents & Products",
       "source": "AWS Machine Learning & Bedrock",
@@ -848,7 +860,7 @@
       "live": true
     },
     {
-      "id": "rss-245722280",
+      "id": "rss-688521419",
       "date": "2026-12-08",
       "category": "Chips & Open Source",
       "source": "Hugging Face Blog",
@@ -858,7 +870,7 @@
       "live": true
     },
     {
-      "id": "rss-151309283",
+      "id": "rss-205817075",
       "date": "2026-12-08",
       "category": "Chips & Open Source",
       "source": "Hugging Face Blog",
@@ -868,7 +880,7 @@
       "live": true
     },
     {
-      "id": "rss-862847983",
+      "id": "rss-135872124",
       "date": "2026-12-08",
       "category": "Agents & Products",
       "source": "Simon Willison (AI Eng)",
@@ -878,7 +890,7 @@
       "live": true
     },
     {
-      "id": "rss-242765124",
+      "id": "rss-108045741",
       "date": "2026-12-08",
       "category": "Agents & Products",
       "source": "Simon Willison (AI Eng)",
@@ -888,7 +900,7 @@
       "live": true
     },
     {
-      "id": "rss-717208832",
+      "id": "rss-845958333",
       "date": "2026-12-08",
       "category": "Models & Research",
       "source": "The Decoder",
@@ -898,7 +910,7 @@
       "live": true
     },
     {
-      "id": "rss-699083536",
+      "id": "rss-527487592",
       "date": "2026-12-08",
       "category": "Models & Research",
       "source": "The Decoder",
@@ -908,7 +920,7 @@
       "live": true
     },
     {
-      "id": "rss-629981997",
+      "id": "rss-870859538",
       "date": "2026-12-08",
       "category": "Models & Research",
       "source": "The Decoder",
@@ -918,7 +930,7 @@
       "live": true
     },
     {
-      "id": "rss-709453071",
+      "id": "rss-72853777",
       "date": "2026-12-08",
       "category": "Models & Research",
       "source": "The Decoder",
@@ -928,7 +940,7 @@
       "live": true
     },
     {
-      "id": "rss-709321368",
+      "id": "rss-428923344",
       "date": "2026-12-08",
       "category": "Models & Research",
       "source": "The Decoder",
@@ -938,7 +950,7 @@
       "live": true
     },
     {
-      "id": "rss-506701862",
+      "id": "rss-318010912",
       "date": "2026-12-08",
       "category": "Security & Policy",
       "source": "BleepingComputer (AI Security)",
@@ -948,7 +960,7 @@
       "live": true
     },
     {
-      "id": "rss-553743175",
+      "id": "rss-528751619",
       "date": "2026-12-08",
       "category": "Security & Policy",
       "source": "BleepingComputer (AI Security)",
@@ -958,7 +970,7 @@
       "live": true
     },
     {
-      "id": "rss-796870896",
+      "id": "rss-801355277",
       "date": "2026-12-07",
       "category": "Models & Research",
       "source": "Google AI Blog",
@@ -968,7 +980,7 @@
       "live": true
     },
     {
-      "id": "rss-755457461",
+      "id": "rss-85614710",
       "date": "2026-12-07",
       "category": "Agents & Products",
       "source": "AWS Machine Learning & Bedrock",
@@ -978,7 +990,7 @@
       "live": true
     },
     {
-      "id": "rss-898371120",
+      "id": "rss-496881530",
       "date": "2026-12-07",
       "category": "Models & Research",
       "source": "Meta AI / Engineering",
@@ -988,7 +1000,7 @@
       "live": true
     },
     {
-      "id": "rss-812335246",
+      "id": "rss-471057172",
       "date": "2026-12-07",
       "category": "Chips & Open Source",
       "source": "Hugging Face Blog",
@@ -998,7 +1010,7 @@
       "live": true
     },
     {
-      "id": "rss-178878822",
+      "id": "rss-393072456",
       "date": "2026-12-07",
       "category": "Agents & Products",
       "source": "Simon Willison (AI Eng)",
@@ -1008,7 +1020,7 @@
       "live": true
     },
     {
-      "id": "rss-249088423",
+      "id": "rss-133189389",
       "date": "2026-12-07",
       "category": "Agents & Products",
       "source": "Simon Willison (AI Eng)",
@@ -1018,7 +1030,7 @@
       "live": true
     },
     {
-      "id": "rss-847077347",
+      "id": "rss-172431078",
       "date": "2026-12-07",
       "category": "Agents & Products",
       "source": "Simon Willison (AI Eng)",
@@ -1028,7 +1040,7 @@
       "live": true
     },
     {
-      "id": "rss-21470397",
+      "id": "rss-623489048",
       "date": "2026-12-05",
       "category": "Models & Research",
       "source": "OpenAI News",
@@ -1038,7 +1050,7 @@
       "live": true
     },
     {
-      "id": "rss-394836833",
+      "id": "rss-198113937",
       "date": "2026-12-04",
       "category": "Models & Research",
       "source": "OpenAI News",
@@ -1048,7 +1060,7 @@
       "live": true
     },
     {
-      "id": "rss-388987292",
+      "id": "rss-526541885",
       "date": "2026-12-04",
       "category": "Models & Research",
       "source": "Meta AI / Engineering",
@@ -1354,6 +1366,240 @@
     }
   ],
   "incidents": [
+    {
+      "id": "HKCERT-20261209-B1",
+      "date": "2026-12-09",
+      "severity": "Medium",
+      "status": "HK Advisory",
+      "platform": "Hong Kong (HKCERT)",
+      "vector": "HKCERT Bulletin",
+      "title": "Adobe Monthly Security Update (December 2026)",
+      "summary": "Published by HKCERT (Bulletin).",
+      "impact": "Hong Kong local cybersecurity advisory / incident alert from HKCERT.",
+      "action": "Review full HKCERT guidance and remediation steps: https://www.hkcert.org/security-bulletin/adobe-monthly-security-update-december-2026",
+      "live": true
+    },
+    {
+      "id": "HKCERT-20261209-B2",
+      "date": "2026-12-09",
+      "severity": "Medium",
+      "status": "HK Advisory",
+      "platform": "Hong Kong (HKCERT)",
+      "vector": "HKCERT Bulletin",
+      "title": "Google Chrome Multiple Vulnerabilities",
+      "summary": "Published by HKCERT (Bulletin).",
+      "impact": "Hong Kong local cybersecurity advisory / incident alert from HKCERT.",
+      "action": "Review full HKCERT guidance and remediation steps: https://www.hkcert.org/security-bulletin/google-chrome-multiple-vulnerabilities_20261209",
+      "live": true
+    },
+    {
+      "id": "HKCERT-20261209-B3",
+      "date": "2026-12-09",
+      "severity": "High",
+      "status": "HK Advisory",
+      "platform": "Hong Kong (HKCERT)",
+      "vector": "HKCERT Bulletin",
+      "title": "Microsoft Monthly Security Update (December 2026)",
+      "summary": "Published by HKCERT (Bulletin).",
+      "impact": "Hong Kong local cybersecurity advisory / incident alert from HKCERT.",
+      "action": "Review full HKCERT guidance and remediation steps: https://www.hkcert.org/security-bulletin/microsoft-monthly-security-update-december-2026",
+      "live": true
+    },
+    {
+      "id": "HKCERT-20261209-B4",
+      "date": "2026-12-09",
+      "severity": "Medium",
+      "status": "HK Advisory",
+      "platform": "Hong Kong (HKCERT)",
+      "vector": "HKCERT Bulletin",
+      "title": "Samsung Products Multiple Vulnerabilities",
+      "summary": "Published by HKCERT (Bulletin).",
+      "impact": "Hong Kong local cybersecurity advisory / incident alert from HKCERT.",
+      "action": "Review full HKCERT guidance and remediation steps: https://www.hkcert.org/security-bulletin/samsung-products-multiple-vulnerabilities_20261209",
+      "live": true
+    },
+    {
+      "id": "HKCERT-20261209-B5",
+      "date": "2026-12-09",
+      "severity": "Medium",
+      "status": "HK Advisory",
+      "platform": "Hong Kong (HKCERT)",
+      "vector": "HKCERT Bulletin",
+      "title": "SAP Products Multiple Vulnerabilities",
+      "summary": "Published by HKCERT (Bulletin).",
+      "impact": "Hong Kong local cybersecurity advisory / incident alert from HKCERT.",
+      "action": "Review full HKCERT guidance and remediation steps: https://www.hkcert.org/security-bulletin/sap-products-multiple-vulnerabilities_20261209",
+      "live": true
+    },
+    {
+      "id": "HKCERT-20261208-B6",
+      "date": "2026-12-08",
+      "severity": "Medium",
+      "status": "HK Advisory",
+      "platform": "Hong Kong (HKCERT)",
+      "vector": "HKCERT Bulletin",
+      "title": "Android Multiple Vulnerabilities",
+      "summary": "Published by HKCERT (Bulletin).",
+      "impact": "Hong Kong local cybersecurity advisory / incident alert from HKCERT.",
+      "action": "Review full HKCERT guidance and remediation steps: https://www.hkcert.org/security-bulletin/android-multiple-vulnerabilities_20261208",
+      "live": true
+    },
+    {
+      "id": "HKCERT-20261208-H1",
+      "date": "2026-12-08",
+      "severity": "Critical",
+      "status": "HK Advisory",
+      "platform": "Hong Kong (HKCERT)",
+      "vector": "HKCERT HK News",
+      "title": "Hackers exploit NVIDIA driver flaws in NHN Cloud hypervisor breach",
+      "summary": "Published by HKCERT (HK News).",
+      "impact": "Hong Kong local cybersecurity advisory / incident alert from HKCERT.",
+      "action": "Review full HKCERT guidance and remediation steps: https://www.hkcert.org/security-news/hackers-exploit-nvidia-driver-flaws-in-nhn-cloud-hypervisor-breach",
+      "live": true
+    },
+    {
+      "id": "HKCERT-20261206-H2",
+      "date": "2026-12-06",
+      "severity": "Medium",
+      "status": "HK Advisory",
+      "platform": "Hong Kong (HKCERT)",
+      "vector": "HKCERT HK News",
+      "title": "FBI Warns Hackers Are Using ARTEX AI to Automate Cyberattacks on US Government and Businesses",
+      "summary": "Published by HKCERT (HK News).",
+      "impact": "Hong Kong local cybersecurity advisory / incident alert from HKCERT.",
+      "action": "Review full HKCERT guidance and remediation steps: https://www.hkcert.org/security-news/fbi-warns-hackers-are-using-artex-ai-to-automate-cyberattacks-on-us-government-and-businesses",
+      "live": true
+    },
+    {
+      "id": "HKCERT-20261206-H3",
+      "date": "2026-12-06",
+      "severity": "Medium",
+      "status": "HK Advisory",
+      "platform": "Hong Kong (HKCERT)",
+      "vector": "HKCERT HK News",
+      "title": "OpenAI and Anthropic Confirm AI Models Discovered Weaknesses in Internet Cryptography",
+      "summary": "Published by HKCERT (HK News).",
+      "impact": "Hong Kong local cybersecurity advisory / incident alert from HKCERT.",
+      "action": "Review full HKCERT guidance and remediation steps: https://www.hkcert.org/security-news/openai-and-anthropic-confirm-ai-models-discovered-weaknesses-in-internet-cryptography",
+      "live": true
+    },
+    {
+      "id": "HKCERT-20261205-H4",
+      "date": "2026-12-05",
+      "severity": "High",
+      "status": "HK Advisory",
+      "platform": "Hong Kong (HKCERT)",
+      "vector": "HKCERT HK News",
+      "title": "CISA Warns of Microsoft Azure API Authorization Vulnerability Exploited in Attacks",
+      "summary": "Published by HKCERT (HK News).",
+      "impact": "Hong Kong local cybersecurity advisory / incident alert from HKCERT.",
+      "action": "Review full HKCERT guidance and remediation steps: https://www.hkcert.org/security-news/cisa-warns-of-microsoft-azure-api-authorization-vulnerability-exploited-in-attacks",
+      "live": true
+    },
+    {
+      "id": "CVE-2026-145693",
+      "date": "2026-12-07",
+      "severity": "High",
+      "status": "Actively Exploited",
+      "platform": "Global (CISA KEV)",
+      "vector": "KEV · Ransomware: Unknown",
+      "title": "Microsoft Exchange Server: Microsoft Exchange Server Improper Neutralization of Input During Web Page Generation (Cross-site Scripting) Vulnerability",
+      "summary": "Microsoft Exchange Server contains an improper neutralization of input during web page generation vulnerability in Outlook on the web. An unauthenticated attacker can send a specially crafted email that, when viewed by a user in OWA, can execute attacker-controlled script in the user's session, allowing the attacker to",
+      "impact": "Confirmed exploited in the wild (CISA KEV). Federal remediation due: 2026-12-10.",
+      "action": "Apply mitigations in accordance with vendor instructions, ensuring compliance with CISA’s BOD 26-04 Prioritizing Security Updates Based on Risk (see URL in Notes) guidance and CISA’s “Forensics Triage Requirements” (see URL in Notes). Follow applicable BOD 26-04 guidance for cloud services or discontinue use of the product if mitigations are unavailable. Stakeholders are responsible for evaluating each asset's internet exposure and ensuring adherence to BOD 26-04 patching guidelines.",
+      "live": true
+    },
+    {
+      "id": "CVE-2026-139934",
+      "date": "2026-12-04",
+      "severity": "High",
+      "status": "Actively Exploited",
+      "platform": "Global (CISA KEV)",
+      "vector": "KEV · Ransomware: Unknown",
+      "title": "Microsoft Azure API Management (APIM): Microsoft Azure API Management Incorrect Authorization Vulnerability",
+      "summary": "Microsoft Azure API Management contains an incorrect authorization vulnerability that allows an unauthenticated remote attacker to send specially crafted requests to affected APIM Classic instances and perform unauthorized administrative operations, including secrets-management operations.",
+      "impact": "Confirmed exploited in the wild (CISA KEV). Federal remediation due: 2026-12-07.",
+      "action": "Apply mitigations in accordance with vendor instructions, ensuring compliance with CISA’s BOD 26-04 Prioritizing Security Updates Based on Risk (see URL in Notes) guidance and CISA’s “Forensics Triage Requirements” (see URL in Notes). Follow applicable BOD 26-04 guidance for cloud services or discontinue use of the product if mitigations are unavailable. Stakeholders are responsible for evaluating each asset's internet exposure and ensuring adherence to BOD 26-04 patching guidelines.",
+      "live": true
+    },
+    {
+      "id": "CVE-2026-80325",
+      "date": "2026-12-04",
+      "severity": "High",
+      "status": "Actively Exploited",
+      "platform": "Global (CISA KEV)",
+      "vector": "KEV · Ransomware: Unknown",
+      "title": "Ping Identity PingIDM: Ping Identity PingIDM Incorrect Permission Assignment for Critical Resource Vulnerability",
+      "summary": "Ping Identity PingIDM contains an incorrect permission assignment for critical resource vulnerability that allows an authenticated user to use policy object validation to execute arbitrary scripts on the IDM server. This could allow a user to gain unauthorized control over the application.",
+      "impact": "Confirmed exploited in the wild (CISA KEV). Federal remediation due: 2026-12-07.",
+      "action": "Apply mitigations in accordance with vendor instructions, ensuring compliance with CISA’s BOD 26-04 Prioritizing Security Updates Based on Risk (see URL in Notes) guidance and CISA’s “Forensics Triage Requirements” (see URL in Notes). Follow applicable BOD 26-04 guidance for cloud services or discontinue use of the product if mitigations are unavailable. Stakeholders are responsible for evaluating each asset's internet exposure and ensuring adherence to BOD 26-04 patching guidelines.",
+      "live": true
+    },
+    {
+      "id": "CVE-2026-80326",
+      "date": "2026-12-04",
+      "severity": "High",
+      "status": "Actively Exploited",
+      "platform": "Global (CISA KEV)",
+      "vector": "KEV · Ransomware: Unknown",
+      "title": "Ping Identity PingIDM: Ping Identity PingIDM Improper Preservation of Permissions Vulnerability",
+      "summary": "Ping Identity PingIDM contains an improper preservation of permissions vulnerability that allows a lower privileged user to bypass field-level access controls through managed object copying. This could allow a user to obtain elevated privileges or gain unauthorized control over the application.",
+      "impact": "Confirmed exploited in the wild (CISA KEV). Federal remediation due: 2026-12-07.",
+      "action": "Apply mitigations in accordance with vendor instructions, ensuring compliance with CISA’s BOD 26-04 Prioritizing Security Updates Based on Risk (see URL in Notes) guidance and CISA’s “Forensics Triage Requirements” (see URL in Notes). Follow applicable BOD 26-04 guidance for cloud services or discontinue use of the product if mitigations are unavailable. Stakeholders are responsible for evaluating each asset's internet exposure and ensuring adherence to BOD 26-04 patching guidelines.",
+      "live": true
+    },
+    {
+      "id": "CVE-2026-87887",
+      "date": "2026-12-03",
+      "severity": "High",
+      "status": "Actively Exploited",
+      "platform": "Global (CISA KEV)",
+      "vector": "KEV · Ransomware: Unknown",
+      "title": "Acronis Acronis Backup: Acronis Acronis Backup Incorrect Authorization Vulnerability",
+      "summary": "Acronis Backup plugin for cPanel & WHM and Acronis Backup extension for Plesk contain an incorrect authorization vulnerability that allows for sensitive information disclosure.",
+      "impact": "Confirmed exploited in the wild (CISA KEV). Federal remediation due: 2026-12-17.",
+      "action": "Apply mitigations in accordance with vendor instructions, ensuring compliance with CISA’s BOD 26-04 Prioritizing Security Updates Based on Risk (see URL in Notes) guidance and CISA’s “Forensics Triage Requirements” (see URL in Notes). Follow applicable BOD 26-04 guidance for cloud services or discontinue use of the product if mitigations are unavailable. Stakeholders are responsible for evaluating each asset's internet exposure and ensuring adherence to BOD 26-04 patching guidelines.",
+      "live": true
+    },
+    {
+      "id": "CVE-2026-125160",
+      "date": "2026-11-30",
+      "severity": "High",
+      "status": "Actively Exploited",
+      "platform": "Global (CISA KEV)",
+      "vector": "KEV · Ransomware: Unknown",
+      "title": "TYPO3 TYPO3 CMS: TYPO3 CMS Information Disclosure Vulnerability",
+      "summary": "TYPO3 CMS contains a generation of error message containing sensitive information vulnerability that could allow an unauthenticated remote attacker to disclose upload storage paths and determine the public URL of attacker-uploaded files, potentially enabling cross-site scripting under affected configurations.",
+      "impact": "Confirmed exploited in the wild (CISA KEV). Federal remediation due: 2026-12-14.",
+      "action": "Apply mitigations in accordance with vendor instructions, ensuring compliance with CISA’s BOD 26-04 Prioritizing Security Updates Based on Risk (see URL in Notes) guidance and CISA’s “Forensics Triage Requirements” (see URL in Notes). Follow applicable BOD 26-04 guidance for cloud services or discontinue use of the product if mitigations are unavailable. Stakeholders are responsible for evaluating each asset's internet exposure and ensuring adherence to BOD 26-04 patching guidelines.",
+      "live": true
+    },
+    {
+      "id": "CVE-2026-61500",
+      "date": "2026-11-30",
+      "severity": "High",
+      "status": "Actively Exploited",
+      "platform": "Global (CISA KEV)",
+      "vector": "KEV · Ransomware: Unknown",
+      "title": "Rejetto HTTP File Server (HFS): Rejetto HTTP File Server (HFS) Use of Cryptographically Weak Pseudo-Random Number Generator (PRNG) Vulnerability",
+      "summary": "Rejetto HTTP File Server (HFS) contains a use of cryptographically weak pseudo-random number generator vulnerability that allows an unauthenticated remote attacker to recover the session-cookie signing key from predictable values in login responses, forge an administrator session cookie, and execute arbitrary code via ",
+      "impact": "Confirmed exploited in the wild (CISA KEV). Federal remediation due: 2026-12-03.",
+      "action": "Apply mitigations in accordance with vendor instructions, ensuring compliance with CISA’s BOD 26-04 Prioritizing Security Updates Based on Risk (see URL in Notes) guidance and CISA’s “Forensics Triage Requirements” (see URL in Notes). Follow applicable BOD 26-04 guidance for cloud services or discontinue use of the product if mitigations are unavailable. Stakeholders are responsible for evaluating each asset's internet exposure and ensuring adherence to BOD 26-04 patching guidelines.",
+      "live": true
+    },
+    {
+      "id": "CVE-2026-120705",
+      "date": "2026-11-27",
+      "severity": "High",
+      "status": "Actively Exploited",
+      "platform": "Global (CISA KEV)",
+      "vector": "KEV · Ransomware: Unknown",
+      "title": "OSGeo GeoServer: OSGeo GeoServer XML Injection Vulnerability",
+      "summary": "OsGeo GeoServer contains an XML injection vulnerability that allows an unauthenticated remote attacker to cause the server to read local text files accessible to the GeoServer process or fetch attacker-specified HTTP or HTTPS URLs via a crafted ID parameter in the WFS 2.0 GetFeatureById stored query. This vulnerability",
+      "impact": "Confirmed exploited in the wild (CISA KEV). Federal remediation due: 2026-11-30.",
+      "action": "Apply mitigations in accordance with vendor instructions, ensuring compliance with CISA’s BOD 26-04 Prioritizing Security Updates Based on Risk (see URL in Notes) guidance and CISA’s “Forensics Triage Requirements” (see URL in Notes). Follow applicable BOD 26-04 guidance for cloud services or discontinue use of the product if mitigations are unavailable. Stakeholders are responsible for evaluating each asset's internet exposure and ensuring adherence to BOD 26-04 patching guidelines.",
+      "live": true
+    },
     {
       "id": "CVE-2026-118743",
       "date": "2026-12-04",
@@ -1747,20 +1993,20 @@
     "mode": "ai",
     "provider": "Google Gemini",
     "model": "gemini-3.5-flash-lite",
-    "generatedUtc": "2026-12-09T07:10:31Z",
+    "generatedUtc": "2026-12-09T08:37:09Z",
     "riskLevel": "High",
-    "headline": "OpenAI and Anthropic sustain high-end pricing; critical SSRF and MCP vulnerabilities demand immediate patch deployment.",
+    "headline": "AI Security Alert: Critical NVIDIA and Microsoft Vulnerabilities Exploited as Industry Expands Agentic Tools",
     "bullets": [
-      "Models & Pricing: Claude Fable 5.2 and GPT-6.2 Astra lead tier-one capability benchmarks at $8.00/$40.00 per 1M tokens, while Google expands multimodal utility via Nano Banana 3.",
-      "Platforms & Agents: Advanced agent frameworks and localized LLM deployments (such as qwen3-6-35b) scale rapidly for hardware checking and physical design automation.",
-      "AI Security & CVEs: Critical CVE-2026-118743 exposes Microsoft Copilot to SSRF privilege escalation, alongside multiple critical and high vulnerabilities in MCP servers and Python SDKs.",
-      "Immediate Action/Watch: Audit and patch Microsoft Copilot and Model Context Protocol integrations immediately; monitor world-model inference latency optimization on AWS EC2."
+      "Models & Pricing: Claude Fable 5.2 and GPT-6.2 Astra lead pricing tiers at $8.0/$40.0 per 1M tokens, while AWS introduces real-time world model inference on EC2 P6-B200.",
+      "Platforms & Agents: Enterprise adoption surges with Perplexity integrating GPT-6 Astra/Sol via Codex and Daybreak, and advanced hardware design agents improving RTL and circuit verification.",
+      "Hong Kong & Global Incidents: HKCERT highlights critical exploits in NVIDIA drivers leading to hypervisor breaches, alongside CISA KEV alerts for actively exploited Microsoft Azure and Exchange flaws.",
+      "Immediate Action/Watch: Patch December Microsoft and Adobe updates immediately, audit Azure API authorizations, and monitor growing risks from automated AI cyberattack tools like ARTEX."
     ],
     "usage": {
-      "promptTokens": 1688,
-      "completionTokens": 223,
-      "totalTokens": 1911,
-      "estimatedCostUsd": 0.001064
+      "promptTokens": 1715,
+      "completionTokens": 218,
+      "totalTokens": 1933,
+      "estimatedCostUsd": 0.001059
     }
   }
 }

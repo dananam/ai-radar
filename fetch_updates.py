@@ -267,6 +267,146 @@ def fetch_nvd_ai_cves(timeout: int) -> tuple[dict[str, Any], list[dict[str, Any]
     return {"name": "NVD AI CVE Feed (v2.0)", "ok": any_ok, "count": len(cves), "status": "ok" if any_ok else last_err}, cves
 
 
+def fetch_cisa_kev(timeout: int) -> tuple[dict[str, Any], list[dict[str, Any]]]:
+    url = "https://www.cisa.gov/sites/default/files/feeds/known_exploited_vulnerabilities.json"
+    try:
+        payload = json.loads(http_get(url, timeout=max(timeout, 12)).decode("utf-8"))
+        vulns = sorted(
+            payload.get("vulnerabilities", []),
+            key=lambda v: v.get("dateAdded", ""),
+            reverse=True,
+        )[:8]
+        items: list[dict[str, Any]] = []
+        for v in vulns:
+            cve_id = v.get("cveID") or "CISA-KEV"
+            ransomware = v.get("knownRansomwareCampaignUse", "Unknown")
+            vendor = v.get("vendorProject", "Vendor")
+            product = v.get("product", "Product")
+            severity = "Critical" if str(ransomware).lower() == "known" else "High"
+            items.append({
+                "id": cve_id,
+                "date": v.get("dateAdded", ""),
+                "severity": severity,
+                "status": "Actively Exploited",
+                "platform": "Global (CISA KEV)",
+                "vector": f"KEV · Ransomware: {ransomware}",
+                "title": f"{vendor} {product}: {v.get('vulnerabilityName', cve_id)}",
+                "summary": (v.get("shortDescription") or "")[:320],
+                "impact": f"Confirmed exploited in the wild (CISA KEV). Federal remediation due: {v.get('dueDate', 'ASAP')}.",
+                "action": v.get("requiredAction") or f"Apply vendor mitigation immediately for {cve_id}.",
+                "live": True,
+            })
+        return {"name": "Global CISA KEV (Actively Exploited)", "ok": True, "count": len(items), "status": "ok"}, items
+    except Exception as exc:
+        short_err = f"HTTP {exc.code}" if isinstance(exc, urllib.error.HTTPError) else "blocked/offline"
+        return {"name": "Global CISA KEV (Actively Exploited)", "ok": False, "count": 0, "status": short_err}, []
+
+
+def fetch_hkcert_advisories(timeout: int) -> tuple[dict[str, Any], list[dict[str, Any]]]:
+    feeds = [
+        ("Bulletin", "https://www.hkcert.org/getrss/security-bulletin", 6),
+        ("HK News", "https://www.hkcert.org/getrss/security-news", 4),
+    ]
+    items: list[dict[str, Any]] = []
+    any_ok = False
+    last_err = "ok"
+    for kind, url, limit in feeds:
+        try:
+            raw = http_get(url, timeout=max(timeout, 12))
+            root = ET.fromstring(raw)
+            any_ok = True
+            for idx, entry in enumerate(root.findall(".//item")[:limit], start=1):
+                title = strip_tags(entry.findtext("title") or "")
+                desc = strip_tags(entry.findtext("description") or "")
+                link = (entry.findtext("link") or "").strip()
+                pub = parse_date_str(entry.findtext("pubDate") or "")
+                if not title:
+                    continue
+                low = f"{title} {desc}".lower()
+                if any(k in low for k in ("extremely high", "critical", "zero-day", "ransomware", "breach")):
+                    sev = "Critical"
+                elif any(k in low for k in ("high", "microsoft", "exchange", "fortinet", "cisco", "exploit")):
+                    sev = "High"
+                else:
+                    sev = "Medium"
+                items.append({
+                    "id": f"HKCERT-{pub.replace('-', '')}-{kind[:1]}{idx}",
+                    "date": pub,
+                    "severity": sev,
+                    "status": "HK Advisory",
+                    "platform": "Hong Kong (HKCERT)",
+                    "vector": f"HKCERT {kind}",
+                    "title": title[:160],
+                    "summary": (desc[:300] + ("..." if len(desc) > 300 else "")) or f"Published by HKCERT ({kind}).",
+                    "impact": "Hong Kong local cybersecurity advisory / incident alert from HKCERT.",
+                    "action": f"Review full HKCERT guidance and remediation steps: {link or 'https://www.hkcert.org/security-bulletin'}",
+                    "live": True,
+                })
+        except Exception as exc:
+            last_err = f"HTTP {exc.code}" if isinstance(exc, urllib.error.HTTPError) else "blocked/offline"
+    return {"name": "Hong Kong HKCERT (Bulletins & News)", "ok": any_ok, "count": len(items), "status": "ok" if any_ok else last_err}, items
+
+
+def send_telegram_update(data: dict[str, Any], timeout: int) -> dict[str, Any]:
+    if os.environ.get("SKIP_TELEGRAM", "").strip() in ("1", "true", "yes"):
+        return {"sent": False, "status": "skipped (SKIP_TELEGRAM=1)"}
+
+    bot_token = os.environ.get("TELEGRAM_BOT_TOKEN", "").strip()
+    chat_id = os.environ.get("TELEGRAM_CHAT_ID", "").strip()
+    if not (bot_token and chat_id):
+        return {"sent": False, "status": "not configured (set TELEGRAM_BOT_TOKEN & TELEGRAM_CHAT_ID)"}
+
+    brief = data.get("dailySummary") or {}
+    incidents = data.get("incidents") or []
+    hk_top = [i for i in incidents if i.get("platform") == "Hong Kong (HKCERT)"][:2]
+    kev_top = [i for i in incidents if i.get("platform") == "Global (CISA KEV)"][:2]
+    hkt_now = (dt.datetime.now(dt.timezone.utc) + dt.timedelta(hours=8)).strftime("%d %b %Y %H:%M HKT")
+
+    def esc(s: str) -> str:
+        return html.escape(str(s or ""), quote=False)
+
+    lines = [
+        f"<b>📡 AI &amp; Cyber Security Radar</b> — <code>{esc(hkt_now)}</code>",
+        f"<b>Risk Level:</b> {esc(brief.get('riskLevel', 'Elevated'))}",
+        "",
+        f"<b>🧠 Daily Brief:</b> {esc(brief.get('headline', ''))}",
+    ]
+    for b in (brief.get("bullets") or [])[:4]:
+        lines.append(f"• {esc(b)}")
+
+    if hk_top:
+        lines.append("")
+        lines.append("<b>🇭🇰 Hong Kong (HKCERT) Latest:</b>")
+        for i in hk_top:
+            lines.append(f"• [{esc(i.get('severity'))}] {esc(i.get('title', '')[:110])}")
+
+    if kev_top:
+        lines.append("")
+        lines.append("<b>🌍 Global Exploited (CISA KEV):</b>")
+        for i in kev_top:
+            lines.append(f"• [{esc(i.get('id'))}] {esc(i.get('title', '')[:110])}")
+
+    lines.append("")
+    lines.append('🔗 <a href="https://dananam.github.io/ai-radar/">Open Live AI &amp; Security Radar</a>')
+
+    msg = "\n".join(lines)[:4000]
+    url = f"https://api.telegram.org/bot{bot_token}/sendMessage"
+    body = json.dumps({
+        "chat_id": chat_id,
+        "text": msg,
+        "parse_mode": "HTML",
+        "disable_web_page_preview": True,
+    }).encode("utf-8")
+    try:
+        req = urllib.request.Request(url, data=body, headers={"Content-Type": "application/json", "User-Agent": USER_AGENT}, method="POST")
+        with urllib.request.urlopen(req, timeout=max(timeout, 15)) as resp:
+            res = json.loads(resp.read().decode("utf-8"))
+        return {"sent": bool(res.get("ok")), "status": "sent" if res.get("ok") else "api error"}
+    except Exception as exc:
+        short_err = f"HTTP {exc.code}" if isinstance(exc, urllib.error.HTTPError) else type(exc).__name__
+        return {"sent": False, "status": f"failed ({short_err})"}
+
+
 def build_fallback_summary(data: dict[str, Any], now_utc: str, reason: str) -> dict[str, Any]:
     news = data.get("news", [])
     incidents = data.get("incidents", [])
@@ -313,20 +453,20 @@ def generate_daily_summary(data: dict[str, Any], now_utc: str, timeout: int, off
     ]
     top_cves = [
         f"- [{c.get('severity')}] {c.get('id')} ({c.get('platform')}): {c.get('title')}"
-        for c in data.get("incidents", [])[:8]
+        for c in data.get("incidents", [])[:12]
     ]
     top_models = [
         f"- {m.get('name')} ({m.get('provider')}): intel={m.get('intelligence')}, ${m.get('input')}/${m.get('output')} per 1M"
         for m in sorted(data.get("models", []), key=lambda x: x.get("intelligence", 0), reverse=True)[:8]
     ]
     prompt = (
-        "You are an AI intelligence analyst writing a crisp daily executive brief for technology leaders.\n"
+        "You are an AI & cybersecurity intelligence analyst writing a crisp daily executive brief.\n"
         "Return ONLY valid JSON with keys: "
         '{"headline": string (<=140 chars), "riskLevel": "Moderate"|"Elevated"|"High", '
-        '"bullets": [4 concise strings covering (1) Models & Pricing, (2) Platforms & Agents, (3) AI Security & CVEs, (4) Immediate Action/Watch]}.\n\n'
+        '"bullets": [4 concise strings covering (1) Models & Pricing, (2) Platforms & Agents, (3) Hong Kong (HKCERT) & Global (CISA KEV / AI) Security Incidents, (4) Immediate Action/Watch]}.\n\n'
         f"Date (UTC): {now_utc}\n\n"
         "LATEST NEWS:\n" + "\n".join(top_news) + "\n\n"
-        "RECENT SECURITY ADVISORIES / CVES:\n" + "\n".join(top_cves) + "\n\n"
+        "RECENT SECURITY ADVISORIES (HKCERT / CISA KEV / AI CVES):\n" + "\n".join(top_cves) + "\n\n"
         "TOP TRACKED MODELS:\n" + "\n".join(top_models)
     )
 
@@ -436,16 +576,26 @@ def merge_and_build(offline: bool, timeout: int, extra_out: str | None) -> dict[
     price_updates: dict[str, tuple[float, float]] = {}
 
     if not offline:
-        with concurrent.futures.ThreadPoolExecutor(max_workers=8) as pool:
+        with concurrent.futures.ThreadPoolExecutor(max_workers=10) as pool:
             f_prices = pool.submit(fetch_openrouter_prices, timeout)
             f_nvd = pool.submit(fetch_nvd_ai_cves, timeout)
+            f_kev = pool.submit(fetch_cisa_kev, timeout)
+            f_hk = pool.submit(fetch_hkcert_advisories, timeout)
             f_rss = [pool.submit(fetch_rss_feed, feed, timeout) for feed in RSS_FEEDS]
 
             st_p, price_updates = f_prices.result()
             live_sources.append(st_p)
 
-            st_n, live_cves = f_nvd.result()
+            st_n, nvd_cves = f_nvd.result()
             live_sources.append(st_n)
+
+            st_k, kev_cves = f_kev.result()
+            live_sources.append(st_k)
+
+            st_h, hk_items = f_hk.result()
+            live_sources.append(st_h)
+
+            live_cves = hk_items + kev_cves + nvd_cves
 
             for fut in f_rss:
                 st_r, items = fut.result()
@@ -573,6 +723,8 @@ def merge_and_build(offline: bool, timeout: int, extra_out: str | None) -> dict[
         out_path.parent.mkdir(parents=True, exist_ok=True)
         out_path.write_text(rendered, encoding="utf-8")
 
+    tg_status = {"sent": False, "status": "offline"} if offline else send_telegram_update(data, timeout)
+
     return {
         "updatedUtc": now_utc,
         "mode": data["meta"]["sourceMode"],
@@ -580,6 +732,7 @@ def merge_and_build(offline: bool, timeout: int, extra_out: str | None) -> dict[
         "news": len(data["news"]),
         "incidents": len(data["incidents"]),
         "sources": live_sources,
+        "telegram": tg_status,
         "distPath": str(DIST_OUT_PATH),
     }
 
@@ -589,7 +742,11 @@ def main() -> int:
     parser.add_argument("--offline", action="store_true", help="Skip network calls and rebuild from baseline_data.json.")
     parser.add_argument("--timeout", type=int, default=8, help="HTTP timeout per source in seconds (default: 8).")
     parser.add_argument("--out", type=str, default=None, help="Optional extra path to copy rendered HTML dashboard.")
+    parser.add_argument("--no-telegram", action="store_true", help="Skip sending Telegram notification.")
     args = parser.parse_args()
+
+    if args.no_telegram:
+        os.environ["SKIP_TELEGRAM"] = "1"
 
     summary = merge_and_build(offline=args.offline, timeout=args.timeout, extra_out=args.out)
     print(f"AI Radar build complete ({summary['mode']}) at {summary['updatedUtc']}")
@@ -597,6 +754,7 @@ def main() -> int:
     for s in summary["sources"]:
         mark = "OK" if s["ok"] else "--"
         print(f"  [{mark}] {s['name']}: {s['count']} items ({s['status']})")
+    print(f"  Telegram: {summary['telegram']['status']}")
     print(f"  Output HTML: {summary['distPath']}")
     return 0
 
