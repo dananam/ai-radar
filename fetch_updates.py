@@ -338,7 +338,73 @@ def merge_and_build(offline: bool, timeout: int, extra_out: str | None) -> dict[
 
     DIST_OUT_PATH.parent.mkdir(parents=True, exist_ok=True)
     DIST_OUT_PATH.write_text(rendered, encoding="utf-8")
-    (DIST_OUT_PATH.parent / "index.html").write_text(rendered, encoding="utf-8")
+
+    # Standalone browser build (GitHub Pages): inject clean light/dark semantic tokens
+    standalone_css = """  <style id="standalone-theme">
+    :root {
+      color-scheme: light dark;
+      --background: #f8fafc;
+      --content: #f1f5f9;
+      --card: #ffffff;
+      --sidebar: #f8fafc;
+      --border: #e2e8f0;
+      --card-border: #e2e8f0;
+      --foreground: #0f172a;
+      --muted-foreground: #475569;
+      --placeholder: #94a3b8;
+      --code-foreground: #0f172a;
+      --primary: #0f172a;
+      --primary-foreground: #f8fafc;
+      --secondary: #f1f5f9;
+      --secondary-foreground: #1e293b;
+      --accent: #f1f5f9;
+      --link: #0284c7;
+      --success: #15803d;
+      --warning: #b45309;
+      --error: #dc2626;
+      --chart-1: #0284c7;
+      --chart-2: #0d9488;
+      --chart-3: #2563eb;
+      --chart-4: #d97706;
+      --chart-5: #059669;
+      --chart-6: #4f46e5;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --background: #0b1120;
+        --content: #111827;
+        --card: #0f172a;
+        --sidebar: #0b1120;
+        --border: #1e293b;
+        --card-border: #1e293b;
+        --foreground: #f1f5f9;
+        --muted-foreground: #94a3b8;
+        --placeholder: #64748b;
+        --code-foreground: #e2e8f0;
+        --primary: #38bdf8;
+        --primary-foreground: #082f49;
+        --secondary: #1e293b;
+        --secondary-foreground: #e2e8f0;
+        --accent: #1e293b;
+        --link: #38bdf8;
+        --success: #4ade80;
+        --warning: #fbbf24;
+        --error: #f87171;
+        --chart-1: #38bdf8;
+        --chart-2: #2dd4bf;
+        --chart-3: #60a5fa;
+        --chart-4: #fbbf24;
+        --chart-5: #34d399;
+        --chart-6: #818cf8;
+      }
+    }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+    }
+  </style>
+</head>"""
+    pages_html = rendered.replace("</head>", standalone_css, 1)
+    (DIST_OUT_PATH.parent / "index.html").write_text(pages_html, encoding="utf-8")
 
     if extra_out:
         out_path = Path(extra_out).expanduser().resolve()
