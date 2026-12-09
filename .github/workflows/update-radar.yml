@@ -32,7 +32,12 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Fetch live AI pricing, RSS news & NVD CVEs and build dashboard
+      - name: Fetch live AI pricing, RSS news, NVD CVEs & AI daily summary
+        env:
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          AI_RADAR_MODEL: ${{ vars.AI_RADAR_MODEL }}
         run: python3 fetch_updates.py
 
       - name: Configure GitHub Pages

@@ -267,6 +267,162 @@ def fetch_nvd_ai_cves(timeout: int) -> tuple[dict[str, Any], list[dict[str, Any]
     return {"name": "NVD AI CVE Feed (v2.0)", "ok": any_ok, "count": len(cves), "status": "ok" if any_ok else last_err}, cves
 
 
+def build_fallback_summary(data: dict[str, Any], now_utc: str, reason: str) -> dict[str, Any]:
+    news = data.get("news", [])
+    incidents = data.get("incidents", [])
+    models = sorted(data.get("models", []), key=lambda m: m.get("intelligence", 0), reverse=True)
+    top_news = news[0] if news else {}
+    top_cve = incidents[0] if incidents else {}
+    top_model = models[0] if models else {}
+    crits = sum(1 for i in incidents if i.get("severity") == "Critical")
+
+    bullets = [
+        f"Top News: {top_news.get('title', 'Latest AI updates synced')} ({top_news.get('source', 'RSS')}).",
+        f"Models & Pricing: {top_model.get('name', 'Claude Fable 5.2')} leads intelligence ({top_model.get('intelligence', 65.0)}); {sum(1 for m in models if m.get('livePrice'))} of {len(models)} tracked models refreshed with live API rates.",
+        f"Security Posture: {crits} Critical and {len(incidents)} total AI advisories tracked; latest highlight is {top_cve.get('id', 'CVE')} ({top_cve.get('platform', 'AI')}).",
+        "Action Watch: OpenAI retires Custom GPTs (Dec 11) & GPT-5.6 (Dec 23); Gemini 3.8 Flash doubles Jan 1; Google Workspace enforces MCP-only Feb 1.",
+    ]
+    return {
+        "mode": "extractive-fallback",
+        "reason": reason,
+        "generatedUtc": now_utc,
+        "riskLevel": "Elevated" if crits >= 3 else "Moderate",
+        "headline": f"Daily AI Radar synced {len(news)} news stories, {len(models)} models, and {len(incidents)} security advisories.",
+        "bullets": bullets,
+        "model": None,
+        "usage": {"promptTokens": 0, "completionTokens": 0, "totalTokens": 0, "estimatedCostUsd": 0.0},
+    }
+
+
+def generate_daily_summary(data: dict[str, Any], now_utc: str, timeout: int, offline: bool) -> dict[str, Any]:
+    if offline:
+        return build_fallback_summary(data, now_utc, "offline mode")
+
+    openrouter_key = os.environ.get("OPENROUTER_API_KEY", "").strip()
+    openai_key = os.environ.get("OPENAI_API_KEY", "").strip()
+    gemini_key = os.environ.get("GEMINI_API_KEY", "").strip()
+    custom_model = os.environ.get("AI_RADAR_MODEL", "").strip()
+
+    if not (openrouter_key or openai_key or gemini_key):
+        return build_fallback_summary(data, now_utc, "no API key configured (set OPENROUTER_API_KEY, OPENAI_API_KEY, or GEMINI_API_KEY)")
+
+    # Build compact structured context (~1.5K tokens)
+    top_news = [
+        f"- [{n.get('date')}] ({n.get('source')}) {n.get('title')}: {n.get('summary', '')[:140]}"
+        for n in data.get("news", [])[:12]
+    ]
+    top_cves = [
+        f"- [{c.get('severity')}] {c.get('id')} ({c.get('platform')}): {c.get('title')}"
+        for c in data.get("incidents", [])[:8]
+    ]
+    top_models = [
+        f"- {m.get('name')} ({m.get('provider')}): intel={m.get('intelligence')}, ${m.get('input')}/${m.get('output')} per 1M"
+        for m in sorted(data.get("models", []), key=lambda x: x.get("intelligence", 0), reverse=True)[:8]
+    ]
+    prompt = (
+        "You are an AI intelligence analyst writing a crisp daily executive brief for technology leaders.\n"
+        "Return ONLY valid JSON with keys: "
+        '{"headline": string (<=140 chars), "riskLevel": "Moderate"|"Elevated"|"High", '
+        '"bullets": [4 concise strings covering (1) Models & Pricing, (2) Platforms & Agents, (3) AI Security & CVEs, (4) Immediate Action/Watch]}.\n\n'
+        f"Date (UTC): {now_utc}\n\n"
+        "LATEST NEWS:\n" + "\n".join(top_news) + "\n\n"
+        "RECENT SECURITY ADVISORIES / CVES:\n" + "\n".join(top_cves) + "\n\n"
+        "TOP TRACKED MODELS:\n" + "\n".join(top_models)
+    )
+
+    try:
+        if openrouter_key:
+            provider = "OpenRouter"
+            model = custom_model or "openai/gpt-6-luna"
+            url = "https://openrouter.ai/api/v1/chat/completions"
+            headers = {
+                "Authorization": f"Bearer {openrouter_key}",
+                "Content-Type": "application/json",
+                "HTTP-Referer": "https://github.com/dananam/ai-radar",
+                "X-Title": "AI Radar Daily Brief",
+                "User-Agent": USER_AGENT,
+            }
+            body = json.dumps({
+                "model": model,
+                "temperature": 0.2,
+                "max_tokens": 450,
+                "response_format": {"type": "json_object"},
+                "messages": [{"role": "user", "content": prompt}],
+            }).encode("utf-8")
+            req = urllib.request.Request(url, data=body, headers=headers, method="POST")
+            with urllib.request.urlopen(req, timeout=max(timeout, 20)) as resp:
+                res = json.loads(resp.read().decode("utf-8"))
+            content = res["choices"][0]["message"]["content"]
+            u = res.get("usage") or {}
+            in_tok, out_tok = int(u.get("prompt_tokens", 0)), int(u.get("completion_tokens", 0))
+        elif openai_key:
+            provider = "OpenAI"
+            model = custom_model or "gpt-6-luna"
+            url = "https://api.openai.com/v1/chat/completions"
+            headers = {
+                "Authorization": f"Bearer {openai_key}",
+                "Content-Type": "application/json",
+                "User-Agent": USER_AGENT,
+            }
+            body = json.dumps({
+                "model": model,
+                "temperature": 0.2,
+                "max_tokens": 450,
+                "response_format": {"type": "json_object"},
+                "messages": [{"role": "user", "content": prompt}],
+            }).encode("utf-8")
+            req = urllib.request.Request(url, data=body, headers=headers, method="POST")
+            with urllib.request.urlopen(req, timeout=max(timeout, 20)) as resp:
+                res = json.loads(resp.read().decode("utf-8"))
+            content = res["choices"][0]["message"]["content"]
+            u = res.get("usage") or {}
+            in_tok, out_tok = int(u.get("prompt_tokens", 0)), int(u.get("completion_tokens", 0))
+        else:
+            provider = "Google Gemini"
+            model = custom_model or "gemini-3.8-flash"
+            url = f"https://generativelanguage.googleapis.com/v1beta/models/{urllib.parse.quote(model)}:generateContent?key={urllib.parse.quote(gemini_key)}"
+            headers = {"Content-Type": "application/json", "User-Agent": USER_AGENT}
+            body = json.dumps({
+                "contents": [{"parts": [{"text": prompt}]}],
+                "generationConfig": {"temperature": 0.2, "maxOutputTokens": 450, "responseMimeType": "application/json"},
+            }).encode("utf-8")
+            req = urllib.request.Request(url, data=body, headers=headers, method="POST")
+            with urllib.request.urlopen(req, timeout=max(timeout, 20)) as resp:
+                res = json.loads(resp.read().decode("utf-8"))
+            content = res["candidates"][0]["content"]["parts"][0]["text"]
+            u = res.get("usageMetadata") or {}
+            in_tok, out_tok = int(u.get("promptTokenCount", 0)), int(u.get("candidatesTokenCount", 0))
+
+        # Parse JSON response (strip markdown fences if present)
+        clean_json = re.sub(r"^```(?:json)?\s*|\s*```$", "", content.strip())
+        parsed = json.loads(clean_json)
+        bullets = [str(b).strip() for b in parsed.get("bullets", []) if str(b).strip()][:5]
+        if not bullets:
+            raise ValueError("Empty bullets from LLM")
+
+        # Conservative cost estimate based on ~$0.10/$0.50 (Luna) or ~$0.75/$3.75 (Flash)
+        rate_in, rate_out = (0.75, 3.75) if "flash" in model.lower() else (0.10, 0.50)
+        est_cost = round((in_tok * rate_in + out_tok * rate_out) / 1_000_000, 6)
+
+        return {
+            "mode": "ai",
+            "provider": provider,
+            "model": model,
+            "generatedUtc": now_utc,
+            "riskLevel": parsed.get("riskLevel", "Elevated"),
+            "headline": str(parsed.get("headline", "")).strip() or "Daily AI Executive Summary",
+            "bullets": bullets,
+            "usage": {
+                "promptTokens": in_tok,
+                "completionTokens": out_tok,
+                "totalTokens": in_tok + out_tok,
+                "estimatedCostUsd": est_cost,
+            },
+        }
+    except Exception as exc:
+        return build_fallback_summary(data, now_utc, f"LLM call failed ({type(exc).__name__})")
+
+
 def merge_and_build(offline: bool, timeout: int, extra_out: str | None) -> dict[str, Any]:
     data = json.loads(BASELINE_PATH.read_text(encoding="utf-8"))
     live_sources: list[dict[str, Any]] = []
@@ -321,6 +477,7 @@ def merge_and_build(offline: bool, timeout: int, extra_out: str | None) -> dict[
     data["incidents"] = merged_cves + data.get("incidents", [])
 
     now_utc = dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    data["dailySummary"] = generate_daily_summary(data, now_utc, timeout, offline)
     data["meta"]["lastUpdatedUtc"] = now_utc
     data["meta"]["liveSources"] = live_sources
     data["meta"]["sourceMode"] = "live-merged" if any(s["ok"] for s in live_sources) else "curated-baseline"

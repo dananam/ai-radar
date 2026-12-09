@@ -173,6 +173,20 @@
         </div>
       </div>
 
+      <!-- Daily AI Executive Brief -->
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-lg p-4 space-y-2.5">
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-[var(--card-border)]">
+          <div class="flex flex-wrap items-center gap-2">
+            <h2 class="text-sm font-semibold text-[var(--foreground)]">Daily Executive Brief</h2>
+            <span id="briefModeBadge" class="text-xs font-mono px-2 py-0.5 rounded badge-neutral">Auto-Digest</span>
+            <span id="briefRiskBadge" class="text-xs font-mono px-2 py-0.5 rounded badge-high">Risk: Elevated</span>
+          </div>
+          <span id="briefUsageMeta" class="text-xs font-mono text-[var(--muted-foreground)]"></span>
+        </div>
+        <p id="briefHeadline" class="text-sm font-medium text-[var(--foreground)]"></p>
+        <ul id="briefBullets" class="grid grid-cols-1 md:grid-cols-2 gap-2 text-xs text-[var(--muted-foreground)] list-none p-0 m-0"></ul>
+      </div>
+
       <!-- KPI Cards -->
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
         <div class="bg-[var(--card)] border border-[var(--border)] rounded-lg p-4">
@@ -714,6 +728,28 @@
       document.getElementById('alertBadge').textContent = alert.badge || 'Alert';
       document.getElementById('alertHeadline').textContent = alert.headline || '';
       document.getElementById('alertDetail').textContent = alert.detail || '';
+
+      const brief = RADAR_DATA.dailySummary || {};
+      const briefMode = document.getElementById('briefModeBadge');
+      const briefRisk = document.getElementById('briefRiskBadge');
+      const briefUsage = document.getElementById('briefUsageMeta');
+      const u = brief.usage || {};
+      if (brief.mode === 'ai') {
+        briefMode.className = 'text-xs font-mono px-2 py-0.5 rounded badge-ok';
+        briefMode.textContent = `AI Summary · ${brief.model || 'LLM'}`;
+        briefUsage.textContent = `${(u.totalTokens || 0).toLocaleString()} tok (~$${(u.estimatedCostUsd || 0).toFixed(4)}) · ${(brief.generatedUtc || '').slice(0, 16).replace('T', ' ')} UTC`;
+      } else {
+        briefMode.className = 'text-xs font-mono px-2 py-0.5 rounded badge-neutral';
+        briefMode.textContent = 'Auto-Digest (0 tok)';
+        briefUsage.textContent = 'Add OPENROUTER_API_KEY, OPENAI_API_KEY, or GEMINI_API_KEY secret for AI-written brief';
+      }
+      const risk = brief.riskLevel || 'Elevated';
+      briefRisk.textContent = `Risk: ${risk}`;
+      briefRisk.className = `text-xs font-mono px-2 py-0.5 rounded ${risk === 'High' ? 'badge-critical' : (risk === 'Elevated' ? 'badge-high' : 'badge-ok')}`;
+      document.getElementById('briefHeadline').textContent = brief.headline || '';
+      document.getElementById('briefBullets').innerHTML = (brief.bullets || []).map(b => `
+        <li class="p-2.5 rounded-md bg-[var(--content)] border border-[var(--card-border)] text-[var(--foreground)] leading-relaxed">${escapeHtml(b)}</li>
+      `).join('');
 
       const models = stackModels().slice().sort((a, b) => b.intelligence - a.intelligence);
       if (models.length) {
@@ -1442,10 +1478,15 @@
       const topModels = stackModels().slice().sort((a,b) => b.intelligence - a.intelligence).slice(0, 5);
       const topNews = (RADAR_DATA.news || []).slice(0, 4);
       const topSec = allIncidents().slice(0, 4);
+      const brief = RADAR_DATA.dailySummary || {};
       const digest = [
-        `AI TECHNOLOGY, NEWS & SECURITY RADAR DIGEST (${(RADAR_DATA.meta || {}).snapshotDate || '2026-12-08'})`,
+        `AI TECHNOLOGY, NEWS & SECURITY RADAR DIGEST (${(RADAR_DATA.meta || {}).lastUpdatedUtc?.slice(0, 10) || '2026-12-08'})`,
         `Stack Lens: ${state.stackLens} | Currency: ${state.currency}`,
         '=============================================================',
+        '0. DAILY EXECUTIVE BRIEF',
+        brief.headline || '',
+        ...(brief.bullets || []).map(b => `- ${b}`),
+        '',
         '1. TOP MODELS IN VIEW',
         ...topModels.map(m => `- ${m.name} (${m.provider}): Intel ${m.intelligence} | ${fmtPrice(m.input)} in / ${fmtPrice(m.output)} out per 1M`),
         '',

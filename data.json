@@ -2,7 +2,7 @@
   "meta": {
     "title": "Global AI Technology, News & Security Radar",
     "snapshotDate": "2026-12-08",
-    "lastUpdatedUtc": "2026-12-09T04:18:11Z",
+    "lastUpdatedUtc": "2026-12-09T06:15:39Z",
     "sourceMode": "live-merged",
     "liveSources": [
       {
@@ -583,8 +583,8 @@
       ],
       "release": "Dec 2026",
       "intelligence": 36.0,
-      "input": 0.06,
-      "output": 0.36,
+      "input": 0.024,
+      "output": 0.144,
       "contextK": 1000,
       "cacheReadMult": 0.15,
       "batchDiscount": 0.0,
@@ -708,7 +708,57 @@
   ],
   "news": [
     {
-      "id": "rss-889635864",
+      "id": "rss-272350222",
+      "date": "2026-12-09",
+      "category": "Models & Research",
+      "source": "ArXiv cs.AI Research",
+      "title": "Trustworthy LLMs for Healthcare: Benchmarking Clinical Safety, Empathy, and Sycophancy",
+      "summary": "arXiv:2612.11759v1 Announce Type: new Abstract: Deploying Large Language Models in automated medical screening and recommendation systems requires balanc- ing clinical precision with empathetic, patient-centred communi- cation. However, traditional language metrics fail to assess clinical safety, an...",
+      "url": "https://arxiv.org/abs/2612.11759",
+      "live": true
+    },
+    {
+      "id": "rss-67851635",
+      "date": "2026-12-09",
+      "category": "Models & Research",
+      "source": "ArXiv cs.AI Research",
+      "title": "Agent-Driven RTL Optimization Under Constrained Interaction: An Evidence-Audited Study of Candidate Evaluation and Physical-Design Outcomes",
+      "summary": "arXiv:2612.11765v1 Announce Type: new Abstract: We report an exploratory study of a locally hosted LLM agent (qwen3-6-35b-lm-studio) asked to rewrite a nine-state FSM to close post-route setup timing in a LibreLane/OpenROAD flow on sky130A. Six runs used three interaction-budget protocols. The study...",
+      "url": "https://arxiv.org/abs/2612.11765",
+      "live": true
+    },
+    {
+      "id": "rss-954837903",
+      "date": "2026-12-09",
+      "category": "Models & Research",
+      "source": "ArXiv cs.AI Research",
+      "title": "Graph-Grounded Multimodal Agent for Trustworthy Power-Line Operations and Maintenance",
+      "summary": "arXiv:2612.11766v1 Announce Type: new Abstract: Trustworthy operations and maintenance (O&M) decision support for power transmission infrastructure requires more than detecting faults in UAV imagery: defects must be linked to component information, severity, engineering knowledge, and operational ri...",
+      "url": "https://arxiv.org/abs/2612.11766",
+      "live": true
+    },
+    {
+      "id": "rss-419666124",
+      "date": "2026-12-09",
+      "category": "Models & Research",
+      "source": "ArXiv cs.AI Research",
+      "title": "Decomposing Where IC3 Gets Stuck with LLM Agents for Hardware Model Checking",
+      "summary": "arXiv:2612.11771v1 Announce Type: new Abstract: IC3 often gets stuck at one frame. We present CLAD (Checker Locates, Agent Decomposes), in which IC3 locates the proof gap where it gets stuck. An LLM agent infers the design semantics from the RTL code and decomposes this proof gap into auxiliary prop...",
+      "url": "https://arxiv.org/abs/2612.11771",
+      "live": true
+    },
+    {
+      "id": "rss-701480650",
+      "date": "2026-12-09",
+      "category": "Models & Research",
+      "source": "ArXiv cs.AI Research",
+      "title": "Learning When to Release, Revise, or Escalate Language Model Decisions with CRDO-AC Architecture",
+      "summary": "arXiv:2612.11820v1 Announce Type: new Abstract: When a large language model proposes any action, a supervisor can decide either to release its current intention, request a revision, or escalate the action to a secondary model. Is it possible for a risk-sensitive reinforcement learning based model to...",
+      "url": "https://arxiv.org/abs/2612.11820",
+      "live": true
+    },
+    {
+      "id": "rss-780380596",
       "date": "2026-12-08",
       "category": "Models & Research",
       "source": "OpenAI News",
@@ -718,7 +768,7 @@
       "live": true
     },
     {
-      "id": "rss-876141130",
+      "id": "rss-750377680",
       "date": "2026-12-08",
       "category": "Models & Research",
       "source": "OpenAI News",
@@ -728,7 +778,7 @@
       "live": true
     },
     {
-      "id": "rss-40843573",
+      "id": "rss-457091194",
       "date": "2026-12-08",
       "category": "Models & Research",
       "source": "OpenAI News",
@@ -738,7 +788,7 @@
       "live": true
     },
     {
-      "id": "rss-360208915",
+      "id": "rss-934768199",
       "date": "2026-12-08",
       "category": "Models & Research",
       "source": "Google AI Blog",
@@ -748,7 +798,7 @@
       "live": true
     },
     {
-      "id": "rss-930239083",
+      "id": "rss-495254704",
       "date": "2026-12-08",
       "category": "Models & Research",
       "source": "Google AI Blog",
@@ -758,7 +808,7 @@
       "live": true
     },
     {
-      "id": "rss-454311365",
+      "id": "rss-826841086",
       "date": "2026-12-08",
       "category": "Agents & Products",
       "source": "AWS Machine Learning & Bedrock",
@@ -768,7 +818,7 @@
       "live": true
     },
     {
-      "id": "rss-878832387",
+      "id": "rss-984083372",
       "date": "2026-12-08",
       "category": "Agents & Products",
       "source": "AWS Machine Learning & Bedrock",
@@ -778,7 +828,7 @@
       "live": true
     },
     {
-      "id": "rss-789944656",
+      "id": "rss-612009271",
       "date": "2026-12-08",
       "category": "Agents & Products",
       "source": "AWS Machine Learning & Bedrock",
@@ -788,7 +838,7 @@
       "live": true
     },
     {
-      "id": "rss-383127790",
+      "id": "rss-259408494",
       "date": "2026-12-08",
       "category": "Agents & Products",
       "source": "AWS Machine Learning & Bedrock",
@@ -798,7 +848,7 @@
       "live": true
     },
     {
-      "id": "rss-258893444",
+      "id": "rss-373437214",
       "date": "2026-12-08",
       "category": "Chips & Open Source",
       "source": "Hugging Face Blog",
@@ -808,7 +858,7 @@
       "live": true
     },
     {
-      "id": "rss-182612214",
+      "id": "rss-154612674",
       "date": "2026-12-08",
       "category": "Chips & Open Source",
       "source": "Hugging Face Blog",
@@ -818,57 +868,7 @@
       "live": true
     },
     {
-      "id": "rss-570805292",
-      "date": "2026-12-08",
-      "category": "Models & Research",
-      "source": "ArXiv cs.AI Research",
-      "title": "TraceGate: Cross-Runtime Trace Normalization and Layered Quality Gates for Local Agents",
-      "summary": "arXiv:2612.08011v1 Announce Type: new Abstract: An agent can return a plausible answer after a tool failure, a mismatched result, or an incomplete execution path. Outcome-only evaluation hides these cases, while runtime-specific logs make process checks difficult to reuse. We present TraceGate, a lo...",
-      "url": "https://arxiv.org/abs/2612.08011",
-      "live": true
-    },
-    {
-      "id": "rss-464114689",
-      "date": "2026-12-08",
-      "category": "Models & Research",
-      "source": "ArXiv cs.AI Research",
-      "title": "State Tokens for Learning Agents: Steering Values After Training",
-      "summary": "arXiv:2612.08012v1 Announce Type: new Abstract: State tokens are special tokens whose semantics are propositions about the model's relation to the task - epistemic (ABSTAIN: unanswerable-for-me), evaluative (CARE: another party's welfare is at stake), or parametric (a value dial k) - fixed by constr...",
-      "url": "https://arxiv.org/abs/2612.08012",
-      "live": true
-    },
-    {
-      "id": "rss-921357974",
-      "date": "2026-12-08",
-      "category": "Models & Research",
-      "source": "ArXiv cs.AI Research",
-      "title": "EdgeTal: On-Device Agentic RAG for Privacy-Preserving Talent Discovery",
-      "summary": "arXiv:2612.08013v1 Announce Type: new Abstract: Recruitment professionals increasingly rely on cloud-based LLMs to screen candidate resumes, but transmitting resumes containing Personally Identifiable Information to third-party servers introduces significant data protection risks under GDPR and CCPA...",
-      "url": "https://arxiv.org/abs/2612.08013",
-      "live": true
-    },
-    {
-      "id": "rss-876981012",
-      "date": "2026-12-08",
-      "category": "Models & Research",
-      "source": "ArXiv cs.AI Research",
-      "title": "Answer Set Programs with Intensional Functions and Aggregates",
-      "summary": "arXiv:2612.08207v1 Announce Type: new Abstract: We introduce a new framework for Answer Set Programming (ASP) with intensional functions and aggregates that generalizes several existing approaches. We use this framework to define an extension of ASP where users can define their own functions, implem...",
-      "url": "https://arxiv.org/abs/2612.08207",
-      "live": true
-    },
-    {
-      "id": "rss-83966762",
-      "date": "2026-12-08",
-      "category": "Models & Research",
-      "source": "ArXiv cs.AI Research",
-      "title": "The Riemann Proof Atlas: organising a distributed human audit of a Lean 4 development that targets Mathlib's Riemann hypothesis",
-      "summary": "arXiv:2612.08225v1 Announce Type: new Abstract: In November 2026 Levent Alp\\\"oge announced a proof of the Riemann hypothesis found with Claude, with a Lean formalisation of about 17.4 million lines. Luke Sernau and colleagues at Anthropic have since released a readable rewrite whose Lean text was wr...",
-      "url": "https://arxiv.org/abs/2612.08225",
-      "live": true
-    },
-    {
-      "id": "rss-819072630",
+      "id": "rss-569916375",
       "date": "2026-12-08",
       "category": "Agents & Products",
       "source": "Simon Willison (AI Eng)",
@@ -878,7 +878,7 @@
       "live": true
     },
     {
-      "id": "rss-799494644",
+      "id": "rss-875831449",
       "date": "2026-12-08",
       "category": "Agents & Products",
       "source": "Simon Willison (AI Eng)",
@@ -888,7 +888,7 @@
       "live": true
     },
     {
-      "id": "rss-355664592",
+      "id": "rss-439480484",
       "date": "2026-12-08",
       "category": "Models & Research",
       "source": "The Decoder",
@@ -898,7 +898,7 @@
       "live": true
     },
     {
-      "id": "rss-981421402",
+      "id": "rss-198049287",
       "date": "2026-12-08",
       "category": "Models & Research",
       "source": "The Decoder",
@@ -908,7 +908,7 @@
       "live": true
     },
     {
-      "id": "rss-521885804",
+      "id": "rss-847523800",
       "date": "2026-12-08",
       "category": "Models & Research",
       "source": "The Decoder",
@@ -918,7 +918,7 @@
       "live": true
     },
     {
-      "id": "rss-461969193",
+      "id": "rss-685225489",
       "date": "2026-12-08",
       "category": "Models & Research",
       "source": "The Decoder",
@@ -928,7 +928,7 @@
       "live": true
     },
     {
-      "id": "rss-327959942",
+      "id": "rss-510287865",
       "date": "2026-12-08",
       "category": "Models & Research",
       "source": "The Decoder",
@@ -938,7 +938,7 @@
       "live": true
     },
     {
-      "id": "rss-290779287",
+      "id": "rss-511403636",
       "date": "2026-12-08",
       "category": "Security & Policy",
       "source": "BleepingComputer (AI Security)",
@@ -948,7 +948,7 @@
       "live": true
     },
     {
-      "id": "rss-584928135",
+      "id": "rss-859004594",
       "date": "2026-12-08",
       "category": "Security & Policy",
       "source": "BleepingComputer (AI Security)",
@@ -958,7 +958,7 @@
       "live": true
     },
     {
-      "id": "rss-408902947",
+      "id": "rss-760292328",
       "date": "2026-12-07",
       "category": "Models & Research",
       "source": "Google AI Blog",
@@ -968,7 +968,7 @@
       "live": true
     },
     {
-      "id": "rss-85331256",
+      "id": "rss-787047219",
       "date": "2026-12-07",
       "category": "Agents & Products",
       "source": "AWS Machine Learning & Bedrock",
@@ -978,7 +978,7 @@
       "live": true
     },
     {
-      "id": "rss-57973511",
+      "id": "rss-790083542",
       "date": "2026-12-07",
       "category": "Models & Research",
       "source": "Meta AI / Engineering",
@@ -988,7 +988,7 @@
       "live": true
     },
     {
-      "id": "rss-177890913",
+      "id": "rss-239116893",
       "date": "2026-12-07",
       "category": "Chips & Open Source",
       "source": "Hugging Face Blog",
@@ -998,7 +998,7 @@
       "live": true
     },
     {
-      "id": "rss-881398729",
+      "id": "rss-164688610",
       "date": "2026-12-07",
       "category": "Agents & Products",
       "source": "Simon Willison (AI Eng)",
@@ -1008,7 +1008,7 @@
       "live": true
     },
     {
-      "id": "rss-776181053",
+      "id": "rss-979168386",
       "date": "2026-12-07",
       "category": "Agents & Products",
       "source": "Simon Willison (AI Eng)",
@@ -1018,7 +1018,7 @@
       "live": true
     },
     {
-      "id": "rss-197164937",
+      "id": "rss-120863743",
       "date": "2026-12-07",
       "category": "Agents & Products",
       "source": "Simon Willison (AI Eng)",
@@ -1028,7 +1028,7 @@
       "live": true
     },
     {
-      "id": "rss-258863664",
+      "id": "rss-774797613",
       "date": "2026-12-05",
       "category": "Models & Research",
       "source": "OpenAI News",
@@ -1038,7 +1038,7 @@
       "live": true
     },
     {
-      "id": "rss-433354065",
+      "id": "rss-247981930",
       "date": "2026-12-04",
       "category": "Models & Research",
       "source": "OpenAI News",
@@ -1048,7 +1048,7 @@
       "live": true
     },
     {
-      "id": "rss-200418057",
+      "id": "rss-704952989",
       "date": "2026-12-04",
       "category": "Models & Research",
       "source": "Meta AI / Engineering",
@@ -1742,5 +1742,25 @@
       "owner": "Infra Security",
       "tag": "PQC Alert"
     }
-  ]
+  ],
+  "dailySummary": {
+    "mode": "extractive-fallback",
+    "reason": "no API key configured (set OPENROUTER_API_KEY, OPENAI_API_KEY, or GEMINI_API_KEY)",
+    "generatedUtc": "2026-12-09T06:15:39Z",
+    "riskLevel": "Elevated",
+    "headline": "Daily AI Radar synced 43 news stories, 23 models, and 26 security advisories.",
+    "bullets": [
+      "Top News: Trustworthy LLMs for Healthcare: Benchmarking Clinical Safety, Empathy, and Sycophancy (ArXiv cs.AI Research).",
+      "Models & Pricing: Claude Fable 5.2 leads intelligence (65.0); 22 of 23 tracked models refreshed with live API rates.",
+      "Security Posture: 7 Critical and 26 total AI advisories tracked; latest highlight is CVE-2026-118743 (Microsoft Copilot).",
+      "Action Watch: OpenAI retires Custom GPTs (Dec 11) & GPT-5.6 (Dec 23); Gemini 3.8 Flash doubles Jan 1; Google Workspace enforces MCP-only Feb 1."
+    ],
+    "model": null,
+    "usage": {
+      "promptTokens": 0,
+      "completionTokens": 0,
+      "totalTokens": 0,
+      "estimatedCostUsd": 0.0
+    }
+  }
 }
