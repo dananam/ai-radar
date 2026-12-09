@@ -1,0 +1,1484 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Radar — Models, Pricing, News, Platforms &amp; Security Intelligence</title>
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      background-color: var(--background);
+      color: var(--foreground);
+      font-size: 14px;
+      line-height: 1.5;
+      margin: 0;
+      padding: 0;
+    }
+    .tab-btn, .chip-btn {
+      transition: background-color 150ms ease, color 150ms ease, border-color 150ms ease;
+    }
+    .tab-btn[aria-selected="true"], .chip-btn[data-active="true"] {
+      background-color: var(--primary);
+      color: var(--primary-foreground);
+      border-color: var(--primary);
+    }
+    .data-row { transition: background-color 120ms ease; }
+    .data-row:hover { background-color: var(--accent); }
+    .badge-critical {
+      background-color: color-mix(in srgb, var(--error) 16%, transparent);
+      color: var(--error);
+      border: 1px solid color-mix(in srgb, var(--error) 35%, transparent);
+    }
+    .badge-high {
+      background-color: color-mix(in srgb, var(--warning) 18%, transparent);
+      color: var(--warning);
+      border: 1px solid color-mix(in srgb, var(--warning) 38%, transparent);
+    }
+    .badge-medium {
+      background-color: color-mix(in srgb, var(--chart-1) 15%, transparent);
+      color: var(--chart-1);
+      border: 1px solid color-mix(in srgb, var(--chart-1) 35%, transparent);
+    }
+    .badge-ok {
+      background-color: color-mix(in srgb, var(--success) 15%, transparent);
+      color: var(--success);
+      border: 1px solid color-mix(in srgb, var(--success) 35%, transparent);
+    }
+    .badge-neutral {
+      background-color: var(--secondary);
+      color: var(--secondary-foreground);
+      border: 1px solid var(--border);
+    }
+    .meter-track {
+      background-color: color-mix(in srgb, var(--muted-foreground) 18%, transparent);
+    }
+    .modal-backdrop {
+      background-color: color-mix(in srgb, var(--background) 72%, transparent);
+      backdrop-filter: blur(4px);
+    }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb {
+      background: color-mix(in srgb, var(--muted-foreground) 30%, transparent);
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased min-w-0">
+
+  <!-- Top Navigation & Global Stack Lens -->
+  <header class="sticky top-0 z-30 bg-[var(--card)] border-b border-[var(--border)]">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-col gap-3">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="w-9 h-9 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] flex items-center justify-center shrink-0" aria-hidden="true">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+              <circle cx="12" cy="12" r="9" />
+              <circle cx="12" cy="12" r="5" stroke-opacity="0.7" />
+              <path stroke-linecap="round" d="M12 12l5-5M12 3v2M21 12h-2M12 19v2M3 12h2" />
+            </svg>
+          </div>
+          <div class="min-w-0">
+            <div class="flex flex-wrap items-center gap-2">
+              <h1 class="text-base sm:text-lg font-semibold tracking-tight text-[var(--foreground)] truncate">
+                AI Technology, News &amp; Security Radar
+              </h1>
+              <span id="syncStatusPill" class="text-xs font-mono px-2 py-0.5 rounded badge-neutral">Baseline · 8 Dec 2026</span>
+            </div>
+            <p class="text-xs text-[var(--muted-foreground)] truncate">
+              Frontier Models, API Pricing, Copilot · Gemini · Grok · Claude · ChatGPT Updates, AI News &amp; CVE Advisories
+            </p>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2 shrink-0">
+          <select id="stackLens" aria-label="Focus stack lens"
+            class="px-2.5 py-1.5 rounded-md text-xs font-medium border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] cursor-pointer"
+            title="Weight models, platform updates & cost simulator toward your preferred stack">
+            <option value="All">Stack Lens: All Ecosystems</option>
+            <option value="Microsoft / Azure">Focus: Microsoft / Azure</option>
+            <option value="Google Cloud / Workspace">Focus: Google Cloud / Workspace</option>
+            <option value="AWS Bedrock">Focus: AWS Bedrock</option>
+            <option value="Open-Weight / Self-Hosted">Focus: Open-Weight / Self-Hosted</option>
+          </select>
+          <button id="currencyToggle" type="button"
+            class="px-2.5 py-1.5 rounded-md text-xs font-mono border border-[var(--border)] bg-[var(--secondary)] text-[var(--secondary-foreground)] hover:opacity-90 cursor-pointer"
+            title="Cycle displayed currency: USD, EUR, HKD">
+            USD $
+          </button>
+          <button id="exportBriefBtn" type="button"
+            class="px-3 py-1.5 rounded-md text-xs font-medium border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] hover:bg-[var(--accent)] cursor-pointer flex items-center gap-1.5">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/>
+            </svg>
+            <span id="exportBriefLabel">Copy Digest</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Primary Tabs -->
+      <nav class="flex items-center gap-1.5 overflow-x-auto whitespace-nowrap pb-0.5" role="tablist" aria-label="Radar sections">
+        <button class="tab-btn px-3 py-1.5 rounded-md text-xs font-medium border border-[var(--border)] bg-transparent text-[var(--muted-foreground)] hover:text-[var(--foreground)] cursor-pointer"
+          role="tab" aria-selected="true" data-tab="overview">
+          Overview
+        </button>
+        <button class="tab-btn px-3 py-1.5 rounded-md text-xs font-medium border border-[var(--border)] bg-transparent text-[var(--muted-foreground)] hover:text-[var(--foreground)] cursor-pointer"
+          role="tab" aria-selected="false" data-tab="news">
+          AI News &amp; Releases <span class="font-mono ml-1 opacity-80" id="tabNewsCount">0</span>
+        </button>
+        <button class="tab-btn px-3 py-1.5 rounded-md text-xs font-medium border border-[var(--border)] bg-transparent text-[var(--muted-foreground)] hover:text-[var(--foreground)] cursor-pointer"
+          role="tab" aria-selected="false" data-tab="models">
+          Models &amp; Pricing <span class="font-mono ml-1 opacity-80" id="tabModelCount">0</span>
+        </button>
+        <button class="tab-btn px-3 py-1.5 rounded-md text-xs font-medium border border-[var(--border)] bg-transparent text-[var(--muted-foreground)] hover:text-[var(--foreground)] cursor-pointer"
+          role="tab" aria-selected="false" data-tab="platforms">
+          Copilot · Gemini · Grok · More
+        </button>
+        <button class="tab-btn px-3 py-1.5 rounded-md text-xs font-medium border border-[var(--border)] bg-transparent text-[var(--muted-foreground)] hover:text-[var(--foreground)] cursor-pointer flex items-center gap-1.5"
+          role="tab" aria-selected="false" data-tab="security">
+          Security &amp; CVEs
+          <span class="px-1.5 py-0.2 rounded font-mono text-xs badge-critical" id="tabSecCount">0</span>
+        </button>
+        <button class="tab-btn px-3 py-1.5 rounded-md text-xs font-medium border border-[var(--border)] bg-transparent text-[var(--muted-foreground)] hover:text-[var(--foreground)] cursor-pointer"
+          role="tab" aria-selected="false" data-tab="calculator">
+          Cost Lab &amp; Live Sync
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 py-5 space-y-5 min-w-0">
+
+    <!-- ==================== TAB 1: OVERVIEW ==================== -->
+    <section id="panel-overview" class="space-y-5">
+      <!-- Breaking Alert Strip -->
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-lg p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="flex items-start gap-3 min-w-0">
+          <span id="alertBadge" class="px-2 py-0.5 rounded text-xs font-semibold uppercase tracking-wide badge-critical shrink-0 mt-0.5">Alert</span>
+          <div class="min-w-0">
+            <p id="alertHeadline" class="text-sm font-medium text-[var(--foreground)]"></p>
+            <p id="alertDetail" class="text-xs text-[var(--muted-foreground)] mt-0.5"></p>
+          </div>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <button type="button" onclick="switchTab('news')"
+            class="px-2.5 py-1.5 rounded-md text-xs font-medium bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] hover:bg-[var(--accent)] cursor-pointer">
+            News Feed
+          </button>
+          <button type="button" onclick="switchTab('security')"
+            class="px-2.5 py-1.5 rounded-md text-xs font-medium bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] hover:bg-[var(--accent)] cursor-pointer">
+            CVEs &rarr;
+          </button>
+        </div>
+      </div>
+
+      <!-- KPI Cards -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-lg p-4">
+          <div class="flex items-center justify-between text-xs text-[var(--muted-foreground)]">
+            <span>Intelligence Leader</span>
+            <span class="font-mono text-[var(--chart-2)]" id="kpiLeaderScore">Index 65.0</span>
+          </div>
+          <div class="mt-2 text-lg font-semibold text-[var(--foreground)]" id="kpiLeaderName">Claude Fable 5.2</div>
+          <p class="mt-1 text-xs text-[var(--muted-foreground)]" id="kpiLeaderSub">
+            Followed by GPT-6.2 Astra (63.8) &amp; Gemini 4 Neon (61.4)
+          </p>
+        </div>
+
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-lg p-4">
+          <div class="flex items-center justify-between text-xs text-[var(--muted-foreground)]">
+            <span>Top Value &amp; Open-Weight</span>
+            <span class="font-mono text-[var(--success)]">MIT / Apache 2.0</span>
+          </div>
+          <div class="mt-2 text-lg font-semibold text-[var(--foreground)]">DeepSeek V4.1 &amp; Qwen4-35B</div>
+          <p class="mt-1 text-xs text-[var(--muted-foreground)]" id="kpiPriceSummary"></p>
+        </div>
+
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-lg p-4">
+          <div class="flex items-center justify-between text-xs text-[var(--muted-foreground)]">
+            <span>Tracked AI Security Alerts</span>
+            <span class="font-mono text-[var(--error)]" id="kpiCritCount">4 Critical</span>
+          </div>
+          <div class="mt-2 text-lg font-semibold text-[var(--foreground)]" id="kpiSecTotal">13 Advisories</div>
+          <p class="mt-1 text-xs text-[var(--muted-foreground)]">
+            PQC crypto warning, Copilot CVEs, MCP supply chain &amp; CLI escapes
+          </p>
+        </div>
+
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-lg p-4">
+          <div class="flex items-center justify-between text-xs text-[var(--muted-foreground)]">
+            <span>Upcoming Vendor Cutoffs</span>
+            <span class="font-mono text-[var(--warning)]">Dec – Feb</span>
+          </div>
+          <div class="mt-2 text-lg font-semibold text-[var(--foreground)]">8 Key Dates</div>
+          <p class="mt-1 text-xs text-[var(--muted-foreground)]">
+            OpenAI Dec 11/23 retirements · Flash 2× Jan 1 · MCP-only Feb 1
+          </p>
+        </div>
+      </div>
+
+      <!-- Scatter Plot + Action Calendar -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <div class="lg:col-span-7 bg-[var(--card)] border border-[var(--border)] rounded-lg p-4 flex flex-col min-w-0">
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-[var(--card-border)]">
+            <div>
+              <h2 class="text-sm font-semibold text-[var(--foreground)]">Capability vs. Blended API Cost Frontier</h2>
+              <p class="text-xs text-[var(--muted-foreground)]">
+                Intelligence Index vs. 3:1 blended cost per 1M tokens (log scale). Click any dot to inspect specs.
+              </p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2 text-xs text-[var(--muted-foreground)]" id="chartLegend"></div>
+          </div>
+          <div class="w-full overflow-x-auto pt-3 flex-1">
+            <svg id="frontierChart" viewBox="0 0 640 310" class="w-full min-w-[480px] h-auto" role="img" aria-label="AI Models Intelligence vs Price scatter plot"></svg>
+          </div>
+          <div id="chartHoverBar" class="mt-2 pt-2 border-t border-[var(--card-border)] text-xs text-[var(--muted-foreground)] flex flex-wrap items-center justify-between gap-2">
+            <span>Hover or click a model point to inspect pricing cliffs, context length, and open-weight status.</span>
+            <span class="font-mono text-[var(--foreground)]">Top-left = Stronger &amp; Cheaper</span>
+          </div>
+        </div>
+
+        <div class="lg:col-span-5 bg-[var(--card)] border border-[var(--border)] rounded-lg p-4 flex flex-col min-w-0">
+          <div class="pb-3 border-b border-[var(--card-border)] flex items-center justify-between">
+            <div>
+              <h2 class="text-sm font-semibold text-[var(--foreground)]">Industry Action Calendar</h2>
+              <p class="text-xs text-[var(--muted-foreground)]">Price changes, retirements &amp; mandatory cutovers</p>
+            </div>
+            <span class="text-xs font-mono px-2 py-0.5 rounded badge-neutral" id="deadlineBadge">8 Events</span>
+          </div>
+          <div class="mt-3 space-y-2.5 flex-1" id="deadlineList"></div>
+        </div>
+      </div>
+
+      <!-- Latest News Preview Strip -->
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-lg p-4">
+        <div class="flex items-center justify-between gap-2 mb-3">
+          <h2 class="text-sm font-semibold text-[var(--foreground)]">Top AI Headlines Right Now</h2>
+          <button type="button" onclick="switchTab('news')" class="text-xs text-[var(--link)] hover:underline cursor-pointer">View all news &rarr;</button>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-3.5 text-xs" id="overviewNewsGrid"></div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: AI NEWS & RELEASES ==================== -->
+    <section id="panel-news" class="hidden space-y-4">
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-lg p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+        <div class="flex flex-wrap items-center gap-1.5" id="newsCatChips"></div>
+        <input id="newsSearch" type="text" placeholder="Search headlines, vendors, research..."
+          class="w-full sm:w-64 px-3 py-1.5 text-xs rounded-md bg-[var(--background)] border border-[var(--border)] text-[var(--foreground)] placeholder:text-[var(--placeholder)] focus:outline-none focus:border-[var(--primary)]" />
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5" id="newsFeedGrid"></div>
+    </section>
+
+    <!-- ==================== TAB 3: MODELS & PRICING ==================== -->
+    <section id="panel-models" class="hidden space-y-4">
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-lg p-3.5 space-y-3">
+        <div class="flex flex-col sm:flex-row gap-2.5 items-stretch sm:items-center justify-between">
+          <input id="modelSearch" type="text" placeholder="Search model, provider, license, modality, or use case..."
+            class="flex-1 max-w-md px-3 py-1.5 text-xs rounded-md bg-[var(--background)] border border-[var(--border)] text-[var(--foreground)] placeholder:text-[var(--placeholder)] focus:outline-none focus:border-[var(--primary)]" />
+          <div class="flex flex-wrap items-center gap-2">
+            <label class="flex items-center gap-1.5 text-xs text-[var(--foreground)] px-2.5 py-1.5 rounded-md border border-[var(--border)] bg-[var(--background)] cursor-pointer">
+              <input id="openWeightOnly" type="checkbox" class="accent-[var(--primary)]" />
+              <span>Open-Weight Only</span>
+            </label>
+            <select id="tierFilter" aria-label="Filter by tier"
+              class="px-2.5 py-1.5 text-xs rounded-md bg-[var(--background)] border border-[var(--border)] text-[var(--foreground)] cursor-pointer">
+              <option value="all">All Tiers</option>
+              <option value="Frontier">Frontier Flagship</option>
+              <option value="Mid-Tier">Mid-Tier Workhorse</option>
+              <option value="Economy">High-Volume / Economy</option>
+            </select>
+            <select id="modelSort" aria-label="Sort models"
+              class="px-2.5 py-1.5 text-xs rounded-md bg-[var(--background)] border border-[var(--border)] text-[var(--foreground)] cursor-pointer">
+              <option value="intelligence">Sort: Intelligence (High &rarr; Low)</option>
+              <option value="priceAsc">Sort: Blended Price (Low &rarr; High)</option>
+              <option value="priceDesc">Sort: Blended Price (High &rarr; Low)</option>
+              <option value="context">Sort: Context Window</option>
+            </select>
+          </div>
+        </div>
+        <div class="flex flex-wrap items-center gap-1.5" id="providerChips"></div>
+      </div>
+
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-lg overflow-hidden">
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse min-w-[840px]">
+            <thead>
+              <tr class="border-b border-[var(--border)] bg-[var(--content)] text-xs text-[var(--muted-foreground)]">
+                <th class="py-2.5 px-3.5 font-medium">Model &amp; Provider</th>
+                <th class="py-2.5 px-3 font-medium">Tier / Weights</th>
+                <th class="py-2.5 px-3 font-medium">Intelligence</th>
+                <th class="py-2.5 px-3 font-medium">Input / 1M</th>
+                <th class="py-2.5 px-3 font-medium">Output / 1M</th>
+                <th class="py-2.5 px-3 font-medium">Context</th>
+                <th class="py-2.5 px-3 font-medium">Abilities &amp; Highlights</th>
+                <th class="py-2.5 px-3.5 font-medium text-right">Specs</th>
+              </tr>
+            </thead>
+            <tbody id="modelsTableBody" class="divide-y divide-[var(--card-border)] text-xs"></tbody>
+          </table>
+        </div>
+      </div>
+      <p class="text-xs text-[var(--muted-foreground)]">
+        List rates per 1M tokens (short-context tier). Long-context cliffs noted via <span class="font-mono text-[var(--warning)]">&gt;200K&uarr;</span> / <span class="font-mono text-[var(--warning)]">&gt;272K&uarr;</span>. DeepSeek off-peak discounts apply outside weekday peak UTC hours. Run <span class="font-mono">python3 fetch_updates.py</span> to refresh live OpenRouter pricing.
+      </p>
+    </section>
+
+    <!-- ==================== TAB 4: PLATFORMS ==================== -->
+    <section id="panel-platforms" class="hidden space-y-4">
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-lg p-3.5 flex flex-wrap items-center justify-between gap-2.5">
+        <div class="flex flex-wrap items-center gap-1.5" id="platformFilterChips"></div>
+        <select id="platformCategoryFilter" aria-label="Filter update category"
+          class="px-2.5 py-1.5 text-xs rounded-md bg-[var(--background)] border border-[var(--border)] text-[var(--foreground)] cursor-pointer">
+          <option value="all">All Feature Categories</option>
+          <option value="Agents & MCP">Agents &amp; MCP</option>
+          <option value="Workspace & Productivity">Workspace &amp; Productivity</option>
+          <option value="Coding & DevOps">Coding &amp; DevOps</option>
+          <option value="Licensing & Governance">Licensing &amp; Governance</option>
+        </select>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5" id="platformCardsGrid"></div>
+
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-lg overflow-hidden">
+        <div class="p-3.5 border-b border-[var(--border)]">
+          <h2 class="text-sm font-semibold text-[var(--foreground)]">AI Workspace &amp; Assistant Suite Comparison</h2>
+          <p class="text-xs text-[var(--muted-foreground)]">Pricing, flagship features, agent/MCP governance &amp; data residency across major stacks</p>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse min-w-[820px] text-xs">
+            <thead>
+              <tr class="border-b border-[var(--border)] bg-[var(--content)] text-[var(--muted-foreground)]">
+                <th class="py-2.5 px-3.5 font-medium">Platform</th>
+                <th class="py-2.5 px-3 font-medium">Seat / Infra Cost</th>
+                <th class="py-2.5 px-3 font-medium">Latest Flagship Features</th>
+                <th class="py-2.5 px-3 font-medium">Agent &amp; MCP Controls</th>
+                <th class="py-2.5 px-3 font-medium">Privacy &amp; Residency</th>
+              </tr>
+            </thead>
+            <tbody id="suiteMatrixBody" class="divide-y divide-[var(--card-border)]"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 5: SECURITY & CVES ==================== -->
+    <section id="panel-security" class="hidden space-y-4">
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-lg p-4 grid grid-cols-1 md:grid-cols-3 gap-3.5 text-xs">
+        <div class="space-y-1">
+          <div class="font-semibold text-[var(--foreground)] flex items-center gap-1.5">
+            <span class="w-2 h-2 rounded-full bg-[var(--error)] inline-block"></span>
+            Agent &amp; MCP Attack Surface
+          </div>
+          <p class="text-[var(--muted-foreground)]">
+            30–82% of public MCP servers fail basic auth/hygiene checks; 5 DNS rebinding CVEs in MCP SDKs; zero-click &amp; 1-click Copilot prompt-injection exfiltration chains.
+          </p>
+        </div>
+        <div class="space-y-1">
+          <div class="font-semibold text-[var(--foreground)] flex items-center gap-1.5">
+            <span class="w-2 h-2 rounded-full bg-[var(--warning)] inline-block"></span>
+            CLI Coding Agent Sandboxes
+          </div>
+          <p class="text-[var(--muted-foreground)]">
+            Dec 2026 research showed practical sandbox escapes &amp; repo-comment prompt injections across Claude Code, Gemini CLI, and Codex CLI—always isolate in containers.
+          </p>
+        </div>
+        <div class="space-y-1">
+          <div class="font-semibold text-[var(--foreground)] flex items-center gap-1.5">
+            <span class="w-2 h-2 rounded-full bg-[var(--chart-1)] inline-block"></span>
+            AI Cryptanalysis &amp; PQC Shift
+          </div>
+          <p class="text-[var(--muted-foreground)]">
+            Dec 2–5 joint alert from 9 major labs &amp; clouds + NSA/CISA urges faster Post-Quantum Cryptography adoption after AI models uncovered legacy math weaknesses.
+          </p>
+        </div>
+      </div>
+
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-lg p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+        <div class="flex flex-wrap items-center gap-1.5" id="severityChips"></div>
+        <div class="flex flex-wrap items-center gap-2">
+          <select id="secPlatformFilter" aria-label="Filter security incidents"
+            class="px-2.5 py-1.5 text-xs rounded-md bg-[var(--background)] border border-[var(--border)] text-[var(--foreground)] cursor-pointer">
+            <option value="all">All Platforms / Vectors</option>
+            <option value="Microsoft Copilot">Microsoft Copilot</option>
+            <option value="Google Gemini">Google Gemini / Vertex</option>
+            <option value="MCP & Agents">MCP &amp; Agent Ecosystem</option>
+            <option value="AI Coding Agents">AI Coding Agents</option>
+            <option value="Cross-Platform / Crypto">Cross-Platform / Crypto</option>
+          </select>
+          <button id="openAddIncidentBtn" type="button"
+            class="px-3 py-1.5 rounded-md text-xs font-medium bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 cursor-pointer">
+            + Log Advisory
+          </button>
+        </div>
+      </div>
+
+      <div class="space-y-3" id="securityIncidentList"></div>
+    </section>
+
+    <!-- ==================== TAB 6: COST LAB & LIVE SYNC ==================== -->
+    <section id="panel-calculator" class="hidden space-y-4">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <div class="lg:col-span-7 bg-[var(--card)] border border-[var(--border)] rounded-lg p-4 space-y-4">
+          <div class="pb-3 border-b border-[var(--card-border)] flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="text-sm font-semibold text-[var(--foreground)]">Monthly LLM API Cost Simulator</h2>
+              <p class="text-xs text-[var(--muted-foreground)]">Compare across Microsoft/Azure, Google Gemini, Anthropic &amp; Open-Weight stacks</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-1.5">
+              <button type="button" onclick="applyPreset('chat')" class="px-2 py-1 text-xs rounded border border-[var(--border)] bg-[var(--secondary)] text-[var(--secondary-foreground)] hover:bg-[var(--accent)] cursor-pointer">High-Vol Chat</button>
+              <button type="button" onclick="applyPreset('rag')" class="px-2 py-1 text-xs rounded border border-[var(--border)] bg-[var(--secondary)] text-[var(--secondary-foreground)] hover:bg-[var(--accent)] cursor-pointer">Enterprise RAG</button>
+              <button type="button" onclick="applyPreset('coding')" class="px-2 py-1 text-xs rounded border border-[var(--border)] bg-[var(--secondary)] text-[var(--secondary-foreground)] hover:bg-[var(--accent)] cursor-pointer">Agentic Coding</button>
+              <button type="button" onclick="applyPreset('longDoc')" class="px-2 py-1 text-xs rounded border border-[var(--border)] bg-[var(--secondary)] text-[var(--secondary-foreground)] hover:bg-[var(--accent)] cursor-pointer">Long Doc (280K)</button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
+            <label class="space-y-1.5 block">
+              <div class="flex justify-between">
+                <span class="text-[var(--muted-foreground)]">Daily Requests (30d/mo)</span>
+                <span class="font-mono font-semibold text-[var(--foreground)]" id="valRequests">5,000</span>
+              </div>
+              <input id="simRequests" type="range" min="500" max="50000" step="500" value="5000" class="w-full accent-[var(--primary)]" />
+            </label>
+
+            <label class="space-y-1.5 block">
+              <div class="flex justify-between">
+                <span class="text-[var(--muted-foreground)]">Avg Input Tokens / Req</span>
+                <span class="font-mono font-semibold text-[var(--foreground)]" id="valInputTok">8,000</span>
+              </div>
+              <input id="simInputTok" type="range" min="500" max="300000" step="500" value="8000" class="w-full accent-[var(--primary)]" />
+            </label>
+
+            <label class="space-y-1.5 block">
+              <div class="flex justify-between">
+                <span class="text-[var(--muted-foreground)]">Avg Output Tokens / Req</span>
+                <span class="font-mono font-semibold text-[var(--foreground)]" id="valOutputTok">1,200</span>
+              </div>
+              <input id="simOutputTok" type="range" min="100" max="16000" step="100" value="1200" class="w-full accent-[var(--primary)]" />
+            </label>
+
+            <label class="space-y-1.5 block">
+              <div class="flex justify-between">
+                <span class="text-[var(--muted-foreground)]">Prompt Cache Hit Rate</span>
+                <span class="font-mono font-semibold text-[var(--foreground)]" id="valCacheHit">50%</span>
+              </div>
+              <input id="simCacheHit" type="range" min="0" max="95" step="5" value="50" class="w-full accent-[var(--primary)]" />
+            </label>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-4 pt-1 text-xs">
+            <label class="flex items-center gap-2 cursor-pointer text-[var(--foreground)]">
+              <input id="simBatch" type="checkbox" class="accent-[var(--primary)]" />
+              <span>Async Batch / Background Mode (30–50% off where supported)</span>
+            </label>
+            <label class="flex items-center gap-2 cursor-pointer text-[var(--foreground)]">
+              <input id="simOffPeak" type="checkbox" class="accent-[var(--primary)]" />
+              <span>DeepSeek Off-Peak Window (50% off)</span>
+            </label>
+          </div>
+
+          <div id="cliffWarning" class="hidden p-2.5 rounded-md badge-high text-xs"></div>
+          <div class="space-y-2.5 pt-2" id="simResults"></div>
+        </div>
+
+        <div class="lg:col-span-5 space-y-4 flex flex-col">
+          <!-- Readiness Checklist -->
+          <div class="bg-[var(--card)] border border-[var(--border)] rounded-lg p-4 flex flex-col space-y-3">
+            <div class="pb-3 border-b border-[var(--card-border)] flex items-center justify-between gap-2">
+              <div>
+                <h2 class="text-sm font-semibold text-[var(--foreground)]">AI Readiness &amp; Security Checklist</h2>
+                <p class="text-xs text-[var(--muted-foreground)]">Personal / team action tracker (saved locally)</p>
+              </div>
+              <span class="text-xs font-mono px-2 py-0.5 rounded badge-ok" id="checklistScore">0 / 8</span>
+            </div>
+            <div class="space-y-2" id="governanceChecklist"></div>
+            <div class="pt-2 border-t border-[var(--card-border)] flex justify-between items-center text-xs text-[var(--muted-foreground)]">
+              <span>Covers Dec–Feb cutoffs, MCP &amp; PQC</span>
+              <button type="button" id="resetChecklistBtn" class="text-[var(--link)] hover:underline cursor-pointer">Reset</button>
+            </div>
+          </div>
+
+          <!-- Automated Live Feed Pipeline Panel -->
+          <div class="bg-[var(--card)] border border-[var(--border)] rounded-lg p-4 space-y-2.5 text-xs">
+            <div class="flex items-center justify-between">
+              <h2 class="text-sm font-semibold text-[var(--foreground)]">Automated Live Sync Pipeline</h2>
+              <span id="pipelineModeBadge" class="px-2 py-0.5 rounded font-mono badge-neutral">Baseline</span>
+            </div>
+            <p class="text-[var(--muted-foreground)]">
+              Keep this dashboard continuously fresh using <span class="font-mono text-[var(--foreground)]">fetch_updates.py</span> (zero external Python packages). It pulls live pricing (OpenRouter), AI CVEs (NVD / CISA), and vendor RSS feeds (OpenAI, Google, Microsoft, Hugging Face, SecurityWeek).
+            </p>
+            <div class="p-2.5 rounded bg-[var(--content)] border border-[var(--card-border)] font-mono text-[var(--code-foreground)] overflow-x-auto">
+              python3 ~/ai-radar/fetch_updates.py
+            </div>
+            <div id="liveSourcesList" class="space-y-1.5 pt-1"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Detail Modal -->
+  <div id="detailModal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4" role="dialog" aria-modal="true">
+    <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl max-w-xl w-full max-h-[85vh] overflow-y-auto p-5 space-y-4 shadow-xl">
+      <div class="flex items-start justify-between gap-3 pb-3 border-b border-[var(--card-border)]">
+        <div>
+          <div id="modalBadge" class="mb-1"></div>
+          <h3 id="modalTitle" class="text-base font-semibold text-[var(--foreground)]"></h3>
+          <p id="modalSubtitle" class="text-xs text-[var(--muted-foreground)] mt-0.5"></p>
+        </div>
+        <button id="closeModalBtn" type="button" class="p-1 rounded-md text-[var(--muted-foreground)] hover:text-[var(--foreground)] hover:bg-[var(--accent)] cursor-pointer" aria-label="Close">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+          </svg>
+        </button>
+      </div>
+      <div id="modalBody" class="space-y-3 text-xs"></div>
+    </div>
+  </div>
+
+  <!-- Add Advisory Modal -->
+  <div id="addIncidentModal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4" role="dialog" aria-modal="true">
+    <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl max-w-lg w-full p-5 space-y-4 shadow-xl">
+      <div class="flex items-center justify-between pb-2.5 border-b border-[var(--card-border)]">
+        <h3 class="text-sm font-semibold text-[var(--foreground)]">Log Custom AI Security Advisory</h3>
+        <button id="closeAddModalBtn" type="button" class="p-1 rounded text-[var(--muted-foreground)] hover:text-[var(--foreground)] cursor-pointer" aria-label="Close">&times;</button>
+      </div>
+      <form id="addIncidentForm" class="space-y-3 text-xs">
+        <div class="grid grid-cols-2 gap-3">
+          <label class="block space-y-1">
+            <span class="text-[var(--muted-foreground)]">CVE / Ref ID</span>
+            <input required id="incId" type="text" placeholder="e.g. CVE-2026-99999"
+              class="w-full px-2.5 py-1.5 rounded bg-[var(--background)] border border-[var(--border)] text-[var(--foreground)]" />
+          </label>
+          <label class="block space-y-1">
+            <span class="text-[var(--muted-foreground)]">Severity</span>
+            <select id="incSeverity" class="w-full px-2.5 py-1.5 rounded bg-[var(--background)] border border-[var(--border)] text-[var(--foreground)]">
+              <option value="Critical">Critical</option>
+              <option value="High">High</option>
+              <option value="Medium">Medium</option>
+            </select>
+          </label>
+        </div>
+        <label class="block space-y-1">
+          <span class="text-[var(--muted-foreground)]">Title</span>
+          <input required id="incTitle" type="text" placeholder="Short description of vulnerability or incident"
+            class="w-full px-2.5 py-1.5 rounded bg-[var(--background)] border border-[var(--border)] text-[var(--foreground)]" />
+        </label>
+        <div class="grid grid-cols-2 gap-3">
+          <label class="block space-y-1">
+            <span class="text-[var(--muted-foreground)]">Platform / Vector</span>
+            <select id="incPlatform" class="w-full px-2.5 py-1.5 rounded bg-[var(--background)] border border-[var(--border)] text-[var(--foreground)]">
+              <option value="Microsoft Copilot">Microsoft Copilot</option>
+              <option value="Google Gemini">Google Gemini / Vertex</option>
+              <option value="MCP & Agents">MCP &amp; Agent Ecosystem</option>
+              <option value="AI Coding Agents">AI Coding Agents</option>
+              <option value="Cross-Platform / Crypto">Cross-Platform / Crypto</option>
+            </select>
+          </label>
+          <label class="block space-y-1">
+            <span class="text-[var(--muted-foreground)]">Status</span>
+            <select id="incStatus" class="w-full px-2.5 py-1.5 rounded bg-[var(--background)] border border-[var(--border)] text-[var(--foreground)]">
+              <option value="Active Monitoring">Active Monitoring</option>
+              <option value="Patched — Verify">Patched — Verify</option>
+              <option value="Mitigated">Mitigated</option>
+            </select>
+          </label>
+        </div>
+        <label class="block space-y-1">
+          <span class="text-[var(--muted-foreground)]">Summary &amp; Impact</span>
+          <textarea required id="incSummary" rows="2" placeholder="What happened and what systems are affected?"
+            class="w-full px-2.5 py-1.5 rounded bg-[var(--background)] border border-[var(--border)] text-[var(--foreground)]"></textarea>
+        </label>
+        <label class="block space-y-1">
+          <span class="text-[var(--muted-foreground)]">Recommended Mitigation</span>
+          <textarea required id="incAction" rows="2" placeholder="Actionable mitigation step"
+            class="w-full px-2.5 py-1.5 rounded bg-[var(--background)] border border-[var(--border)] text-[var(--foreground)]"></textarea>
+        </label>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" id="cancelAddBtn" class="px-3 py-1.5 rounded border border-[var(--border)] text-[var(--foreground)] cursor-pointer">Cancel</button>
+          <button type="submit" class="px-3 py-1.5 rounded bg-[var(--primary)] text-[var(--primary-foreground)] font-medium cursor-pointer">Save Advisory</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    const RADAR_DATA = /*__RADAR_DATA__*/{};
+
+    const CURRENCY_RATES = {
+      USD: { sym: '$', mult: 1.0, label: 'USD $' },
+      EUR: { sym: '€', mult: 0.90, label: 'EUR €' },
+      HKD: { sym: 'HK$', mult: 7.78, label: 'HKD HK$' }
+    };
+    const CURRENCY_ORDER = ['USD', 'EUR', 'HKD'];
+
+    const PROVIDER_COLORS = {
+      'OpenAI': 'var(--chart-1)',
+      'Anthropic': 'var(--chart-2)',
+      'Google': 'var(--chart-3)',
+      'xAI / SpaceXSI': 'var(--chart-4)',
+      'DeepSeek': 'var(--chart-5)',
+      'Alibaba Qwen': 'var(--chart-6)',
+      'Mistral': 'var(--warning)',
+      'Meta': 'var(--chart-1)',
+      'Amazon AWS': 'var(--warning)',
+      'Moonshot Kimi': 'var(--chart-4)',
+      'MiniMax': 'var(--chart-5)'
+    };
+
+    let state = {
+      tab: 'overview',
+      currency: 'USD',
+      stackLens: 'All',
+      providerFilter: 'All',
+      tierFilter: 'all',
+      openWeightOnly: false,
+      modelSort: 'intelligence',
+      modelSearch: '',
+      newsCat: 'All',
+      newsSearch: '',
+      platformFilter: 'All',
+      platformCat: 'all',
+      secSeverity: 'All',
+      secPlatform: 'all',
+      sim: { requests: 5000, inputTok: 8000, outputTok: 1200, cacheHit: 50, batch: false, offPeak: false }
+    };
+
+    function loadStore(key, fallback) {
+      try { const raw = localStorage.getItem(key); return raw ? JSON.parse(raw) : fallback; }
+      catch { return fallback; }
+    }
+    function saveStore(key, val) {
+      try { localStorage.setItem(key, JSON.stringify(val)); } catch {}
+    }
+
+    let customIncidents = loadStore('ai_radar_custom_incidents_v2', []);
+    let checkedItems = loadStore('ai_radar_checklist_v2', {});
+
+    function fmtPrice(usdVal, decimals = 2) {
+      const c = CURRENCY_RATES[state.currency];
+      return c.sym + (usdVal * c.mult).toFixed(decimals);
+    }
+
+    function blendedPrice(m) {
+      return (m.input * 3 + m.output) / 4;
+    }
+
+    function escapeHtml(s) {
+      return String(s || '').replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+    }
+
+    function allIncidents() {
+      return [...customIncidents, ...(RADAR_DATA.incidents || [])];
+    }
+
+    function stackModels() {
+      const all = RADAR_DATA.models || [];
+      if (state.stackLens === 'All') return all;
+      return all.filter(m => (m.stacks || ['All']).includes(state.stackLens));
+    }
+
+    function switchTab(tabId) {
+      state.tab = tabId;
+      document.querySelectorAll('[role="tab"]').forEach(btn => {
+        btn.setAttribute('aria-selected', btn.dataset.tab === tabId ? 'true' : 'false');
+      });
+      ['overview', 'news', 'models', 'platforms', 'security', 'calculator'].forEach(id => {
+        const el = document.getElementById('panel-' + id);
+        if (el) el.classList.toggle('hidden', id !== tabId);
+      });
+      if (tabId === 'overview') renderFrontierChart();
+      if (tabId === 'calculator') renderSimulator();
+    }
+
+    document.querySelectorAll('[role="tab"]').forEach(btn => {
+      btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+    });
+
+    // ==================== HEADER & OVERVIEW ====================
+    function renderHeaderMeta() {
+      const meta = RADAR_DATA.meta || {};
+      const liveOk = (meta.liveSources || []).filter(s => s.ok).length;
+      const pill = document.getElementById('syncStatusPill');
+      if (liveOk > 0) {
+        pill.className = 'text-xs font-mono px-2 py-0.5 rounded badge-ok';
+        pill.textContent = `Live Sync (${liveOk} feeds) · ${(meta.lastUpdatedUtc || '').slice(0, 10)}`;
+      } else {
+        pill.className = 'text-xs font-mono px-2 py-0.5 rounded badge-neutral';
+        pill.textContent = `Snapshot · ${meta.snapshotDate || '2026-12-08'}`;
+      }
+
+      const alert = RADAR_DATA.breakingAlert || {};
+      document.getElementById('alertBadge').textContent = alert.badge || 'Alert';
+      document.getElementById('alertHeadline').textContent = alert.headline || '';
+      document.getElementById('alertDetail').textContent = alert.detail || '';
+
+      const models = stackModels().slice().sort((a, b) => b.intelligence - a.intelligence);
+      if (models.length) {
+        const top = models[0];
+        document.getElementById('kpiLeaderName').textContent = top.name;
+        document.getElementById('kpiLeaderScore').textContent = `Index ${top.intelligence.toFixed(1)}`;
+        const nextTwo = models.slice(1, 3).map(x => `${x.name} (${x.intelligence.toFixed(1)})`).join(' & ');
+        document.getElementById('kpiLeaderSub').textContent = nextTwo ? `Next in stack: ${nextTwo}` : top.provider;
+      }
+
+      document.getElementById('kpiPriceSummary').textContent =
+        `${fmtPrice(0.15)}–${fmtPrice(0.30)}/M in (DS V4.1) · ~${fmtPrice(0.34)}/M out (Qwen4-35B)`;
+
+      const incs = allIncidents();
+      const crits = incs.filter(i => i.severity === 'Critical').length;
+      document.getElementById('kpiCritCount').textContent = `${crits} Critical`;
+      document.getElementById('kpiSecTotal').textContent = `${incs.length} Advisories`;
+      document.getElementById('tabNewsCount').textContent = (RADAR_DATA.news || []).length;
+      document.getElementById('tabModelCount').textContent = stackModels().length;
+      document.getElementById('tabSecCount').textContent = incs.length;
+
+      // Top 3 news preview
+      const topNews = (RADAR_DATA.news || []).slice(0, 3);
+      document.getElementById('overviewNewsGrid').innerHTML = topNews.map(n => `
+        <div class="p-3 rounded-md bg-[var(--content)] border border-[var(--card-border)] flex flex-col justify-between gap-2">
+          <div class="space-y-1">
+            <div class="flex items-center justify-between gap-2 text-[var(--muted-foreground)]">
+              <span class="px-1.5 py-0.2 rounded badge-neutral">${escapeHtml(n.category)}</span>
+              <span class="font-mono">${escapeHtml(n.date)}</span>
+            </div>
+            <div class="font-semibold text-[var(--foreground)]">${escapeHtml(n.title)}</div>
+            <p class="text-[var(--muted-foreground)] line-clamp-3">${escapeHtml(n.summary)}</p>
+          </div>
+          <div class="text-[var(--muted-foreground)] flex items-center justify-between pt-1">
+            <span>${escapeHtml(n.source)}</span>
+            ${n.url ? `<a href="${escapeHtml(n.url)}" target="_blank" rel="noopener noreferrer" class="text-[var(--link)] hover:underline">Source &rarr;</a>` : ''}
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function renderFrontierChart() {
+      const svg = document.getElementById('frontierChart');
+      const legend = document.getElementById('chartLegend');
+      if (!svg) return;
+
+      const models = stackModels();
+      const activeProviders = [...new Set(models.map(m => m.provider))];
+      legend.innerHTML = activeProviders.map(prov => `
+        <span class="flex items-center gap-1">
+          <span class="w-2.5 h-2.5 rounded-full inline-block" style="background:${PROVIDER_COLORS[prov] || 'var(--primary)'}"></span>
+          <span>${prov.split(' ')[0]}</span>
+        </span>
+      `).join('');
+
+      const W = 640, H = 310;
+      const pad = { top: 20, right: 24, bottom: 42, left: 48 };
+      const plotW = W - pad.left - pad.right;
+      const plotH = H - pad.top - pad.bottom;
+
+      const minLog = Math.log10(0.14);
+      const maxLog = Math.log10(22);
+      const minInt = 33, maxInt = 68;
+
+      const xPos = (usd) => pad.left + ((Math.log10(Math.max(0.14, usd)) - minLog) / (maxLog - minLog)) * plotW;
+      const yPos = (intel) => pad.top + plotH - ((intel - minInt) / (maxInt - minInt)) * plotH;
+
+      let out = '';
+      [35, 40, 45, 50, 55, 60, 65].forEach(v => {
+        const y = yPos(v);
+        out += `<line x1="${pad.left}" y1="${y}" x2="${W - pad.right}" y2="${y}" stroke="var(--border)" stroke-dasharray="3,3" stroke-width="1" />`;
+        out += `<text x="${pad.left - 8}" y="${y + 4}" text-anchor="end" font-size="12" fill="var(--muted-foreground)">${v}</text>`;
+      });
+
+      const c = CURRENCY_RATES[state.currency];
+      [0.2, 0.5, 1, 2, 5, 10, 20].forEach(v => {
+        const x = xPos(v);
+        out += `<line x1="${x}" y1="${pad.top}" x2="${x}" y2="${H - pad.bottom}" stroke="var(--border)" stroke-dasharray="3,3" stroke-width="1" />`;
+        const val = v * c.mult;
+        const lbl = c.sym + (val < 10 ? val.toFixed(1) : Math.round(val));
+        out += `<text x="${x}" y="${H - pad.bottom + 18}" text-anchor="middle" font-size="12" fill="var(--muted-foreground)">${lbl}</text>`;
+      });
+
+      out += `<text x="${pad.left + plotW / 2}" y="${H - 4}" text-anchor="middle" font-size="12" fill="var(--muted-foreground)">Blended API Price / 1M Tokens (3:1 Input:Output, Log Scale)</text>`;
+      out += `<text x="14" y="${pad.top + plotH / 2}" text-anchor="middle" font-size="12" fill="var(--muted-foreground)" transform="rotate(-90 14 ${pad.top + plotH / 2})">Intelligence Index</text>`;
+
+      // Pareto curve for visible models
+      const sorted = models.slice().sort((a, b) => blendedPrice(a) - blendedPrice(b));
+      let bestInt = -1;
+      const pareto = [];
+      sorted.forEach(m => {
+        if (m.intelligence > bestInt) {
+          bestInt = m.intelligence;
+          pareto.push(m);
+        }
+      });
+      if (pareto.length > 1) {
+        const pts = pareto.map(m => `${xPos(blendedPrice(m)).toFixed(1)},${yPos(m.intelligence).toFixed(1)}`).join(' ');
+        out += `<polyline points="${pts}" fill="none" stroke="var(--muted-foreground)" stroke-width="1.2" stroke-dasharray="5,4" opacity="0.55" />`;
+      }
+
+      const labeledIds = new Set(['claude-fable-5-2', 'gpt-6-2-astra', 'gemini-4-neon', 'gemini-4-carbon', 'gpt-6-2-sol', 'grok-4-7', 'deepseek-v4-pro', 'deepseek-v4-1-flash', 'qwen4-35b-a3b', 'gpt-6-luna']);
+      const offsets = {
+        'claude-fable-5-2': { dx: -9, dy: -9, anchor: 'end' },
+        'gpt-6-2-astra': { dx: -9, dy: 16, anchor: 'end' },
+        'gemini-4-neon': { dx: -10, dy: -8, anchor: 'end' },
+        'gemini-4-carbon': { dx: 10, dy: 4, anchor: 'start' },
+        'gpt-6-2-sol': { dx: 10, dy: 4, anchor: 'start' },
+        'grok-4-7': { dx: 10, dy: 4, anchor: 'start' },
+        'deepseek-v4-pro': { dx: -10, dy: -6, anchor: 'end' },
+        'deepseek-v4-1-flash': { dx: 10, dy: -5, anchor: 'start' },
+        'qwen4-35b-a3b': { dx: 10, dy: 12, anchor: 'start' },
+        'gpt-6-luna': { dx: 10, dy: 4, anchor: 'start' }
+      };
+
+      models.forEach(m => {
+        const cx = xPos(blendedPrice(m));
+        const cy = yPos(m.intelligence);
+        const col = PROVIDER_COLORS[m.provider] || 'var(--primary)';
+        out += `
+          <g class="cursor-pointer" onclick="openModelModal('${m.id}')" onmouseenter="hoverChartModel('${m.id}')">
+            <circle cx="${cx}" cy="${cy}" r="${m.openWeight ? 7.5 : 6.5}" fill="${col}" fill-opacity="0.88" stroke="var(--card)" stroke-width="1.8" />
+          </g>
+        `;
+        if (labeledIds.has(m.id) || models.length <= 7) {
+          const off = offsets[m.id] || { dx: 9, dy: 4, anchor: 'start' };
+          const shortName = m.name.replace(' (1017)', '').replace(' (0813)', '').replace('Claude ', '');
+          out += `<text x="${cx + off.dx}" y="${cy + off.dy}" text-anchor="${off.anchor}" font-size="12" fill="var(--foreground)" pointer-events="none">${escapeHtml(shortName)}</text>`;
+        }
+      });
+
+      svg.innerHTML = out;
+    }
+
+    function hoverChartModel(id) {
+      const m = (RADAR_DATA.models || []).find(x => x.id === id);
+      if (!m) return;
+      document.getElementById('chartHoverBar').innerHTML = `
+        <span class="text-[var(--foreground)] font-medium">${escapeHtml(m.name)} <span class="text-[var(--muted-foreground)] font-normal">(${escapeHtml(m.provider)}${m.openWeight ? ' · ' + escapeHtml(m.license || 'Open') : ''})</span></span>
+        <span class="font-mono text-[var(--foreground)]">Intel ${m.intelligence} · ${fmtPrice(m.input)} in / ${fmtPrice(m.output)} out · ${m.contextK >= 1000 ? (m.contextK/1000).toFixed(m.contextK % 1000 ? 2 : 0) + 'M' : m.contextK + 'K'} ctx</span>
+      `;
+    }
+
+    function renderDeadlines() {
+      const list = RADAR_DATA.deadlines || [];
+      document.getElementById('deadlineBadge').textContent = `${list.length} Events`;
+      document.getElementById('deadlineList').innerHTML = list.map(d => `
+        <div class="p-2.5 rounded-md bg-[var(--content)] border border-[var(--card-border)] flex items-start gap-2.5">
+          <div class="shrink-0 w-20">
+            <div class="text-xs font-mono font-semibold text-[var(--foreground)]">${escapeHtml(d.date)}</div>
+            <span class="inline-block mt-1 px-1.5 py-0.2 rounded text-xs font-mono ${d.tagClass || 'badge-neutral'}">${escapeHtml(d.tag)}</span>
+          </div>
+          <div class="min-w-0 flex-1 text-xs">
+            <span class="font-semibold text-[var(--foreground)]">${escapeHtml(d.vendor)}:</span>
+            <span class="text-[var(--muted-foreground)]"> ${escapeHtml(d.text)}</span>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // ==================== TAB 2: NEWS FEED ====================
+    function renderNewsChips() {
+      const cats = ['All', 'Models & Research', 'Agents & Products', 'Security & Policy', 'Chips & Open Source'];
+      document.getElementById('newsCatChips').innerHTML = cats.map(c => `
+        <button type="button" class="chip-btn px-2.5 py-1 rounded-md text-xs border border-[var(--border)] bg-[var(--background)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] cursor-pointer"
+          data-active="${state.newsCat === c}" onclick="setNewsCat('${c}')">
+          ${c}
+        </button>
+      `).join('');
+    }
+
+    function setNewsCat(c) {
+      state.newsCat = c;
+      renderNewsChips();
+      renderNewsFeed();
+    }
+
+    function renderNewsFeed() {
+      const q = state.newsSearch.trim().toLowerCase();
+      const items = (RADAR_DATA.news || []).filter(n => {
+        if (state.newsCat !== 'All' && n.category !== state.newsCat) return false;
+        if (q && !`${n.title} ${n.summary} ${n.source} ${n.category}`.toLowerCase().includes(q)) return false;
+        return true;
+      });
+      const grid = document.getElementById('newsFeedGrid');
+      if (!items.length) {
+        grid.innerHTML = `<div class="col-span-full p-8 text-center text-xs text-[var(--muted-foreground)] bg-[var(--card)] border border-[var(--border)] rounded-lg">No news stories match your filter.</div>`;
+        return;
+      }
+      grid.innerHTML = items.map(n => `
+        <article class="bg-[var(--card)] border border-[var(--border)] rounded-lg p-4 flex flex-col justify-between gap-3">
+          <div class="space-y-2">
+            <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+              <div class="flex items-center gap-1.5">
+                <span class="px-2 py-0.5 rounded badge-neutral">${escapeHtml(n.category)}</span>
+                ${n.live ? `<span class="px-1.5 py-0.2 rounded badge-ok font-mono">LIVE RSS</span>` : ''}
+              </div>
+              <span class="font-mono text-[var(--muted-foreground)]">${escapeHtml(n.date)}</span>
+            </div>
+            <h3 class="text-sm font-semibold text-[var(--foreground)]">${escapeHtml(n.title)}</h3>
+            <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">${escapeHtml(n.summary)}</p>
+          </div>
+          <div class="pt-2.5 border-t border-[var(--card-border)] flex items-center justify-between text-xs">
+            <span class="text-[var(--muted-foreground)]">Source: <strong class="text-[var(--foreground)] font-medium">${escapeHtml(n.source)}</strong></span>
+            ${n.url ? `<a href="${escapeHtml(n.url)}" target="_blank" rel="noopener noreferrer" class="text-[var(--link)] hover:underline font-medium">Read article &rarr;</a>` : ''}
+          </div>
+        </article>
+      `).join('');
+    }
+
+    // ==================== TAB 3: MODELS TABLE ====================
+    function renderProviderChips() {
+      const providers = ['All', ...new Set(stackModels().map(m => m.provider))];
+      if (!providers.includes(state.providerFilter)) state.providerFilter = 'All';
+      document.getElementById('providerChips').innerHTML = providers.map(p => `
+        <button type="button" class="chip-btn px-2.5 py-1 rounded-md text-xs border border-[var(--border)] bg-[var(--background)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] cursor-pointer"
+          data-active="${state.providerFilter === p}" onclick="setProviderFilter('${p}')">
+          ${p}
+        </button>
+      `).join('');
+    }
+
+    function setProviderFilter(p) {
+      state.providerFilter = p;
+      renderProviderChips();
+      renderModelsTable();
+    }
+
+    function renderModelsTable() {
+      const q = state.modelSearch.trim().toLowerCase();
+      let list = stackModels().filter(m => {
+        if (state.providerFilter !== 'All' && m.provider !== state.providerFilter) return false;
+        if (state.tierFilter !== 'all' && m.tier !== state.tierFilter) return false;
+        if (state.openWeightOnly && !m.openWeight) return false;
+        if (q) {
+          const hay = `${m.name} ${m.provider} ${m.abilities} ${m.bestFor} ${m.modalities} ${m.license || ''}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      list.sort((a, b) => {
+        if (state.modelSort === 'intelligence') return b.intelligence - a.intelligence;
+        if (state.modelSort === 'priceAsc') return blendedPrice(a) - blendedPrice(b);
+        if (state.modelSort === 'priceDesc') return blendedPrice(b) - blendedPrice(a);
+        if (state.modelSort === 'context') return b.contextK - a.contextK;
+        return 0;
+      });
+
+      const tbody = document.getElementById('modelsTableBody');
+      if (!list.length) {
+        tbody.innerHTML = `<tr><td colspan="8" class="py-8 text-center text-[var(--muted-foreground)]">No models match your filter criteria.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = list.map(m => {
+        const col = PROVIDER_COLORS[m.provider] || 'var(--primary)';
+        const pct = Math.min(100, Math.round((m.intelligence / 70) * 100));
+        const ctxStr = m.contextK >= 1000 ? `${(m.contextK / 1000).toFixed(m.contextK % 1000 ? 2 : 0)}M` : `${m.contextK}K`;
+        const cliffBadge = m.cliffK ? `<span class="ml-1 font-mono text-[var(--warning)]" title="Long-context cliff">&gt;${m.cliffK}K&uarr;</span>` : '';
+        const hikeBadge = m.id === 'gemini-3-8-flash' ? `<span class="ml-1 px-1.5 py-0.2 rounded badge-high font-mono">2× Jan 1</span>` : '';
+        const livePriceBadge = m.livePrice ? `<span class="ml-1 px-1 py-0.2 rounded badge-ok font-mono">LIVE</span>` : '';
+        return `
+          <tr class="data-row cursor-pointer" onclick="openModelModal('${m.id}')">
+            <td class="py-3 px-3.5">
+              <div class="flex items-center gap-2">
+                <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${col}"></span>
+                <div>
+                  <div class="font-semibold text-[var(--foreground)]">${escapeHtml(m.name)}${hikeBadge}${livePriceBadge}</div>
+                  <div class="text-[var(--muted-foreground)]">${escapeHtml(m.provider)} · ${escapeHtml(m.release)}</div>
+                </div>
+              </div>
+            </td>
+            <td class="py-3 px-3 space-y-1">
+              <div><span class="px-2 py-0.5 rounded badge-neutral">${escapeHtml(m.tier)}</span></div>
+              ${m.openWeight ? `<div><span class="px-1.5 py-0.2 rounded badge-ok font-mono">${escapeHtml(m.license || 'Open')}</span></div>` : ''}
+            </td>
+            <td class="py-3 px-3 w-36">
+              <div class="flex items-center gap-2">
+                <span class="font-mono font-semibold text-[var(--foreground)] w-9">${m.intelligence.toFixed(1)}</span>
+                <div class="flex-1 h-1.5 rounded-full meter-track overflow-hidden">
+                  <div class="h-full rounded-full" style="width:${pct}%; background:${col}"></div>
+                </div>
+              </div>
+            </td>
+            <td class="py-3 px-3 font-mono text-[var(--foreground)]">
+              ${fmtPrice(m.input)}
+              ${m.offPeakMult ? `<div class="text-[var(--success)]">${fmtPrice(m.input * m.offPeakMult)} off-pk</div>` : ''}
+            </td>
+            <td class="py-3 px-3 font-mono text-[var(--foreground)]">
+              ${fmtPrice(m.output)}
+              ${m.offPeakMult ? `<div class="text-[var(--success)]">${fmtPrice(m.output * m.offPeakMult)} off-pk</div>` : ''}
+            </td>
+            <td class="py-3 px-3 font-mono text-[var(--foreground)]">${ctxStr}${cliffBadge}</td>
+            <td class="py-3 px-3 max-w-xs">
+              <div class="text-[var(--foreground)] line-clamp-2">${escapeHtml(m.abilities)}</div>
+            </td>
+            <td class="py-3 px-3.5 text-right">
+              <span class="text-[var(--link)] font-medium">Inspect &rarr;</span>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function openModelModal(id) {
+      const m = (RADAR_DATA.models || []).find(x => x.id === id);
+      if (!m) return;
+      document.getElementById('modalBadge').innerHTML = `
+        <div class="flex flex-wrap gap-1.5">
+          <span class="px-2 py-0.5 rounded text-xs badge-neutral">${escapeHtml(m.provider)} · ${escapeHtml(m.tier)} · ${escapeHtml(m.release)}</span>
+          ${m.openWeight ? `<span class="px-2 py-0.5 rounded text-xs badge-ok font-mono">Open-Weight (${escapeHtml(m.license || 'Open')})</span>` : ''}
+        </div>
+      `;
+      document.getElementById('modalTitle').textContent = m.name;
+      document.getElementById('modalSubtitle').textContent = m.modalities;
+
+      const cliffText = m.cliffK
+        ? `Prompts > ${m.cliffK}K tokens reprice to ${fmtPrice(m.cliffIn)} in / ${fmtPrice(m.cliffOut)} out per 1M tokens.`
+        : 'Flat pricing across full context window (no mid-window cliff).';
+
+      document.getElementById('modalBody').innerHTML = `
+        <div class="grid grid-cols-3 gap-2.5">
+          <div class="p-2.5 rounded-md bg-[var(--content)] border border-[var(--card-border)]">
+            <div class="text-[var(--muted-foreground)]">Input / 1M</div>
+            <div class="text-sm font-mono font-semibold text-[var(--foreground)] mt-0.5">${fmtPrice(m.input)}</div>
+          </div>
+          <div class="p-2.5 rounded-md bg-[var(--content)] border border-[var(--card-border)]">
+            <div class="text-[var(--muted-foreground)]">Output / 1M</div>
+            <div class="text-sm font-mono font-semibold text-[var(--foreground)] mt-0.5">${fmtPrice(m.output)}</div>
+          </div>
+          <div class="p-2.5 rounded-md bg-[var(--content)] border border-[var(--card-border)]">
+            <div class="text-[var(--muted-foreground)]">Intelligence</div>
+            <div class="text-sm font-mono font-semibold text-[var(--foreground)] mt-0.5">${m.intelligence.toFixed(1)} / 100</div>
+          </div>
+        </div>
+        <div class="space-y-1">
+          <div class="font-semibold text-[var(--foreground)]">Capabilities &amp; Benchmarks</div>
+          <p class="text-[var(--muted-foreground)]">${escapeHtml(m.abilities)}</p>
+        </div>
+        <div class="space-y-1">
+          <div class="font-semibold text-[var(--foreground)]">Pricing Mechanics &amp; Cliffs</div>
+          <p class="text-[var(--muted-foreground)]">${escapeHtml(m.pricingNote)} ${cliffText}</p>
+          <div class="flex flex-wrap gap-2 pt-1 font-mono">
+            <span class="px-2 py-0.5 rounded badge-neutral">Cache Read: ${Math.round((m.cacheReadMult || 0.1) * 100)}%</span>
+            <span class="px-2 py-0.5 rounded badge-neutral">Batch Discount: ${m.batchDiscount ? Math.round(m.batchDiscount * 100) + '% off' : 'N/A'}</span>
+            <span class="px-2 py-0.5 rounded badge-neutral">Context: ${m.contextK >= 1000 ? (m.contextK/1000) + 'M' : m.contextK + 'K'}</span>
+          </div>
+        </div>
+        <div class="p-3 rounded-md bg-[var(--content)] border border-[var(--card-border)] space-y-1">
+          <div class="font-semibold text-[var(--foreground)]">Best Use Cases</div>
+          <p class="text-[var(--muted-foreground)]">${escapeHtml(m.bestFor)}</p>
+        </div>
+      `;
+      document.getElementById('detailModal').classList.remove('hidden');
+    }
+
+    // ==================== TAB 4: PLATFORMS ====================
+    function renderPlatformChips() {
+      const names = ['All', 'Microsoft Copilot', 'Google Gemini', 'xAI / SpaceXSI Grok', 'OpenAI ChatGPT', 'Anthropic Claude', 'Open-Weight Ecosystem'];
+      document.getElementById('platformFilterChips').innerHTML = names.map(p => `
+        <button type="button" class="chip-btn px-2.5 py-1 rounded-md text-xs border border-[var(--border)] bg-[var(--background)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] cursor-pointer"
+          data-active="${state.platformFilter === p}" onclick="setPlatformFilter('${p}')">
+          ${p}
+        </button>
+      `).join('');
+    }
+
+    function setPlatformFilter(p) {
+      state.platformFilter = p;
+      renderPlatformChips();
+      renderPlatformUpdates();
+    }
+
+    function renderPlatformUpdates() {
+      const items = (RADAR_DATA.platformUpdates || []).filter(u => {
+        if (state.stackLens !== 'All' && u.stack && u.stack !== 'All' && u.stack !== state.stackLens) return false;
+        if (state.platformFilter !== 'All' && u.platform !== state.platformFilter) return false;
+        if (state.platformCat !== 'all' && u.category !== state.platformCat) return false;
+        return true;
+      });
+
+      const grid = document.getElementById('platformCardsGrid');
+      if (!items.length) {
+        grid.innerHTML = `<div class="col-span-full p-8 text-center text-xs text-[var(--muted-foreground)] bg-[var(--card)] border border-[var(--border)] rounded-lg">No platform updates match this stack or filter. Try switching Stack Lens to "All Ecosystems".</div>`;
+        return;
+      }
+
+      grid.innerHTML = items.map(u => `
+        <article class="bg-[var(--card)] border border-[var(--border)] rounded-lg p-4 flex flex-col justify-between gap-3">
+          <div class="space-y-2">
+            <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+              <span class="font-semibold text-[var(--foreground)]">${escapeHtml(u.platform)}</span>
+              <div class="flex items-center gap-1.5">
+                <span class="px-2 py-0.5 rounded badge-neutral">${escapeHtml(u.category)}</span>
+                <span class="font-mono text-[var(--muted-foreground)]">${escapeHtml(u.date)}</span>
+              </div>
+            </div>
+            <h3 class="text-sm font-semibold text-[var(--foreground)]">${escapeHtml(u.title)}</h3>
+            <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">${escapeHtml(u.summary)}</p>
+          </div>
+          <div class="pt-2.5 border-t border-[var(--card-border)] text-xs">
+            <span class="font-semibold text-[var(--foreground)]">Key Takeaway:</span>
+            <span class="text-[var(--muted-foreground)]"> ${escapeHtml(u.takeaway)}</span>
+          </div>
+        </article>
+      `).join('');
+    }
+
+    function renderSuiteMatrix() {
+      const rows = (RADAR_DATA.suiteMatrix || []).filter(s => {
+        if (state.stackLens === 'All') return true;
+        return s.stack === 'All' || s.stack === state.stackLens;
+      });
+      document.getElementById('suiteMatrixBody').innerHTML = rows.map(s => `
+        <tr class="data-row">
+          <td class="py-3 px-3.5 font-semibold text-[var(--foreground)]">${escapeHtml(s.name)}</td>
+          <td class="py-3 px-3">
+            <div class="font-mono font-semibold text-[var(--foreground)]">${fmtPrice(s.priceUSD, 0)}</div>
+            <div class="text-[var(--muted-foreground)]">${escapeHtml(s.priceNote)}</div>
+          </td>
+          <td class="py-3 px-3 text-[var(--foreground)]">${escapeHtml(s.features)}</td>
+          <td class="py-3 px-3 text-[var(--muted-foreground)]">${escapeHtml(s.governance)}</td>
+          <td class="py-3 px-3 text-[var(--muted-foreground)]">${escapeHtml(s.residency)}</td>
+        </tr>
+      `).join('');
+    }
+
+    // ==================== TAB 5: SECURITY ====================
+    function renderSeverityChips() {
+      const sevs = ['All', 'Critical', 'High', 'Medium'];
+      document.getElementById('severityChips').innerHTML = sevs.map(s => `
+        <button type="button" class="chip-btn px-2.5 py-1 rounded-md text-xs border border-[var(--border)] bg-[var(--background)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] cursor-pointer"
+          data-active="${state.secSeverity === s}" onclick="setSecSeverity('${s}')">
+          ${s}
+        </button>
+      `).join('');
+    }
+
+    function setSecSeverity(s) {
+      state.secSeverity = s;
+      renderSeverityChips();
+      renderSecurityList();
+    }
+
+    function severityClass(sev) {
+      if (sev === 'Critical') return 'badge-critical';
+      if (sev === 'High') return 'badge-high';
+      return 'badge-medium';
+    }
+
+    function renderSecurityList() {
+      const list = allIncidents().filter(inc => {
+        if (state.secSeverity !== 'All' && inc.severity !== state.secSeverity) return false;
+        if (state.secPlatform !== 'all' && inc.platform !== state.secPlatform) return false;
+        return true;
+      });
+      document.getElementById('tabSecCount').textContent = allIncidents().length;
+
+      const el = document.getElementById('securityIncidentList');
+      if (!list.length) {
+        el.innerHTML = `<div class="p-8 text-center text-xs text-[var(--muted-foreground)] bg-[var(--card)] border border-[var(--border)] rounded-lg">No advisories match this filter.</div>`;
+        return;
+      }
+
+      el.innerHTML = list.map(inc => `
+        <article class="bg-[var(--card)] border border-[var(--border)] rounded-lg p-4 space-y-2.5">
+          <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="px-2 py-0.5 rounded font-semibold uppercase ${severityClass(inc.severity)}">${escapeHtml(inc.severity)}</span>
+              <span class="font-mono font-semibold text-[var(--foreground)]">${escapeHtml(inc.id)}</span>
+              <span class="px-2 py-0.5 rounded badge-neutral">${escapeHtml(inc.platform)}</span>
+              ${inc.live ? `<span class="px-1.5 py-0.2 rounded badge-ok font-mono">LIVE CVE</span>` : ''}
+              ${inc.vector ? `<span class="text-[var(--muted-foreground)]">· ${escapeHtml(inc.vector)}</span>` : ''}
+            </div>
+            <div class="flex items-center gap-2">
+              <span class="px-2 py-0.5 rounded ${(inc.status || '').includes('Patched') ? 'badge-ok' : 'badge-high'}">${escapeHtml(inc.status)}</span>
+              <span class="font-mono text-[var(--muted-foreground)]">${escapeHtml(inc.date)}</span>
+            </div>
+          </div>
+          <h3 class="text-sm font-semibold text-[var(--foreground)]">${escapeHtml(inc.title)}</h3>
+          <p class="text-xs text-[var(--muted-foreground)]">${escapeHtml(inc.summary)}</p>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5 pt-1 text-xs">
+            <div class="p-2.5 rounded-md bg-[var(--content)] border border-[var(--card-border)]">
+              <span class="font-semibold text-[var(--foreground)]">Operational Impact: </span>
+              <span class="text-[var(--muted-foreground)]">${escapeHtml(inc.impact)}</span>
+            </div>
+            <div class="p-2.5 rounded-md bg-[var(--content)] border border-[var(--card-border)]">
+              <span class="font-semibold text-[var(--foreground)]">Recommended Mitigation: </span>
+              <span class="text-[var(--muted-foreground)]">${escapeHtml(inc.action)}</span>
+            </div>
+          </div>
+        </article>
+      `).join('');
+    }
+
+    // ==================== TAB 6: COST SIMULATOR & LIVE SYNC ====================
+    function applyPreset(key) {
+      if (key === 'chat') state.sim = { ...state.sim, requests: 25000, inputTok: 2000, outputTok: 400, cacheHit: 60 };
+      else if (key === 'rag') state.sim = { ...state.sim, requests: 4000, inputTok: 24000, outputTok: 1500, cacheHit: 75 };
+      else if (key === 'coding') state.sim = { ...state.sim, requests: 3000, inputTok: 45000, outputTok: 3500, cacheHit: 85 };
+      else if (key === 'longDoc') state.sim = { ...state.sim, requests: 500, inputTok: 280000, outputTok: 4000, cacheHit: 40 };
+      document.getElementById('simRequests').value = state.sim.requests;
+      document.getElementById('simInputTok').value = state.sim.inputTok;
+      document.getElementById('simOutputTok').value = state.sim.outputTok;
+      document.getElementById('simCacheHit').value = state.sim.cacheHit;
+      renderSimulator();
+    }
+
+    function renderSimulator() {
+      const { requests, inputTok, outputTok, cacheHit, batch, offPeak } = state.sim;
+      document.getElementById('valRequests').textContent = requests.toLocaleString();
+      document.getElementById('valInputTok').textContent = inputTok.toLocaleString();
+      document.getElementById('valOutputTok').textContent = outputTok.toLocaleString();
+      document.getElementById('valCacheHit').textContent = cacheHit + '%';
+
+      const monthlyReqs = requests * 30;
+      const inM = (monthlyReqs * inputTok) / 1e6;
+      const outM = (monthlyReqs * outputTok) / 1e6;
+
+      const warnings = [];
+      if (inputTok > 100000) warnings.push('Haiku 5.5 (>100K)');
+      if (inputTok > 200000) warnings.push('Gemini 4 / Grok 4.7 (>200K)');
+      if (inputTok > 272000) warnings.push('OpenAI GPT-6.x (>272K)');
+      const warnBox = document.getElementById('cliffWarning');
+      if (warnings.length) {
+        warnBox.classList.remove('hidden');
+        warnBox.innerHTML = `<strong>Long-Context Pricing Cliff Triggered:</strong> At ${(inputTok/1000).toFixed(0)}K input tokens/request, higher long-context rates apply to ${warnings.join(', ')}.`;
+      } else {
+        warnBox.classList.add('hidden');
+      }
+
+      const pool = stackModels();
+      const targetModels = pool.length <= 12
+        ? pool
+        : pool.filter(m => ['claude-fable-5-2','gpt-6-2-astra','gemini-4-neon','gpt-6-2-sol','claude-sonnet-5-5','grok-4-7','qwen4-max','deepseek-v4-pro','gemini-3-8-flash','deepseek-v4-1-flash','qwen4-35b-a3b','gpt-6-luna'].includes(m.id));
+
+      const rows = targetModels.map(m => {
+        let inRate = m.input;
+        let outRate = m.output;
+        let hitCliff = false;
+        if (m.cliffK && inputTok > m.cliffK * 1000) {
+          inRate = m.cliffIn;
+          outRate = m.cliffOut;
+          hitCliff = true;
+        }
+        if (offPeak && m.offPeakMult) {
+          inRate *= m.offPeakMult;
+          outRate *= m.offPeakMult;
+        }
+        const batchMult = (batch && m.batchDiscount) ? (1 - m.batchDiscount) : 1;
+        const effectiveIn = inM * ((1 - cacheHit / 100) * inRate + (cacheHit / 100) * inRate * (m.cacheReadMult || 0.1));
+        const effectiveOut = outM * outRate;
+        const monthlyUSD = (effectiveIn + effectiveOut) * batchMult;
+        return { m, monthlyUSD, hitCliff };
+      }).sort((a, b) => a.monthlyUSD - b.monthlyUSD);
+
+      const maxUSD = Math.max(...rows.map(r => r.monthlyUSD), 1);
+
+      document.getElementById('simResults').innerHTML = rows.map(r => {
+        const w = Math.max(2, Math.round((r.monthlyUSD / maxUSD) * 100));
+        const col = PROVIDER_COLORS[r.m.provider] || 'var(--primary)';
+        return `
+          <div class="space-y-1 text-xs">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-1.5 min-w-0">
+                <span class="w-2 h-2 rounded-full shrink-0" style="background:${col}"></span>
+                <span class="font-medium text-[var(--foreground)] truncate">${escapeHtml(r.m.name)}</span>
+                ${r.m.openWeight ? `<span class="px-1 py-0.2 rounded badge-ok font-mono">${escapeHtml(r.m.license || 'Open')}</span>` : ''}
+                ${r.hitCliff ? `<span class="px-1.5 py-0.2 rounded badge-high font-mono">Cliff</span>` : ''}
+                ${r.m.id === 'gemini-3-8-flash' ? `<span class="text-[var(--warning)] font-mono">(2× Jan 1)</span>` : ''}
+              </div>
+              <span class="font-mono font-semibold text-[var(--foreground)] shrink-0">${fmtPrice(r.monthlyUSD, r.monthlyUSD < 100 ? 2 : 0)} / mo</span>
+            </div>
+            <div class="w-full h-2 rounded-full meter-track overflow-hidden">
+              <div class="h-full rounded-full transition-all duration-200" style="width:${w}%; background:${col}"></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderChecklist() {
+      const items = RADAR_DATA.checklist || [];
+      const done = items.filter(i => checkedItems[i.id]).length;
+      document.getElementById('checklistScore').textContent = `${done} / ${items.length}`;
+      document.getElementById('governanceChecklist').innerHTML = items.map(item => {
+        const isChecked = !!checkedItems[item.id];
+        return `
+          <label class="flex items-start gap-2.5 p-2.5 rounded-md bg-[var(--content)] border border-[var(--card-border)] cursor-pointer hover:bg-[var(--accent)]">
+            <input type="checkbox" ${isChecked ? 'checked' : ''} onchange="toggleCheckItem('${item.id}')" class="mt-0.5 accent-[var(--primary)] shrink-0" />
+            <div class="min-w-0 flex-1 text-xs">
+              <div class="${isChecked ? 'line-through text-[var(--muted-foreground)]' : 'text-[var(--foreground)] font-medium'}">${escapeHtml(item.title)}</div>
+              <div class="flex items-center gap-2 mt-1 text-[var(--muted-foreground)]">
+                <span>Owner: ${escapeHtml(item.owner)}</span>
+                <span class="px-1.5 py-0.2 rounded badge-neutral">${escapeHtml(item.tag)}</span>
+              </div>
+            </div>
+          </label>
+        `;
+      }).join('');
+    }
+
+    function toggleCheckItem(id) {
+      checkedItems[id] = !checkedItems[id];
+      saveStore('ai_radar_checklist_v2', checkedItems);
+      renderChecklist();
+    }
+
+    function renderPipelineStatus() {
+      const meta = RADAR_DATA.meta || {};
+      const sources = meta.liveSources || [];
+      const badge = document.getElementById('pipelineModeBadge');
+      const okCount = sources.filter(s => s.ok).length;
+      badge.textContent = okCount > 0 ? `Live (${okCount}/${sources.length})` : 'Offline / Baseline';
+      badge.className = `px-2 py-0.5 rounded font-mono ${okCount > 0 ? 'badge-ok' : 'badge-neutral'}`;
+
+      const listEl = document.getElementById('liveSourcesList');
+      if (!sources.length) {
+        listEl.innerHTML = `<div class="text-[var(--muted-foreground)]">No live fetch run recorded yet — showing verified Dec 8, 2026 snapshot.</div>`;
+        return;
+      }
+      listEl.innerHTML = sources.map(s => `
+        <div class="flex items-center justify-between gap-2 py-1 border-b border-[var(--card-border)] last:border-0">
+          <span class="text-[var(--foreground)] truncate">${escapeHtml(s.name)}</span>
+          <span class="font-mono shrink-0 ${s.ok ? 'text-[var(--success)]' : 'text-[var(--muted-foreground)]'}">
+            ${s.ok ? `+${s.count} items` : escapeHtml(s.status || 'fallback')}
+          </span>
+        </div>
+      `).join('');
+    }
+
+    // ==================== EVENT WIRING ====================
+    function rerenderAll() {
+      renderHeaderMeta();
+      renderFrontierChart();
+      renderDeadlines();
+      renderNewsChips();
+      renderNewsFeed();
+      renderProviderChips();
+      renderModelsTable();
+      renderPlatformChips();
+      renderPlatformUpdates();
+      renderSuiteMatrix();
+      renderSeverityChips();
+      renderSecurityList();
+      renderSimulator();
+      renderChecklist();
+      renderPipelineStatus();
+    }
+
+    document.getElementById('stackLens').addEventListener('change', (e) => {
+      state.stackLens = e.target.value;
+      state.providerFilter = 'All';
+      rerenderAll();
+    });
+
+    document.getElementById('currencyToggle').addEventListener('click', () => {
+      const idx = (CURRENCY_ORDER.indexOf(state.currency) + 1) % CURRENCY_ORDER.length;
+      state.currency = CURRENCY_ORDER[idx];
+      document.getElementById('currencyToggle').textContent = CURRENCY_RATES[state.currency].label;
+      renderHeaderMeta();
+      renderFrontierChart();
+      renderModelsTable();
+      renderSuiteMatrix();
+      renderSimulator();
+    });
+
+    document.getElementById('newsSearch').addEventListener('input', (e) => { state.newsSearch = e.target.value; renderNewsFeed(); });
+    document.getElementById('modelSearch').addEventListener('input', (e) => { state.modelSearch = e.target.value; renderModelsTable(); });
+    document.getElementById('tierFilter').addEventListener('change', (e) => { state.tierFilter = e.target.value; renderModelsTable(); });
+    document.getElementById('modelSort').addEventListener('change', (e) => { state.modelSort = e.target.value; renderModelsTable(); });
+    document.getElementById('openWeightOnly').addEventListener('change', (e) => { state.openWeightOnly = e.target.checked; renderModelsTable(); });
+    document.getElementById('platformCategoryFilter').addEventListener('change', (e) => { state.platformCat = e.target.value; renderPlatformUpdates(); });
+    document.getElementById('secPlatformFilter').addEventListener('change', (e) => { state.secPlatform = e.target.value; renderSecurityList(); });
+
+    ['simRequests', 'simInputTok', 'simOutputTok', 'simCacheHit'].forEach(id => {
+      document.getElementById(id).addEventListener('input', (e) => {
+        const map = { simRequests: 'requests', simInputTok: 'inputTok', simOutputTok: 'outputTok', simCacheHit: 'cacheHit' };
+        state.sim[map[id]] = Number(e.target.value);
+        renderSimulator();
+      });
+    });
+    document.getElementById('simBatch').addEventListener('change', (e) => { state.sim.batch = e.target.checked; renderSimulator(); });
+    document.getElementById('simOffPeak').addEventListener('change', (e) => { state.sim.offPeak = e.target.checked; renderSimulator(); });
+    document.getElementById('resetChecklistBtn').addEventListener('click', () => {
+      checkedItems = {};
+      saveStore('ai_radar_checklist_v2', checkedItems);
+      renderChecklist();
+    });
+
+    // Modals
+    document.getElementById('closeModalBtn').addEventListener('click', () => document.getElementById('detailModal').classList.add('hidden'));
+    document.getElementById('detailModal').addEventListener('click', (e) => { if (e.target.id === 'detailModal') e.target.classList.add('hidden'); });
+
+    const addModal = document.getElementById('addIncidentModal');
+    document.getElementById('openAddIncidentBtn').addEventListener('click', () => addModal.classList.remove('hidden'));
+    document.getElementById('closeAddModalBtn').addEventListener('click', () => addModal.classList.add('hidden'));
+    document.getElementById('cancelAddBtn').addEventListener('click', () => addModal.classList.add('hidden'));
+    addModal.addEventListener('click', (e) => { if (e.target.id === 'addIncidentModal') addModal.classList.add('hidden'); });
+
+    document.getElementById('addIncidentForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      customIncidents.unshift({
+        id: document.getElementById('incId').value.trim(),
+        date: new Date().toISOString().slice(0, 10),
+        severity: document.getElementById('incSeverity').value,
+        status: document.getElementById('incStatus').value,
+        platform: document.getElementById('incPlatform').value,
+        vector: 'Custom Logged Advisory',
+        title: document.getElementById('incTitle').value.trim(),
+        summary: document.getElementById('incSummary').value.trim(),
+        impact: 'Logged manually in AI Radar watchlist.',
+        action: document.getElementById('incAction').value.trim(),
+        live: false
+      });
+      saveStore('ai_radar_custom_incidents_v2', customIncidents);
+      e.target.reset();
+      addModal.classList.add('hidden');
+      renderHeaderMeta();
+      renderSecurityList();
+    });
+
+    // Export Digest
+    document.getElementById('exportBriefBtn').addEventListener('click', () => {
+      const topModels = stackModels().slice().sort((a,b) => b.intelligence - a.intelligence).slice(0, 5);
+      const topNews = (RADAR_DATA.news || []).slice(0, 4);
+      const topSec = allIncidents().slice(0, 4);
+      const digest = [
+        `AI TECHNOLOGY, NEWS & SECURITY RADAR DIGEST (${(RADAR_DATA.meta || {}).snapshotDate || '2026-12-08'})`,
+        `Stack Lens: ${state.stackLens} | Currency: ${state.currency}`,
+        '=============================================================',
+        '1. TOP MODELS IN VIEW',
+        ...topModels.map(m => `- ${m.name} (${m.provider}): Intel ${m.intelligence} | ${fmtPrice(m.input)} in / ${fmtPrice(m.output)} out per 1M`),
+        '',
+        '2. LATEST AI NEWS',
+        ...topNews.map(n => `- [${n.date}] ${n.title} (${n.source})`),
+        '',
+        '3. PRIORITY SECURITY ADVISORIES',
+        ...topSec.map(s => `- [${s.severity} | ${s.id}] ${s.title}`),
+        '',
+        '4. UPCOMING CUTOFFS',
+        '- 11 Dec: OpenAI retires Custom GPTs & legacy Voice | 23 Dec: GPT-5.6 retires',
+        '- 1 Jan 2027: Gemini 3.8 Flash doubles in price | 1 Feb 2027: Google Workspace MCP-only'
+      ].join('\n');
+
+      const lbl = document.getElementById('exportBriefLabel');
+      const done = () => { lbl.textContent = 'Copied!'; setTimeout(() => { lbl.textContent = 'Copy Digest'; }, 2000); };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(digest).then(done).catch(() => fallbackCopy(digest, done));
+      } else {
+        fallbackCopy(digest, done);
+      }
+    });
+
+    function fallbackCopy(text, cb) {
+      const ta = document.createElement('textarea');
+      ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand('copy'); } catch {}
+      document.body.removeChild(ta); cb();
+    }
+
+    window.addEventListener('themechange', () => renderFrontierChart());
+    rerenderAll();
+  </script>
+</body>
+</html>

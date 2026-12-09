@@ -1,0 +1,58 @@
+# AI Technology, News & Security Radar
+
+A self-contained, zero-dependency Python pipeline + interactive HTML dashboard for tracking:
+- **Frontier & Open-Weight AI Models** (capabilities, context windows, long-context cliffs, and live API pricing across OpenAI, Anthropic, Google, xAI/SpaceXSI, DeepSeek, Alibaba Qwen, and Mistral)
+- **Ecosystem Stack Lenses** — toggle the entire radar between **All Ecosystems**, **Microsoft / Azure**, **Google Cloud / Workspace**, and **Open-Weight / Self-Hosted**
+- **AI News & Research Releases** — curated snapshot merged with live RSS feeds (OpenAI, Google AI, Microsoft AI, Hugging Face, The Decoder, BleepingComputer)
+- **Platform Feature Updates** — Microsoft Copilot, Google Gemini, xAI/SpaceXSI Grok, ChatGPT, Claude, and Open-Weight runtimes
+- **AI Security Incidents & CVEs** — live NVD CVE v2.0 queries merged with verified 2026 advisories
+
+## Quick Start
+
+No `pip install` needed — runs on standard Python 3.10+:
+
+```bash
+# Fetch live RSS, NVD CVEs, and OpenRouter pricing, then build standalone HTML
+python3 /home/antigravity/ai-radar/fetch_updates.py
+
+# Offline rebuild from baseline_data.json only
+python3 /home/antigravity/ai-radar/fetch_updates.py --offline
+
+# Output directly to a custom web root or shared folder
+python3 /home/antigravity/ai-radar/fetch_updates.py --out /var/www/html/ai-radar.html
+```
+
+Outputs:
+- `data.json` — merged structured dataset
+- `dist/ai_radar_dashboard.html` — standalone single-file HTML dashboard
+
+## Automate Daily / Hourly Updates
+
+### Option A: Linux / macOS Cron (every 6 hours)
+```cron
+0 */6 * * * /usr/bin/python3 /home/antigravity/ai-radar/fetch_updates.py >> /home/antigravity/ai-radar/sync.log 2>&1
+```
+
+### Option B: GitHub Actions + GitHub Pages
+Save as `.github/workflows/update-radar.yml`:
+
+```yaml
+name: Refresh AI Radar
+on:
+  schedule:
+    - cron: "0 */6 * * *"
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python3 fetch_updates.py
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+```

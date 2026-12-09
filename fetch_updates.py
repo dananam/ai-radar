@@ -1,0 +1,377 @@
+#!/usr/bin/env python3
+"""
+AI Radar Automated Live-Updater (Zero External Dependencies — Python 3.10+ Stdlib)
+
+Fetches live AI model pricing, vendor blog/news RSS feeds, and AI security CVEs,
+merges them with baseline_data.json, writes data.json, and builds a standalone
+self-contained HTML dashboard from template.html.
+
+Usage:
+  python3 fetch_updates.py
+  python3 fetch_updates.py --offline
+  python3 fetch_updates.py --out /path/to/ai_radar_dashboard.html
+"""
+
+from __future__ import annotations
+
+import argparse
+import concurrent.futures
+import datetime as dt
+import email.utils
+import html
+import json
+import os
+import re
+import sys
+import urllib.error
+import urllib.parse
+import urllib.request
+import xml.etree.ElementTree as ET
+from pathlib import Path
+from typing import Any
+
+BASE_DIR = Path(__file__).resolve().parent
+BASELINE_PATH = BASE_DIR / "baseline_data.json"
+TEMPLATE_PATH = BASE_DIR / "template.html"
+DATA_OUT_PATH = BASE_DIR / "data.json"
+DIST_OUT_PATH = BASE_DIR / "dist" / "ai_radar_dashboard.html"
+
+USER_AGENT = "AIRadarBot/1.0 (+https://github.com/ai-radar; stdlib urllib)"
+
+RSS_FEEDS = [
+    {"name": "OpenAI News", "url": "https://openai.com/news/rss.xml", "category": "Models & Research", "ai_filter": False},
+    {"name": "Google AI Blog", "url": "https://blog.google/technology/ai/rss/", "category": "Models & Research", "ai_filter": False},
+    {"name": "Microsoft Official Blog (AI)", "url": "https://blogs.microsoft.com/feed/", "category": "Agents & Products", "ai_filter": True},
+    {"name": "AWS Machine Learning & Bedrock", "url": "https://aws.amazon.com/blogs/machine-learning/feed/", "category": "Agents & Products", "ai_filter": False},
+    {"name": "Meta AI / Engineering", "url": "https://engineering.fb.com/category/ml-applications/feed/", "category": "Models & Research", "ai_filter": False},
+    {"name": "Hugging Face Blog", "url": "https://huggingface.co/blog/feed.xml", "category": "Chips & Open Source", "ai_filter": False},
+    {"name": "ArXiv cs.AI Research", "url": "https://rss.arxiv.org/rss/cs.AI", "category": "Models & Research", "ai_filter": False},
+    {"name": "Simon Willison (AI Eng)", "url": "https://simonwillison.net/atom/everything/", "category": "Agents & Products", "ai_filter": True},
+    {"name": "The Decoder", "url": "https://the-decoder.com/feed/", "category": "Models & Research", "ai_filter": False},
+    {"name": "BleepingComputer (AI Security)", "url": "https://www.bleepingcomputer.com/feed/", "category": "Security & Policy", "ai_filter": True},
+]
+
+AI_SECURITY_KEYWORDS = (
+    "copilot", "gemini", "claude", "chatgpt", "openai", "anthropic", "grok",
+    "mcp", "model context protocol", "llm", "langchain", "ollama", "vllm",
+    "vertex ai", "hugging face", "prompt injection", "ai agent", "post-quantum",
+    "artificial intelligence", "deepseek", "qwen", "bedrock", "llama"
+)
+
+# Maps OpenRouter model slug patterns to baseline model IDs for live pricing updates
+OPENROUTER_MODEL_MAP = {
+    "openai/gpt-6.2-astra": "gpt-6-2-astra",
+    "openai/gpt-6.2-sol": "gpt-6-2-sol",
+    "openai/gpt-6.1-terra": "gpt-6-1-terra",
+    "openai/gpt-6-luna": "gpt-6-luna",
+    "anthropic/claude-fable-5.2": "claude-fable-5-2",
+    "anthropic/claude-opus-5.5": "claude-opus-5-5",
+    "anthropic/claude-sonnet-5.5": "claude-sonnet-5-5",
+    "anthropic/claude-haiku-5.5": "claude-haiku-5-5",
+    "google/gemini-4-neon": "gemini-4-neon",
+    "google/gemini-4-carbon": "gemini-4-carbon",
+    "google/gemini-4-argon": "gemini-4-argon",
+    "google/gemini-4-hydrogen": "gemini-4-hydrogen",
+    "google/gemini-3.8-flash": "gemini-3-8-flash",
+    "x-ai/grok-4.7": "grok-4-7",
+    "deepseek/deepseek-v4-pro": "deepseek-v4-pro",
+    "deepseek/deepseek-v4.1-flash": "deepseek-v4-1-flash",
+    "mistralai/mistral-large-3": "mistral-large-3",
+    "qwen/qwen4-max": "qwen4-max",
+    "qwen/qwen4-35b-a3b": "qwen4-35b-a3b",
+    "meta-llama/llama-4-maverick": "meta-llama-4-maverick",
+    "amazon/nova-pro-v1": "amazon-nova-pro",
+    "moonshotai/kimi-k3.1-pro": "kimi-k3-1-pro",
+    "minimax/minimax-m4": "minimax-m4",
+}
+
+
+def http_get(url: str, timeout: int = 8) -> bytes:
+    req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT, "Accept": "*/*"})
+    with urllib.request.urlopen(req, timeout=timeout) as resp:
+        return resp.read()
+
+
+def strip_tags(text: str) -> str:
+    cleaned = re.sub(r"<[^>]+>", " ", text or "")
+    cleaned = html.unescape(cleaned)
+    return re.sub(r"\s+", " ", cleaned).strip()
+
+
+def parse_date_str(raw: str) -> str:
+    if not raw:
+        return dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%d")
+    raw = raw.strip()
+    m = re.match(r"(\d{4}-\d{2}-\d{2})", raw)
+    if m:
+        return m.group(1)
+    try:
+        parsed = email.utils.parsedate_to_datetime(raw)
+        return parsed.strftime("%Y-%m-%d")
+    except Exception:
+        return dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%d")
+
+
+def fetch_rss_feed(feed: dict[str, Any], timeout: int) -> tuple[dict[str, Any], list[dict[str, Any]]]:
+    name = feed["name"]
+    try:
+        raw = http_get(feed["url"], timeout=timeout)
+        root = ET.fromstring(raw)
+        items: list[dict[str, Any]] = []
+
+        # Support RSS 2.0 (<item>) and Atom (<entry>)
+        entries = root.findall(".//item")
+        is_atom = False
+        if not entries:
+            ns = {"a": "http://www.w3.org/2005/Atom"}
+            entries = root.findall(".//a:entry", ns) or root.findall(".//{http://www.w3.org/2005/Atom}entry")
+            is_atom = True
+
+        for entry in entries[:15]:
+            if is_atom:
+                title = (entry.findtext("{http://www.w3.org/2005/Atom}title") or "").strip()
+                summary = strip_tags(
+                    entry.findtext("{http://www.w3.org/2005/Atom}summary")
+                    or entry.findtext("{http://www.w3.org/2005/Atom}content")
+                    or ""
+                )
+                link_el = entry.find("{http://www.w3.org/2005/Atom}link")
+                link = link_el.attrib.get("href", "") if link_el is not None else ""
+                pub = (
+                    entry.findtext("{http://www.w3.org/2005/Atom}updated")
+                    or entry.findtext("{http://www.w3.org/2005/Atom}published")
+                    or ""
+                )
+            else:
+                title = strip_tags(entry.findtext("title") or "")
+                summary = strip_tags(entry.findtext("description") or "")
+                link = (entry.findtext("link") or "").strip()
+                pub = entry.findtext("pubDate") or entry.findtext("{http://purl.org/dc/elements/1.1/}date") or ""
+
+            if not title:
+                continue
+            hay = f"{title} {summary}".lower()
+            if feed.get("ai_filter") and not any(kw in hay for kw in AI_SECURITY_KEYWORDS):
+                continue
+
+            items.append({
+                "id": f"rss-{abs(hash((name, title))) % 10**9}",
+                "date": parse_date_str(pub),
+                "category": feed["category"],
+                "source": name,
+                "title": title[:180],
+                "summary": (summary[:300] + ("..." if len(summary) > 300 else "")) or "Latest update from official feed.",
+                "url": link,
+                "live": True,
+            })
+            if len(items) >= 5:
+                break
+
+        return {"name": name, "ok": True, "count": len(items), "status": "ok"}, items
+    except Exception as exc:
+        short_err = type(exc).__name__
+        if isinstance(exc, urllib.error.HTTPError):
+            short_err = f"HTTP {exc.code}"
+        elif isinstance(exc, urllib.error.URLError):
+            short_err = "blocked/offline"
+        return {"name": name, "ok": False, "count": 0, "status": short_err}, []
+
+
+def fetch_openrouter_prices(timeout: int) -> tuple[dict[str, Any], dict[str, tuple[float, float]]]:
+    url = "https://openrouter.ai/api/v1/models"
+    try:
+        payload = json.loads(http_get(url, timeout=timeout).decode("utf-8"))
+        updates: dict[str, tuple[float, float]] = {}
+        for m in payload.get("data", []):
+            slug = (m.get("id") or "").lower()
+            target_id = OPENROUTER_MODEL_MAP.get(slug)
+            if not target_id:
+                continue
+            pricing = m.get("pricing") or {}
+            try:
+                p_in = round(float(pricing.get("prompt", 0)) * 1_000_000, 4)
+                p_out = round(float(pricing.get("completion", 0)) * 1_000_000, 4)
+                if p_in > 0 or p_out > 0:
+                    updates[target_id] = (p_in, p_out)
+            except (TypeError, ValueError):
+                continue
+        return {"name": "OpenRouter Live Pricing", "ok": True, "count": len(updates), "status": "ok"}, updates
+    except Exception as exc:
+        short_err = f"HTTP {exc.code}" if isinstance(exc, urllib.error.HTTPError) else "blocked/offline"
+        return {"name": "OpenRouter Live Pricing", "ok": False, "count": 0, "status": short_err}, {}
+
+
+def fetch_nvd_ai_cves(timeout: int) -> tuple[dict[str, Any], list[dict[str, Any]]]:
+    # Query NVD API v2.0 for recent AI/Copilot/MCP CVEs in last 60 days
+    now = dt.datetime.now(dt.timezone.utc)
+    start = (now - dt.timedelta(days=60)).strftime("%Y-%m-%dT00:00:00.000")
+    end = now.strftime("%Y-%m-%dT23:59:59.000")
+    cves: list[dict[str, Any]] = []
+    seen_ids: set[str] = set()
+    any_ok = False
+    last_err = "ok"
+    for term in ("Microsoft Copilot", "Model Context Protocol", "LangChain"):
+        query = urllib.parse.urlencode({
+            "keywordSearch": term,
+            "pubStartDate": start,
+            "pubEndDate": end,
+            "resultsPerPage": "6",
+        })
+        url = f"https://services.nvd.nist.gov/rest/json/cves/2.0?{query}"
+        try:
+            payload = json.loads(http_get(url, timeout=timeout).decode("utf-8"))
+            any_ok = True
+            for wrap in payload.get("vulnerabilities", []):
+                cve = wrap.get("cve") or {}
+                cve_id = cve.get("id")
+                if not cve_id or cve_id in seen_ids:
+                    continue
+                descs = cve.get("descriptions") or []
+                desc_en = next((d.get("value", "") for d in descs if d.get("lang") == "en"), "")
+                hay = desc_en.lower()
+                if not any(kw in hay for kw in AI_SECURITY_KEYWORDS):
+                    continue
+                seen_ids.add(cve_id)
+
+                metrics = cve.get("metrics") or {}
+                score = None
+                for key in ("cvssMetricV31", "cvssMetricV30", "cvssMetricV40"):
+                    if metrics.get(key):
+                        score = metrics[key][0].get("cvssData", {}).get("baseScore")
+                        break
+                severity = "Critical" if (score and score >= 9.0) else ("High" if (score and score >= 7.0) else "Medium")
+
+                platform = "MCP & Agents"
+                if "copilot" in hay:
+                    platform = "Microsoft Copilot"
+                elif "gemini" in hay or "vertex" in hay:
+                    platform = "Google Gemini"
+                elif "claude" in hay or "cursor" in hay or "codex" in hay:
+                    platform = "AI Coding Agents"
+
+                cves.append({
+                    "id": cve_id,
+                    "date": parse_date_str(cve.get("published", "")),
+                    "severity": severity,
+                    "status": "Active Monitoring",
+                    "platform": platform,
+                    "vector": f"NVD CVSS {score}" if score else "NVD Advisory",
+                    "title": f"{cve_id}: {desc_en[:95]}{'...' if len(desc_en) > 95 else ''}",
+                    "summary": desc_en[:320] + ("..." if len(desc_en) > 320 else ""),
+                    "impact": "Detected via live NVD CVE feed; verify exposure against internal AI software inventory.",
+                    "action": f"Inspect full advisory at https://nvd.nist.gov/vuln/detail/{cve_id} and apply vendor patches.",
+                    "live": True,
+                })
+        except Exception as exc:
+            last_err = f"HTTP {exc.code}" if isinstance(exc, urllib.error.HTTPError) else "blocked/offline"
+    return {"name": "NVD AI CVE Feed (v2.0)", "ok": any_ok, "count": len(cves), "status": "ok" if any_ok else last_err}, cves
+
+
+def merge_and_build(offline: bool, timeout: int, extra_out: str | None) -> dict[str, Any]:
+    data = json.loads(BASELINE_PATH.read_text(encoding="utf-8"))
+    live_sources: list[dict[str, Any]] = []
+    live_news: list[dict[str, Any]] = []
+    live_cves: list[dict[str, Any]] = []
+    price_updates: dict[str, tuple[float, float]] = {}
+
+    if not offline:
+        with concurrent.futures.ThreadPoolExecutor(max_workers=8) as pool:
+            f_prices = pool.submit(fetch_openrouter_prices, timeout)
+            f_nvd = pool.submit(fetch_nvd_ai_cves, timeout)
+            f_rss = [pool.submit(fetch_rss_feed, feed, timeout) for feed in RSS_FEEDS]
+
+            st_p, price_updates = f_prices.result()
+            live_sources.append(st_p)
+
+            st_n, live_cves = f_nvd.result()
+            live_sources.append(st_n)
+
+            for fut in f_rss:
+                st_r, items = fut.result()
+                live_sources.append(st_r)
+                live_news.extend(items)
+    else:
+        live_sources = [{"name": "Offline Build Mode", "ok": False, "count": 0, "status": "skipped (--offline)"}]
+
+    # Apply live model price updates if returned
+    for m in data.get("models", []):
+        if m["id"] in price_updates:
+            p_in, p_out = price_updates[m["id"]]
+            m["input"] = p_in
+            m["output"] = p_out
+            m["livePrice"] = True
+
+    # Deduplicate & prepend live news
+    existing_titles = {n["title"].strip().lower() for n in data.get("news", [])}
+    merged_news = []
+    for item in sorted(live_news, key=lambda x: x.get("date", ""), reverse=True):
+        key = item["title"].strip().lower()
+        if key not in existing_titles:
+            existing_titles.add(key)
+            merged_news.append(item)
+    data["news"] = (merged_news[:35] + data.get("news", []))[:45]
+
+    # Deduplicate & prepend live CVEs
+    existing_cve_ids = {c["id"].upper() for c in data.get("incidents", [])}
+    merged_cves = []
+    for cve in live_cves:
+        if cve["id"].upper() not in existing_cve_ids:
+            existing_cve_ids.add(cve["id"].upper())
+            merged_cves.append(cve)
+    data["incidents"] = merged_cves + data.get("incidents", [])
+
+    now_utc = dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    data["meta"]["lastUpdatedUtc"] = now_utc
+    data["meta"]["liveSources"] = live_sources
+    data["meta"]["sourceMode"] = "live-merged" if any(s["ok"] for s in live_sources) else "curated-baseline"
+
+    # Save JSON data
+    DATA_OUT_PATH.write_text(json.dumps(data, indent=2, ensure_ascii=False), encoding="utf-8")
+
+    # Inject safely into HTML template (escape </script> sequence)
+    template = TEMPLATE_PATH.read_text(encoding="utf-8")
+    serialized = json.dumps(data, ensure_ascii=False).replace("</", "<\\/")
+    marker = "/*__RADAR_DATA__*/{}"
+    if marker not in template:
+        raise RuntimeError(f"Template missing placeholder marker: {marker}")
+    rendered = template.replace(marker, serialized, 1)
+
+    DIST_OUT_PATH.parent.mkdir(parents=True, exist_ok=True)
+    DIST_OUT_PATH.write_text(rendered, encoding="utf-8")
+    (DIST_OUT_PATH.parent / "index.html").write_text(rendered, encoding="utf-8")
+
+    if extra_out:
+        out_path = Path(extra_out).expanduser().resolve()
+        out_path.parent.mkdir(parents=True, exist_ok=True)
+        out_path.write_text(rendered, encoding="utf-8")
+
+    return {
+        "updatedUtc": now_utc,
+        "mode": data["meta"]["sourceMode"],
+        "models": len(data["models"]),
+        "news": len(data["news"]),
+        "incidents": len(data["incidents"]),
+        "sources": live_sources,
+        "distPath": str(DIST_OUT_PATH),
+    }
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description="Fetch live AI updates and rebuild the AI Radar dashboard.")
+    parser.add_argument("--offline", action="store_true", help="Skip network calls and rebuild from baseline_data.json.")
+    parser.add_argument("--timeout", type=int, default=8, help="HTTP timeout per source in seconds (default: 8).")
+    parser.add_argument("--out", type=str, default=None, help="Optional extra path to copy rendered HTML dashboard.")
+    args = parser.parse_args()
+
+    summary = merge_and_build(offline=args.offline, timeout=args.timeout, extra_out=args.out)
+    print(f"AI Radar build complete ({summary['mode']}) at {summary['updatedUtc']}")
+    print(f"  Models: {summary['models']} | News: {summary['news']} | Security Advisories: {summary['incidents']}")
+    for s in summary["sources"]:
+        mark = "OK" if s["ok"] else "--"
+        print(f"  [{mark}] {s['name']}: {s['count']} items ({s['status']})")
+    print(f"  Output HTML: {summary['distPath']}")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
