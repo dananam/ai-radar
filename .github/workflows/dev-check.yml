@@ -1,0 +1,60 @@
+name: Dev Environment Verification
+
+on:
+  push:
+    branches: ["dev"]
+  pull_request:
+    branches: ["main"]
+
+jobs:
+  verify-dev:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout branch
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Syntax check Python & Cloudflare Worker scripts
+        run: |
+          python3 -m py_compile fetch_updates.py telegram_bot.py
+          node --check cloudflare-worker/worker.js
+
+      - name: Run live feed & build check (no Telegram, no Production deploy)
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          SKIP_TELEGRAM: "1"
+        run: python3 fetch_updates.py --no-telegram
+
+      - name: Validate compiled dashboard HTML & inline JS
+        run: |
+          python3 -c "
+          import json, re, subprocess, tempfile
+          d = json.load(open('dist/data.json'))
+          assert len(d.get('models', [])) >= 20, 'Models missing'
+          assert len(d.get('hkUpdates', [])) >= 5, 'HK updates missing'
+          html = open('dist/index.html').read()
+          scripts = re.findall(r'<script>([\s\S]*?)</script>', html)
+          assert len(scripts) == 1, 'Expected 1 inline script'
+          with tempfile.NamedTemporaryFile('w', suffix='.js', delete=False) as f:
+              f.write(scripts[0])
+              fname = f.name
+          res = subprocess.run(['node', '--check', fname], capture_output=True, text=True)
+          assert res.returncode == 0, res.stderr
+          print('DEV CHECK PASSED: valid JSON, valid HTML/JS, dailySummary mode =', d['dailySummary']['mode'])
+          "
+
+      - name: Upload Dev Preview Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ai-radar-dev-preview
+          path: dist/index.html
+          retention-days: 7

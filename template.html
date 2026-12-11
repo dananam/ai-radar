@@ -265,29 +265,36 @@
             <div>
               <h2 class="text-sm font-semibold text-[var(--foreground)]">Capability vs. Blended API Cost Frontier</h2>
               <p class="text-xs text-[var(--muted-foreground)]">
-                Intelligence Index vs. 3:1 blended cost per 1M tokens (log scale). Click any dot to inspect specs.
+                Intelligence vs. 3:1 blended cost / 1M tokens (log scale). Hover for quick specs, click to inspect.
               </p>
             </div>
-            <div class="flex flex-wrap items-center gap-2 text-xs text-[var(--muted-foreground)]" id="chartLegend"></div>
+            <div class="flex flex-wrap items-center gap-2 text-xs">
+              <label class="flex items-center gap-1.5 px-2 py-1 rounded border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] cursor-pointer">
+                <input id="chartOpenOnly" type="checkbox" class="accent-[var(--primary)]" />
+                <span>Open-Weight</span>
+              </label>
+            </div>
           </div>
-          <div class="w-full overflow-x-auto pt-3 flex-1">
+          <div class="flex flex-wrap items-center gap-2.5 pt-2 text-xs text-[var(--muted-foreground)]" id="chartLegend"></div>
+          <div class="relative w-full overflow-x-auto pt-2 flex-1" id="chartContainer">
             <svg id="frontierChart" viewBox="0 0 640 310" class="w-full min-w-[480px] h-auto" role="img" aria-label="AI Models Intelligence vs Price scatter plot"></svg>
-          </div>
-          <div id="chartHoverBar" class="mt-2 pt-2 border-t border-[var(--card-border)] text-xs text-[var(--muted-foreground)] flex flex-wrap items-center justify-between gap-2">
-            <span>Hover or click a model point to inspect pricing cliffs, context length, and open-weight status.</span>
-            <span class="font-mono text-[var(--foreground)]">Top-left = Stronger &amp; Cheaper</span>
+            <div id="chartTooltip" class="hidden pointer-events-none absolute z-20 px-2.5 py-2 rounded-md bg-[var(--card)] border border-[var(--border)] shadow-lg text-xs max-w-[230px]"></div>
           </div>
         </div>
 
         <div class="lg:col-span-5 bg-[var(--card)] border border-[var(--border)] rounded-lg p-4 flex flex-col min-w-0">
-          <div class="pb-3 border-b border-[var(--card-border)] flex items-center justify-between">
+          <div class="pb-3 border-b border-[var(--card-border)] flex items-center justify-between gap-2">
             <div>
               <h2 class="text-sm font-semibold text-[var(--foreground)]">Industry Action Calendar</h2>
-              <p class="text-xs text-[var(--muted-foreground)]">Price changes, retirements &amp; mandatory cutovers</p>
+              <p class="text-xs text-[var(--muted-foreground)]">Upcoming price hikes, retirements &amp; mandatory cutovers</p>
             </div>
-            <span class="text-xs font-mono px-2 py-0.5 rounded badge-neutral" id="deadlineBadge">8 Events</span>
+            <span class="text-xs font-mono px-2 py-0.5 rounded badge-neutral" id="deadlineBadge">Next 3</span>
           </div>
           <div class="mt-3 space-y-2.5 flex-1" id="deadlineList"></div>
+          <div class="pt-2.5 mt-2 border-t border-[var(--card-border)] flex justify-between items-center text-xs">
+            <span class="text-[var(--muted-foreground)]">Dec 2026 – Feb 2027</span>
+            <button type="button" id="toggleDeadlinesBtn" class="text-[var(--link)] hover:underline font-medium cursor-pointer">Show all 8 &darr;</button>
+          </div>
         </div>
       </div>
 
@@ -309,13 +316,17 @@
           class="w-full sm:w-64 px-3 py-1.5 text-xs rounded-md bg-[var(--background)] border border-[var(--border)] text-[var(--foreground)] placeholder:text-[var(--placeholder)] focus:outline-none focus:border-[var(--primary)]" />
       </div>
       <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5" id="newsFeedGrid"></div>
+      <div id="newsLoadMoreWrap" class="hidden text-center pt-1"></div>
     </section>
 
     <!-- ==================== TAB 3: MODELS & PRICING ==================== -->
     <section id="panel-models" class="hidden space-y-4">
+      <!-- Top 3 Picks by Use Case -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-3.5" id="topPicksStrip"></div>
+
       <div class="bg-[var(--card)] border border-[var(--border)] rounded-lg p-3.5 space-y-3">
         <div class="flex flex-col sm:flex-row gap-2.5 items-stretch sm:items-center justify-between">
-          <input id="modelSearch" type="text" placeholder="Search model, provider, license, modality, or use case..."
+          <input id="modelSearch" type="text" placeholder="Search model, provider, role, license, or use case..."
             class="flex-1 max-w-md px-3 py-1.5 text-xs rounded-md bg-[var(--background)] border border-[var(--border)] text-[var(--foreground)] placeholder:text-[var(--placeholder)] focus:outline-none focus:border-[var(--primary)]" />
           <div class="flex flex-wrap items-center gap-2">
             <label class="flex items-center gap-1.5 text-xs text-[var(--foreground)] px-2.5 py-1.5 rounded-md border border-[var(--border)] bg-[var(--background)] cursor-pointer">
@@ -343,11 +354,11 @@
 
       <div class="bg-[var(--card)] border border-[var(--border)] rounded-lg overflow-hidden">
         <div class="overflow-x-auto">
-          <table class="w-full text-left border-collapse min-w-[840px]">
+          <table class="w-full text-left border-collapse min-w-[860px]">
             <thead>
               <tr class="border-b border-[var(--border)] bg-[var(--content)] text-xs text-[var(--muted-foreground)]">
                 <th class="py-2.5 px-3.5 font-medium">Model &amp; Provider</th>
-                <th class="py-2.5 px-3 font-medium">Tier / Weights</th>
+                <th class="py-2.5 px-3 font-medium">Role &amp; Speed</th>
                 <th class="py-2.5 px-3 font-medium">Intelligence</th>
                 <th class="py-2.5 px-3 font-medium">Input / 1M</th>
                 <th class="py-2.5 px-3 font-medium">Output / 1M</th>
@@ -438,6 +449,11 @@
       <div class="bg-[var(--card)] border border-[var(--border)] rounded-lg p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
         <div class="flex flex-wrap items-center gap-1.5" id="severityChips"></div>
         <div class="flex flex-wrap items-center gap-2">
+          <button id="activeOnlyToggle" type="button"
+            class="px-2.5 py-1.5 text-xs font-medium rounded-md border border-[var(--primary)] bg-[var(--primary)] text-[var(--primary-foreground)] cursor-pointer"
+            title="Toggle between Active & Recent advisories vs. all advisories including patched historical CVEs">
+            Active &amp; Recent Only
+          </button>
           <select id="secPlatformFilter" aria-label="Filter security incidents"
             class="px-2.5 py-1.5 text-xs rounded-md bg-[var(--background)] border border-[var(--border)] text-[var(--foreground)] cursor-pointer">
             <option value="all">All Platforms / Regions</option>
@@ -450,13 +466,14 @@
             <option value="Cross-Platform / Crypto">Cross-Platform / Crypto</option>
           </select>
           <button id="openAddIncidentBtn" type="button"
-            class="px-3 py-1.5 rounded-md text-xs font-medium bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 cursor-pointer">
+            class="px-3 py-1.5 rounded-md text-xs font-medium bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] hover:bg-[var(--accent)] cursor-pointer">
             + Log Advisory
           </button>
         </div>
       </div>
 
       <div class="space-y-3" id="securityIncidentList"></div>
+      <div id="secLoadMoreWrap" class="hidden text-center pt-1"></div>
     </section>
 
     <!-- ==================== TAB 6: HK AI & SECURITY ==================== -->
@@ -769,6 +786,11 @@
       platformCat: 'all',
       secSeverity: 'All',
       secPlatform: 'all',
+      secActiveOnly: true,
+      chartOpenOnly: false,
+      showAllDeadlines: false,
+      newsLimit: 8,
+      secLimit: 8,
       sim: { requests: 5000, inputTok: 8000, outputTok: 1200, cacheHit: 50, batch: false, offPeak: false }
     };
 
@@ -781,7 +803,6 @@
     }
 
     let customIncidents = loadStore('ai_radar_custom_incidents_v2', []);
-    let hkCustomNotes = loadStore('ai_radar_hk_notes_v1', []);
 
     function fmtPrice(usdVal, decimals = 2) {
       const c = CURRENCY_RATES[state.currency];
@@ -794,6 +815,47 @@
 
     function escapeHtml(s) {
       return String(s || '').replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+    }
+
+    function formatHktShort(utcStr) {
+      if (!utcStr) return '';
+      const d = new Date(utcStr);
+      if (isNaN(d)) return utcStr.slice(0, 10);
+      const hkt = new Date(d.getTime() + 8 * 3600 * 1000);
+      const mon = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][hkt.getUTCMonth()];
+      const hh = String(hkt.getUTCHours()).padStart(2, '0');
+      const mm = String(hkt.getUTCMinutes()).padStart(2, '0');
+      return `${hkt.getUTCDate()} ${mon} ${hh}:${mm} HKT`;
+    }
+
+    function isFreshDate(dateStr) {
+      if (!dateStr || !/^\d{4}-\d{2}-\d{2}/.test(dateStr)) return false;
+      const ref = new Date((RADAR_DATA.meta && RADAR_DATA.meta.lastUpdatedUtc) || Date.now());
+      const dt = new Date(dateStr.slice(0, 10) + 'T00:00:00Z');
+      return !isNaN(dt) && (ref - dt) <= 48 * 3600 * 1000 && (ref - dt) >= -24 * 3600 * 1000;
+    }
+
+    function formatBriefBullet(b) {
+      const s = String(b || '');
+      const idx = s.indexOf(':');
+      if (idx > 0 && idx <= 38) {
+        const label = s.slice(0, idx).trim();
+        const body = s.slice(idx + 1).trim();
+        const low = label.toLowerCase();
+        const cls = low.includes('security') || low.includes('hkcert') || low.includes('incident')
+          ? 'badge-critical'
+          : (low.includes('action') || low.includes('watch') || low.includes('regulatory') ? 'badge-high' : 'badge-medium');
+        return `<div class="space-y-1"><span class="inline-block px-1.5 py-0.2 rounded font-mono text-xs ${cls}">${escapeHtml(label)}</span><div class="text-[13px] text-[var(--foreground)] leading-relaxed">${escapeHtml(body)}</div></div>`;
+      }
+      return `<div class="text-[13px] text-[var(--foreground)] leading-relaxed">${escapeHtml(s)}</div>`;
+    }
+
+    function isActiveIncident(inc) {
+      const st = (inc.status || '').toLowerCase();
+      if (inc.live) return true;
+      if (st.includes('active') || st.includes('exploited') || st.includes('hk advisory')) return true;
+      if (st.includes('patched')) return false;
+      return true;
     }
 
     function allIncidents() {
@@ -830,7 +892,7 @@
       const pill = document.getElementById('syncStatusPill');
       if (liveOk > 0) {
         pill.className = 'text-xs font-mono px-2 py-0.5 rounded badge-ok';
-        pill.textContent = `Live Sync (${liveOk} feeds) · ${(meta.lastUpdatedUtc || '').slice(0, 10)}`;
+        pill.textContent = `Synced ${formatHktShort(meta.lastUpdatedUtc)} · ${liveOk} feeds`;
       } else {
         pill.className = 'text-xs font-mono px-2 py-0.5 rounded badge-neutral';
         pill.textContent = `Snapshot · ${meta.snapshotDate || '2026-12-08'}`;
@@ -849,7 +911,7 @@
       if (brief.mode === 'ai') {
         briefMode.className = 'text-xs font-mono px-2 py-0.5 rounded badge-ok';
         briefMode.textContent = `AI Summary · ${brief.model || 'LLM'}`;
-        briefUsage.textContent = `${(u.totalTokens || 0).toLocaleString()} tok (~$${(u.estimatedCostUsd || 0).toFixed(4)}) · ${(brief.generatedUtc || '').slice(0, 16).replace('T', ' ')} UTC`;
+        briefUsage.textContent = `${(u.totalTokens || 0).toLocaleString()} tok (~$${(u.estimatedCostUsd || 0).toFixed(4)}) · ${formatHktShort(brief.generatedUtc)}`;
       } else {
         briefMode.className = 'text-xs font-mono px-2 py-0.5 rounded badge-neutral';
         briefMode.textContent = 'Auto-Digest (0 tok)';
@@ -860,7 +922,7 @@
       briefRisk.className = `text-xs font-mono px-2 py-0.5 rounded ${risk === 'High' ? 'badge-critical' : (risk === 'Elevated' ? 'badge-high' : 'badge-ok')}`;
       document.getElementById('briefHeadline').textContent = brief.headline || '';
       document.getElementById('briefBullets').innerHTML = (brief.bullets || []).map(b => `
-        <li class="p-2.5 rounded-md bg-[var(--content)] border border-[var(--card-border)] text-[var(--foreground)] leading-relaxed">${escapeHtml(b)}</li>
+        <li class="p-3 rounded-md bg-[var(--content)] border border-[var(--card-border)]">${formatBriefBullet(b)}</li>
       `).join('');
 
       const models = stackModels().slice().sort((a, b) => b.intelligence - a.intelligence);
@@ -876,28 +938,32 @@
         `${fmtPrice(0.15)}–${fmtPrice(0.30)}/M in (DS V4.1) · ~${fmtPrice(0.34)}/M out (Qwen4-35B)`;
 
       const incs = allIncidents();
+      const activeCount = incs.filter(isActiveIncident).length;
       const crits = incs.filter(i => i.severity === 'Critical').length;
       document.getElementById('kpiCritCount').textContent = `${crits} Critical`;
-      document.getElementById('kpiSecTotal').textContent = `${incs.length} Advisories`;
+      document.getElementById('kpiSecTotal').textContent = `${activeCount} Active / ${incs.length} Total`;
       document.getElementById('tabNewsCount').textContent = (RADAR_DATA.news || []).length;
       document.getElementById('tabModelCount').textContent = stackModels().length;
-      document.getElementById('tabSecCount').textContent = incs.length;
+      document.getElementById('tabSecCount').textContent = state.secActiveOnly ? activeCount : incs.length;
 
       // Top 3 news preview
       const topNews = (RADAR_DATA.news || []).slice(0, 3);
       document.getElementById('overviewNewsGrid').innerHTML = topNews.map(n => `
-        <div class="p-3 rounded-md bg-[var(--content)] border border-[var(--card-border)] flex flex-col justify-between gap-2">
-          <div class="space-y-1">
-            <div class="flex items-center justify-between gap-2 text-[var(--muted-foreground)]">
-              <span class="px-1.5 py-0.2 rounded badge-neutral">${escapeHtml(n.category)}</span>
+        <div class="p-3.5 rounded-md bg-[var(--content)] border border-[var(--card-border)] flex flex-col justify-between gap-2">
+          <div class="space-y-1.5">
+            <div class="flex items-center justify-between gap-2 text-xs text-[var(--muted-foreground)]">
+              <div class="flex items-center gap-1.5">
+                <span class="px-1.5 py-0.2 rounded badge-neutral">${escapeHtml(n.category)}</span>
+                ${isFreshDate(n.date) ? `<span class="px-1.5 py-0.2 rounded badge-ok font-mono">NEW</span>` : ''}
+              </div>
               <span class="font-mono">${escapeHtml(n.date)}</span>
             </div>
-            <div class="font-semibold text-[var(--foreground)]">${escapeHtml(n.title)}</div>
-            <p class="text-[var(--muted-foreground)] line-clamp-3">${escapeHtml(n.summary)}</p>
+            <div class="font-semibold text-[13px] text-[var(--foreground)] leading-snug">${escapeHtml(n.title)}</div>
+            <p class="text-[13px] text-[var(--muted-foreground)] leading-relaxed line-clamp-3">${escapeHtml(n.summary)}</p>
           </div>
-          <div class="text-[var(--muted-foreground)] flex items-center justify-between pt-1">
+          <div class="text-xs text-[var(--muted-foreground)] flex items-center justify-between pt-1">
             <span>${escapeHtml(n.source)}</span>
-            ${n.url ? `<a href="${escapeHtml(n.url)}" target="_blank" rel="noopener noreferrer" class="text-[var(--link)] hover:underline">Source &rarr;</a>` : ''}
+            ${n.url ? `<a href="${escapeHtml(n.url)}" target="_blank" rel="noopener noreferrer" class="text-[var(--link)] hover:underline font-medium">Read &rarr;</a>` : ''}
           </div>
         </div>
       `).join('');
@@ -908,7 +974,9 @@
       const legend = document.getElementById('chartLegend');
       if (!svg) return;
 
-      const models = stackModels();
+      let models = stackModels();
+      if (state.chartOpenOnly) models = models.filter(m => m.openWeight);
+
       const activeProviders = [...new Set(models.map(m => m.provider))];
       legend.innerHTML = activeProviders.map(prov => `
         <span class="flex items-center gap-1">
@@ -930,6 +998,15 @@
       const yPos = (intel) => pad.top + plotH - ((intel - minInt) / (maxInt - minInt)) * plotH;
 
       let out = '';
+
+      // Subtle quadrant zones for instant readability
+      const sweetX2 = xPos(3.2);
+      const sweetY2 = yPos(46);
+      out += `<rect x="${pad.left}" y="${pad.top}" width="${sweetX2 - pad.left}" height="${sweetY2 - pad.top}" fill="var(--success)" fill-opacity="0.06" rx="4" />`;
+      out += `<text x="${pad.left + 8}" y="${pad.top + 16}" font-size="12" fill="var(--success)" opacity="0.85" font-weight="600">Value Sweet Spot</text>`;
+      out += `<text x="${W - pad.right - 6}" y="${pad.top + 16}" text-anchor="end" font-size="12" fill="var(--muted-foreground)" opacity="0.8">Frontier Premium</text>`;
+      out += `<text x="${pad.left + 8}" y="${H - pad.bottom - 8}" font-size="12" fill="var(--muted-foreground)" opacity="0.8">High-Volume / Economy</text>`;
+
       [35, 40, 45, 50, 55, 60, 65].forEach(v => {
         const y = yPos(v);
         out += `<line x1="${pad.left}" y1="${y}" x2="${W - pad.right}" y2="${y}" stroke="var(--border)" stroke-dasharray="3,3" stroke-width="1" />`;
@@ -948,31 +1025,25 @@
       out += `<text x="${pad.left + plotW / 2}" y="${H - 4}" text-anchor="middle" font-size="12" fill="var(--muted-foreground)">Blended API Price / 1M Tokens (3:1 Input:Output, Log Scale)</text>`;
       out += `<text x="14" y="${pad.top + plotH / 2}" text-anchor="middle" font-size="12" fill="var(--muted-foreground)" transform="rotate(-90 14 ${pad.top + plotH / 2})">Intelligence Index</text>`;
 
-      // Pareto curve for visible models
       const sorted = models.slice().sort((a, b) => blendedPrice(a) - blendedPrice(b));
       let bestInt = -1;
       const pareto = [];
       sorted.forEach(m => {
-        if (m.intelligence > bestInt) {
-          bestInt = m.intelligence;
-          pareto.push(m);
-        }
+        if (m.intelligence > bestInt) { bestInt = m.intelligence; pareto.push(m); }
       });
       if (pareto.length > 1) {
         const pts = pareto.map(m => `${xPos(blendedPrice(m)).toFixed(1)},${yPos(m.intelligence).toFixed(1)}`).join(' ');
         out += `<polyline points="${pts}" fill="none" stroke="var(--muted-foreground)" stroke-width="1.2" stroke-dasharray="5,4" opacity="0.55" />`;
       }
 
-      const labeledIds = new Set(['claude-fable-5-2', 'gpt-6-2-astra', 'gemini-4-neon', 'gemini-4-carbon', 'gpt-6-2-sol', 'grok-4-7', 'deepseek-v4-pro', 'deepseek-v4-1-flash', 'qwen4-35b-a3b', 'gpt-6-luna']);
+      const labeledIds = new Set(['claude-fable-5-2', 'gpt-6-2-astra', 'gemini-4-neon', 'gpt-6-2-sol', 'deepseek-v4-pro', 'deepseek-v4-1-flash', 'qwen4-35b-a3b', 'gpt-6-luna']);
       const offsets = {
         'claude-fable-5-2': { dx: -9, dy: -9, anchor: 'end' },
         'gpt-6-2-astra': { dx: -9, dy: 16, anchor: 'end' },
         'gemini-4-neon': { dx: -10, dy: -8, anchor: 'end' },
-        'gemini-4-carbon': { dx: 10, dy: 4, anchor: 'start' },
         'gpt-6-2-sol': { dx: 10, dy: 4, anchor: 'start' },
-        'grok-4-7': { dx: 10, dy: 4, anchor: 'start' },
         'deepseek-v4-pro': { dx: -10, dy: -6, anchor: 'end' },
-        'deepseek-v4-1-flash': { dx: 10, dy: -5, anchor: 'start' },
+        'deepseek-v4-1-flash': { dx: 10, dy: -6, anchor: 'start' },
         'qwen4-35b-a3b': { dx: 10, dy: 12, anchor: 'start' },
         'gpt-6-luna': { dx: 10, dy: 4, anchor: 'start' }
       };
@@ -982,8 +1053,8 @@
         const cy = yPos(m.intelligence);
         const col = PROVIDER_COLORS[m.provider] || 'var(--primary)';
         out += `
-          <g class="cursor-pointer" onclick="openModelModal('${m.id}')" onmouseenter="hoverChartModel('${m.id}')">
-            <circle cx="${cx}" cy="${cy}" r="${m.openWeight ? 7.5 : 6.5}" fill="${col}" fill-opacity="0.88" stroke="var(--card)" stroke-width="1.8" />
+          <g class="cursor-pointer" onclick="openModelModal('${m.id}')" onmouseenter="showChartTooltip(event, '${m.id}')" onmousemove="showChartTooltip(event, '${m.id}')" onmouseleave="hideChartTooltip()">
+            <circle cx="${cx}" cy="${cy}" r="${m.openWeight ? 7.5 : 6.5}" fill="${col}" fill-opacity="0.9" stroke="var(--card)" stroke-width="1.8" />
           </g>
         `;
         if (labeledIds.has(m.id) || models.length <= 7) {
@@ -996,25 +1067,46 @@
       svg.innerHTML = out;
     }
 
-    function hoverChartModel(id) {
+    function showChartTooltip(evt, id) {
       const m = (RADAR_DATA.models || []).find(x => x.id === id);
-      if (!m) return;
-      document.getElementById('chartHoverBar').innerHTML = `
-        <span class="text-[var(--foreground)] font-medium">${escapeHtml(m.name)} <span class="text-[var(--muted-foreground)] font-normal">(${escapeHtml(m.provider)}${m.openWeight ? ' · ' + escapeHtml(m.license || 'Open') : ''})</span></span>
-        <span class="font-mono text-[var(--foreground)]">Intel ${m.intelligence} · ${fmtPrice(m.input)} in / ${fmtPrice(m.output)} out · ${m.contextK >= 1000 ? (m.contextK/1000).toFixed(m.contextK % 1000 ? 2 : 0) + 'M' : m.contextK + 'K'} ctx</span>
+      const tip = document.getElementById('chartTooltip');
+      const box = document.getElementById('chartContainer');
+      if (!m || !tip || !box) return;
+      const rect = box.getBoundingClientRect();
+      const relX = evt.clientX - rect.left;
+      const relY = evt.clientY - rect.top;
+      const left = relX > rect.width * 0.6 ? Math.max(8, relX - 220) : Math.min(rect.width - 230, relX + 14);
+      const top = Math.max(8, relY - 16);
+      tip.style.left = left + 'px';
+      tip.style.top = top + 'px';
+      tip.innerHTML = `
+        <div class="font-semibold text-[var(--foreground)]">${escapeHtml(m.name)}</div>
+        <div class="text-[var(--muted-foreground)]">${escapeHtml(m.provider)} · ${escapeHtml(m.role || m.tier)} · ${escapeHtml(m.speedTier || 'Balanced')}</div>
+        <div class="font-mono text-[var(--foreground)] mt-1">Intel ${m.intelligence} · ${fmtPrice(m.input)} / ${fmtPrice(m.output)}</div>
+        <div class="text-[var(--muted-foreground)] mt-0.5">Click for full specs</div>
       `;
+      tip.classList.remove('hidden');
+    }
+
+    function hideChartTooltip() {
+      const tip = document.getElementById('chartTooltip');
+      if (tip) tip.classList.add('hidden');
     }
 
     function renderDeadlines() {
       const list = RADAR_DATA.deadlines || [];
-      document.getElementById('deadlineBadge').textContent = `${list.length} Events`;
-      document.getElementById('deadlineList').innerHTML = list.map(d => `
+      const visible = state.showAllDeadlines ? list : list.slice(0, 3);
+      document.getElementById('deadlineBadge').textContent = state.showAllDeadlines ? `All ${list.length}` : `Next ${visible.length} of ${list.length}`;
+      const btn = document.getElementById('toggleDeadlinesBtn');
+      if (btn) btn.innerHTML = state.showAllDeadlines ? 'Show fewer &uarr;' : `Show all ${list.length} &darr;`;
+
+      document.getElementById('deadlineList').innerHTML = visible.map(d => `
         <div class="p-2.5 rounded-md bg-[var(--content)] border border-[var(--card-border)] flex items-start gap-2.5">
           <div class="shrink-0 w-20">
             <div class="text-xs font-mono font-semibold text-[var(--foreground)]">${escapeHtml(d.date)}</div>
             <span class="inline-block mt-1 px-1.5 py-0.2 rounded text-xs font-mono ${d.tagClass || 'badge-neutral'}">${escapeHtml(d.tag)}</span>
           </div>
-          <div class="min-w-0 flex-1 text-xs">
+          <div class="min-w-0 flex-1 text-[13px] leading-snug">
             <span class="font-semibold text-[var(--foreground)]">${escapeHtml(d.vendor)}:</span>
             <span class="text-[var(--muted-foreground)]"> ${escapeHtml(d.text)}</span>
           </div>
@@ -1035,7 +1127,13 @@
 
     function setNewsCat(c) {
       state.newsCat = c;
+      state.newsLimit = 8;
       renderNewsChips();
+      renderNewsFeed();
+    }
+
+    function loadMoreNews() {
+      state.newsLimit += 10;
       renderNewsFeed();
     }
 
@@ -1047,22 +1145,26 @@
         return true;
       });
       const grid = document.getElementById('newsFeedGrid');
+      const moreWrap = document.getElementById('newsLoadMoreWrap');
       if (!items.length) {
         grid.innerHTML = `<div class="col-span-full p-8 text-center text-xs text-[var(--muted-foreground)] bg-[var(--card)] border border-[var(--border)] rounded-lg">No news stories match your filter.</div>`;
+        moreWrap.classList.add('hidden');
         return;
       }
-      grid.innerHTML = items.map(n => `
+      const shown = items.slice(0, state.newsLimit);
+      grid.innerHTML = shown.map(n => `
         <article class="bg-[var(--card)] border border-[var(--border)] rounded-lg p-4 flex flex-col justify-between gap-3">
           <div class="space-y-2">
             <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
               <div class="flex items-center gap-1.5">
                 <span class="px-2 py-0.5 rounded badge-neutral">${escapeHtml(n.category)}</span>
-                ${n.live ? `<span class="px-1.5 py-0.2 rounded badge-ok font-mono">LIVE RSS</span>` : ''}
+                ${isFreshDate(n.date) ? `<span class="px-1.5 py-0.2 rounded badge-ok font-mono">NEW</span>` : ''}
+                ${n.live ? `<span class="px-1.5 py-0.2 rounded badge-medium font-mono">LIVE</span>` : ''}
               </div>
               <span class="font-mono text-[var(--muted-foreground)]">${escapeHtml(n.date)}</span>
             </div>
-            <h3 class="text-sm font-semibold text-[var(--foreground)]">${escapeHtml(n.title)}</h3>
-            <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">${escapeHtml(n.summary)}</p>
+            <h3 class="text-sm font-semibold text-[var(--foreground)] leading-snug">${escapeHtml(n.title)}</h3>
+            <p class="text-[13px] text-[var(--muted-foreground)] leading-relaxed">${escapeHtml(n.summary)}</p>
           </div>
           <div class="pt-2.5 border-t border-[var(--card-border)] flex items-center justify-between text-xs">
             <span class="text-[var(--muted-foreground)]">Source: <strong class="text-[var(--foreground)] font-medium">${escapeHtml(n.source)}</strong></span>
@@ -1070,6 +1172,14 @@
           </div>
         </article>
       `).join('');
+
+      const rem = items.length - shown.length;
+      if (rem > 0) {
+        moreWrap.classList.remove('hidden');
+        moreWrap.innerHTML = `<button type="button" onclick="loadMoreNews()" class="px-4 py-2 rounded-md text-xs font-medium bg-[var(--card)] border border-[var(--border)] text-[var(--foreground)] hover:bg-[var(--accent)] cursor-pointer">Load more stories (${rem} remaining)</button>`;
+      } else {
+        moreWrap.classList.add('hidden');
+      }
     }
 
     // ==================== TAB 3: MODELS TABLE ====================
@@ -1090,14 +1200,45 @@
       renderModelsTable();
     }
 
+    function renderTopPicks() {
+      const pool = stackModels();
+      const strip = document.getElementById('topPicksStrip');
+      if (!strip || !pool.length) return;
+      const topFrontier = pool.slice().sort((a, b) => b.intelligence - a.intelligence)[0];
+      const topValue = pool.filter(m => m.intelligence >= 45).sort((a, b) => (b.intelligence / Math.max(0.2, blendedPrice(b))) - (a.intelligence / Math.max(0.2, blendedPrice(a))))[0] || topFrontier;
+      const openPool = pool.filter(m => m.openWeight).sort((a, b) => b.intelligence - a.intelligence);
+      const topOpen = openPool[0] || (RADAR_DATA.models || []).filter(m => m.openWeight).sort((a, b) => b.intelligence - a.intelligence)[0];
+
+      const picks = [
+        { label: 'Best Frontier Reasoning', tag: 'Top Intelligence', badge: 'badge-medium', m: topFrontier },
+        { label: 'Best Enterprise Value', tag: 'Intel / $ Leader', badge: 'badge-ok', m: topValue },
+        { label: 'Best Open-Weight', tag: topOpen?.license || 'Open', badge: 'badge-ok', m: topOpen }
+      ].filter(p => p.m);
+
+      strip.innerHTML = picks.map(p => `
+        <div onclick="openModelModal('${p.m.id}')" class="bg-[var(--card)] border border-[var(--border)] rounded-lg p-3.5 cursor-pointer hover:bg-[var(--accent)] transition-colors space-y-1.5">
+          <div class="flex items-center justify-between gap-2 text-xs">
+            <span class="text-[var(--muted-foreground)] font-medium">${p.label}</span>
+            <span class="px-1.5 py-0.2 rounded font-mono ${p.badge}">${escapeHtml(p.tag)}</span>
+          </div>
+          <div class="text-sm font-semibold text-[var(--foreground)]">${escapeHtml(p.m.name)} <span class="text-xs font-normal text-[var(--muted-foreground)]">· ${escapeHtml(p.m.provider)}</span></div>
+          <div class="flex items-center justify-between text-xs font-mono text-[var(--muted-foreground)]">
+            <span>Intel <strong class="text-[var(--foreground)]">${p.m.intelligence.toFixed(1)}</strong></span>
+            <span>${fmtPrice(p.m.input)} / ${fmtPrice(p.m.output)} per 1M</span>
+          </div>
+        </div>
+      `).join('');
+    }
+
     function renderModelsTable() {
+      renderTopPicks();
       const q = state.modelSearch.trim().toLowerCase();
       let list = stackModels().filter(m => {
         if (state.providerFilter !== 'All' && m.provider !== state.providerFilter) return false;
         if (state.tierFilter !== 'all' && m.tier !== state.tierFilter) return false;
         if (state.openWeightOnly && !m.openWeight) return false;
         if (q) {
-          const hay = `${m.name} ${m.provider} ${m.abilities} ${m.bestFor} ${m.modalities} ${m.license || ''}`.toLowerCase();
+          const hay = `${m.name} ${m.provider} ${m.role || ''} ${m.speedTier || ''} ${m.abilities} ${m.bestFor} ${m.modalities} ${m.license || ''}`.toLowerCase();
           if (!hay.includes(q)) return false;
         }
         return true;
@@ -1124,20 +1265,21 @@
         const cliffBadge = m.cliffK ? `<span class="ml-1 font-mono text-[var(--warning)]" title="Long-context cliff">&gt;${m.cliffK}K&uarr;</span>` : '';
         const hikeBadge = m.id === 'gemini-3-8-flash' ? `<span class="ml-1 px-1.5 py-0.2 rounded badge-high font-mono">2× Jan 1</span>` : '';
         const livePriceBadge = m.livePrice ? `<span class="ml-1 px-1 py-0.2 rounded badge-ok font-mono">LIVE</span>` : '';
+        const speedCls = m.speedTier === 'Fast' ? 'badge-ok' : (m.speedTier === 'Deep Think' ? 'badge-high' : 'badge-neutral');
         return `
           <tr class="data-row cursor-pointer" onclick="openModelModal('${m.id}')">
             <td class="py-3 px-3.5">
               <div class="flex items-center gap-2">
                 <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${col}"></span>
                 <div>
-                  <div class="font-semibold text-[var(--foreground)]">${escapeHtml(m.name)}${hikeBadge}${livePriceBadge}</div>
-                  <div class="text-[var(--muted-foreground)]">${escapeHtml(m.provider)} · ${escapeHtml(m.release)}</div>
+                  <div class="font-semibold text-[13px] text-[var(--foreground)]">${escapeHtml(m.name)}${hikeBadge}${livePriceBadge}</div>
+                  <div class="text-[var(--muted-foreground)]">${escapeHtml(m.provider)} · ${escapeHtml(m.release)}${m.openWeight ? ` · <span class="text-[var(--success)] font-mono">${escapeHtml(m.license || 'Open')}</span>` : ''}</div>
                 </div>
               </div>
             </td>
             <td class="py-3 px-3 space-y-1">
-              <div><span class="px-2 py-0.5 rounded badge-neutral">${escapeHtml(m.tier)}</span></div>
-              ${m.openWeight ? `<div><span class="px-1.5 py-0.2 rounded badge-ok font-mono">${escapeHtml(m.license || 'Open')}</span></div>` : ''}
+              <div><span class="px-2 py-0.5 rounded badge-medium">${escapeHtml(m.role || m.tier)}</span></div>
+              <div><span class="px-1.5 py-0.2 rounded font-mono ${speedCls}">${escapeHtml(m.speedTier || 'Balanced')}</span></div>
             </td>
             <td class="py-3 px-3 w-36">
               <div class="flex items-center gap-2">
@@ -1157,7 +1299,7 @@
             </td>
             <td class="py-3 px-3 font-mono text-[var(--foreground)]">${ctxStr}${cliffBadge}</td>
             <td class="py-3 px-3 max-w-xs">
-              <div class="text-[var(--foreground)] line-clamp-2">${escapeHtml(m.abilities)}</div>
+              <div class="text-[13px] text-[var(--foreground)] leading-snug line-clamp-2">${escapeHtml(m.abilities)}</div>
             </td>
             <td class="py-3 px-3.5 text-right">
               <span class="text-[var(--link)] font-medium">Inspect &rarr;</span>
@@ -1313,28 +1455,66 @@
       return 'badge-medium';
     }
 
+    function loadMoreSecurity() {
+      state.secLimit += 10;
+      renderSecurityList();
+    }
+
+    function advisoryUrl(inc) {
+      if (inc.url) return inc.url;
+      if (inc.id && /^CVE-\d{4}-\d+/i.test(inc.id)) return `https://nvd.nist.gov/vuln/detail/${encodeURIComponent(inc.id)}`;
+      if (inc.platform === 'Hong Kong (HKCERT)') return 'https://www.hkcert.org/security-bulletin';
+      return '';
+    }
+
     function renderSecurityList() {
-      const list = allIncidents().filter(inc => {
+      const all = allIncidents();
+      const activeBtn = document.getElementById('activeOnlyToggle');
+      if (activeBtn) {
+        const activeTotal = all.filter(isActiveIncident).length;
+        if (state.secActiveOnly) {
+          activeBtn.className = 'px-2.5 py-1.5 text-xs font-medium rounded-md border border-[var(--primary)] bg-[var(--primary)] text-[var(--primary-foreground)] cursor-pointer';
+          activeBtn.textContent = `Active & Recent (${activeTotal}) · Show All`;
+        } else {
+          activeBtn.className = 'px-2.5 py-1.5 text-xs font-medium rounded-md border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] hover:bg-[var(--accent)] cursor-pointer';
+          activeBtn.textContent = `Showing All (${all.length}) · Active Only`;
+        }
+      }
+
+      const list = all.filter(inc => {
+        if (state.secActiveOnly && !isActiveIncident(inc)) return false;
         if (state.secSeverity !== 'All' && inc.severity !== state.secSeverity) return false;
         if (state.secPlatform !== 'all' && inc.platform !== state.secPlatform) return false;
         return true;
       });
-      document.getElementById('tabSecCount').textContent = allIncidents().length;
+      document.getElementById('tabSecCount').textContent = state.secActiveOnly ? all.filter(isActiveIncident).length : all.length;
 
       const el = document.getElementById('securityIncidentList');
+      const moreWrap = document.getElementById('secLoadMoreWrap');
       if (!list.length) {
         el.innerHTML = `<div class="p-8 text-center text-xs text-[var(--muted-foreground)] bg-[var(--card)] border border-[var(--border)] rounded-lg">No advisories match this filter.</div>`;
+        moreWrap.classList.add('hidden');
         return;
       }
 
-      el.innerHTML = list.map(inc => `
+      const shown = list.slice(0, state.secLimit);
+      el.innerHTML = shown.map(inc => {
+        const href = advisoryUrl(inc);
+        const idTag = href
+          ? `<a href="${escapeHtml(href)}" target="_blank" rel="noopener noreferrer" class="font-mono font-semibold text-[var(--link)] hover:underline">${escapeHtml(inc.id)} &nearr;</a>`
+          : `<span class="font-mono font-semibold text-[var(--foreground)]">${escapeHtml(inc.id)}</span>`;
+        const titleHtml = href
+          ? `<a href="${escapeHtml(href)}" target="_blank" rel="noopener noreferrer" class="hover:text-[var(--link)] hover:underline">${escapeHtml(inc.title)}</a>`
+          : escapeHtml(inc.title);
+        return `
         <article class="bg-[var(--card)] border border-[var(--border)] rounded-lg p-4 space-y-2.5">
           <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
             <div class="flex flex-wrap items-center gap-2">
               <span class="px-2 py-0.5 rounded font-semibold uppercase ${severityClass(inc.severity)}">${escapeHtml(inc.severity)}</span>
-              <span class="font-mono font-semibold text-[var(--foreground)]">${escapeHtml(inc.id)}</span>
+              ${idTag}
               <span class="px-2 py-0.5 rounded badge-neutral">${escapeHtml(inc.platform)}</span>
-              ${inc.live ? `<span class="px-1.5 py-0.2 rounded badge-ok font-mono">LIVE CVE</span>` : ''}
+              ${isFreshDate(inc.date) ? `<span class="px-1.5 py-0.2 rounded badge-ok font-mono">NEW</span>` : ''}
+              ${inc.dueDate ? `<span class="px-1.5 py-0.2 rounded badge-high font-mono">Due ${escapeHtml(inc.dueDate)}</span>` : ''}
               ${inc.vector ? `<span class="text-[var(--muted-foreground)]">· ${escapeHtml(inc.vector)}</span>` : ''}
             </div>
             <div class="flex items-center gap-2">
@@ -1342,8 +1522,8 @@
               <span class="font-mono text-[var(--muted-foreground)]">${escapeHtml(inc.date)}</span>
             </div>
           </div>
-          <h3 class="text-sm font-semibold text-[var(--foreground)]">${escapeHtml(inc.title)}</h3>
-          <p class="text-xs text-[var(--muted-foreground)]">${escapeHtml(inc.summary)}</p>
+          <h3 class="text-sm font-semibold text-[var(--foreground)] leading-snug">${titleHtml}</h3>
+          <p class="text-[13px] text-[var(--muted-foreground)] leading-relaxed">${escapeHtml(inc.summary)}</p>
           <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5 pt-1 text-xs">
             <div class="p-2.5 rounded-md bg-[var(--content)] border border-[var(--card-border)]">
               <span class="font-semibold text-[var(--foreground)]">Operational Impact: </span>
@@ -1354,8 +1534,16 @@
               <span class="text-[var(--muted-foreground)]">${escapeHtml(inc.action)}</span>
             </div>
           </div>
-        </article>
-      `).join('');
+        </article>`;
+      }).join('');
+
+      const rem = list.length - shown.length;
+      if (rem > 0) {
+        moreWrap.classList.remove('hidden');
+        moreWrap.innerHTML = `<button type="button" onclick="loadMoreSecurity()" class="px-4 py-2 rounded-md text-xs font-medium bg-[var(--card)] border border-[var(--border)] text-[var(--foreground)] hover:bg-[var(--accent)] cursor-pointer">Load more advisories (${rem} remaining)</button>`;
+      } else {
+        moreWrap.classList.add('hidden');
+      }
     }
 
     // ==================== TAB 6: COST SIMULATOR & LIVE SYNC ====================
@@ -1535,7 +1723,7 @@
       }
       document.getElementById('hkSummaryHeadline').textContent = hkSum.headline || '';
       document.getElementById('hkSummaryBullets').innerHTML = (hkSum.bullets || []).map(b => `
-        <li class="p-2.5 rounded-md bg-[var(--content)] border border-[var(--card-border)] text-[var(--foreground)] leading-relaxed">${escapeHtml(b)}</li>
+        <li class="p-3 rounded-md bg-[var(--content)] border border-[var(--card-border)]">${formatBriefBullet(b)}</li>
       `).join('');
 
       const cats = ['All', 'Policy & Regulation', 'AI Ecosystem & Infra', 'Cybersecurity & PDPO'];
@@ -1550,13 +1738,14 @@
           <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
             <div class="flex items-center gap-1.5">
               <span class="px-2 py-0.5 rounded badge-neutral">${escapeHtml(u.category)}</span>
+              ${isFreshDate(u.date) ? `<span class="px-1.5 py-0.2 rounded badge-ok font-mono">NEW</span>` : ''}
               <span class="font-medium text-[var(--foreground)]">${escapeHtml(u.org)}</span>
             </div>
             <span class="font-mono text-[var(--muted-foreground)]">${escapeHtml(u.date)}</span>
           </div>
-          <h3 class="text-sm font-semibold text-[var(--foreground)]">${escapeHtml(u.title)}</h3>
-          <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">${escapeHtml(u.summary)}</p>
-          ${u.url ? `<div class="pt-1 text-xs"><a href="${escapeHtml(u.url)}" target="_blank" rel="noopener noreferrer" class="text-[var(--link)] hover:underline">Official Source / Reference &nearr;</a></div>` : ''}
+          <h3 class="text-sm font-semibold text-[var(--foreground)] leading-snug">${escapeHtml(u.title)}</h3>
+          <p class="text-[13px] text-[var(--muted-foreground)] leading-relaxed">${escapeHtml(u.summary)}</p>
+          ${u.url ? `<div class="pt-1 text-xs"><a href="${escapeHtml(u.url)}" target="_blank" rel="noopener noreferrer" class="text-[var(--link)] hover:underline font-medium">Official Source / Reference &nearr;</a></div>` : ''}
         </article>
       `).join('');
 
@@ -1564,16 +1753,23 @@
       if (!hkLive.length) {
         liveEl.innerHTML = `<div class="text-xs text-[var(--muted-foreground)]">No live HKCERT bulletins loaded yet.</div>`;
       } else {
-        liveEl.innerHTML = hkLive.map(i => `
-          <div class="p-2.5 rounded-md bg-[var(--content)] border border-[var(--card-border)] space-y-1 text-xs">
+        liveEl.innerHTML = hkLive.map(i => {
+          const href = advisoryUrl(i);
+          return `
+          <div class="p-3 rounded-md bg-[var(--content)] border border-[var(--card-border)] space-y-1.5 text-xs">
             <div class="flex items-center justify-between gap-2">
-              <span class="px-1.5 py-0.2 rounded font-semibold uppercase ${severityClass(i.severity)}">${escapeHtml(i.severity)}</span>
+              <div class="flex items-center gap-1.5">
+                <span class="px-1.5 py-0.2 rounded font-semibold uppercase ${severityClass(i.severity)}">${escapeHtml(i.severity)}</span>
+                ${isFreshDate(i.date) ? `<span class="px-1.5 py-0.2 rounded badge-ok font-mono">NEW</span>` : ''}
+              </div>
               <span class="font-mono text-[var(--muted-foreground)]">${escapeHtml(i.date)} · ${escapeHtml(i.vector || 'HKCERT')}</span>
             </div>
-            <div class="font-medium text-[var(--foreground)]">${escapeHtml(i.title)}</div>
-            <p class="text-[var(--muted-foreground)] line-clamp-2">${escapeHtml(i.summary)}</p>
-          </div>
-        `).join('');
+            <div class="font-medium text-[13px] text-[var(--foreground)] leading-snug">
+              ${href ? `<a href="${escapeHtml(href)}" target="_blank" rel="noopener noreferrer" class="hover:text-[var(--link)] hover:underline">${escapeHtml(i.title)} &nearr;</a>` : escapeHtml(i.title)}
+            </div>
+            <p class="text-[13px] text-[var(--muted-foreground)] leading-relaxed line-clamp-2">${escapeHtml(i.summary)}</p>
+          </div>`;
+        }).join('');
       }
     }
 
@@ -1770,6 +1966,19 @@
     }
 
     document.getElementById('manualRefreshBtn').addEventListener('click', manualRefreshDashboard);
+    document.getElementById('chartOpenOnly').addEventListener('change', (e) => {
+      state.chartOpenOnly = e.target.checked;
+      renderFrontierChart();
+    });
+    document.getElementById('toggleDeadlinesBtn').addEventListener('click', () => {
+      state.showAllDeadlines = !state.showAllDeadlines;
+      renderDeadlines();
+    });
+    document.getElementById('activeOnlyToggle').addEventListener('click', () => {
+      state.secActiveOnly = !state.secActiveOnly;
+      state.secLimit = 8;
+      renderSecurityList();
+    });
 
     window.addEventListener('themechange', () => renderFrontierChart());
     rerenderAll();
