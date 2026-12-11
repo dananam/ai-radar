@@ -260,6 +260,7 @@ def fetch_nvd_ai_cves(timeout: int) -> tuple[dict[str, Any], list[dict[str, Any]
                     "summary": desc_en[:320] + ("..." if len(desc_en) > 320 else ""),
                     "impact": "Detected via live NVD CVE feed; verify exposure against internal AI software inventory.",
                     "action": f"Inspect full advisory at https://nvd.nist.gov/vuln/detail/{cve_id} and apply vendor patches.",
+                    "url": f"https://nvd.nist.gov/vuln/detail/{cve_id}",
                     "live": True,
                 })
         except Exception as exc:
@@ -290,10 +291,12 @@ def fetch_cisa_kev(timeout: int) -> tuple[dict[str, Any], list[dict[str, Any]]]:
                 "status": "Actively Exploited",
                 "platform": "Global (CISA KEV)",
                 "vector": f"KEV · Ransomware: {ransomware}",
+                "dueDate": v.get("dueDate", ""),
                 "title": f"{vendor} {product}: {v.get('vulnerabilityName', cve_id)}",
                 "summary": (v.get("shortDescription") or "")[:320],
                 "impact": f"Confirmed exploited in the wild (CISA KEV). Federal remediation due: {v.get('dueDate', 'ASAP')}.",
                 "action": v.get("requiredAction") or f"Apply vendor mitigation immediately for {cve_id}.",
+                "url": f"https://nvd.nist.gov/vuln/detail/{cve_id}" if cve_id.startswith("CVE-") else "https://www.cisa.gov/known-exploited-vulnerabilities-catalog",
                 "live": True,
             })
         return {"name": "Global CISA KEV (Actively Exploited)", "ok": True, "count": len(items), "status": "ok"}, items
@@ -340,6 +343,7 @@ def fetch_hkcert_advisories(timeout: int) -> tuple[dict[str, Any], list[dict[str
                     "summary": (desc[:300] + ("..." if len(desc) > 300 else "")) or f"Published by HKCERT ({kind}).",
                     "impact": "Hong Kong local cybersecurity advisory / incident alert from HKCERT.",
                     "action": f"Review full HKCERT guidance and remediation steps: {link or 'https://www.hkcert.org/security-bulletin'}",
+                    "url": link or "https://www.hkcert.org/security-bulletin",
                     "live": True,
                 })
         except Exception as exc:
@@ -357,6 +361,7 @@ def send_telegram_update(data: dict[str, Any], timeout: int) -> dict[str, Any]:
         return {"sent": False, "status": "not configured (set TELEGRAM_BOT_TOKEN & TELEGRAM_CHAT_ID)"}
 
     brief = data.get("dailySummary") or {}
+    hk_sum = brief.get("hkSummary") or {}
     incidents = data.get("incidents") or []
     hk_top = [i for i in incidents if i.get("platform") == "Hong Kong (HKCERT)"][:2]
     kev_top = [i for i in incidents if i.get("platform") == "Global (CISA KEV)"][:2]
@@ -365,29 +370,35 @@ def send_telegram_update(data: dict[str, Any], timeout: int) -> dict[str, Any]:
     def esc(s: str) -> str:
         return html.escape(str(s or ""), quote=False)
 
+    def fmt_bullet(b: str) -> str:
+        if ":" in b[:38]:
+            head, rest = b.split(":", 1)
+            return f"• <b>{esc(head.strip())}:</b> {esc(rest.strip())}"
+        return f"• {esc(b)}"
+
     lines = [
         f"<b>📡 AI &amp; Cyber Security Radar</b> — <code>{esc(hkt_now)}</code>",
-        f"<b>Risk Level:</b> {esc(brief.get('riskLevel', 'Elevated'))}",
+        f"<b>Risk:</b> {esc(brief.get('riskLevel', 'Elevated'))} · <b>Headline:</b> {esc(brief.get('headline', ''))}",
         "",
-        f"<b>🧠 Daily Brief:</b> {esc(brief.get('headline', ''))}",
     ]
     for b in (brief.get("bullets") or [])[:4]:
-        lines.append(f"• {esc(b)}")
+        lines.append(fmt_bullet(b))
 
-    if hk_top:
+    if hk_sum.get("headline"):
         lines.append("")
-        lines.append("<b>🇭🇰 Hong Kong (HKCERT) Latest:</b>")
+        lines.append(f"<b>🇭🇰 HK AI &amp; Security:</b> {esc(hk_sum['headline'])}")
+    if hk_top:
         for i in hk_top:
-            lines.append(f"• [{esc(i.get('severity'))}] {esc(i.get('title', '')[:110])}")
+            lines.append(f"• [{esc(i.get('severity'))}] {esc(i.get('title', '')[:105])}")
 
     if kev_top:
         lines.append("")
         lines.append("<b>🌍 Global Exploited (CISA KEV):</b>")
         for i in kev_top:
-            lines.append(f"• [{esc(i.get('id'))}] {esc(i.get('title', '')[:110])}")
+            lines.append(f"• <b>{esc(i.get('id'))}</b> — {esc(i.get('title', '')[:100])}")
 
     lines.append("")
-    lines.append('🔗 <a href="https://dananam.github.io/ai-radar/">Open Live AI &amp; Security Radar</a>')
+    lines.append('🔗 <a href="https://dananam.github.io/ai-radar/">Open Live Dashboard</a> · Ask me anything here!')
 
     msg = "\n".join(lines)[:4000]
     url = f"https://api.telegram.org/bot{bot_token}/sendMessage"
