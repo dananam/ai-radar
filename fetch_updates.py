@@ -422,6 +422,19 @@ def build_fallback_summary(data: dict[str, Any], now_utc: str, reason: str) -> d
         f"Security Posture: {crits} Critical and {len(incidents)} total AI advisories tracked; latest highlight is {top_cve.get('id', 'CVE')} ({top_cve.get('platform', 'AI')}).",
         "Action Watch: OpenAI retires Custom GPTs (Dec 11) & GPT-5.6 (Dec 23); Gemini 3.8 Flash doubles Jan 1; Google Workspace enforces MCP-only Feb 1.",
     ]
+    hk_incidents = [i for i in incidents if i.get("platform") == "Hong Kong (HKCERT)"]
+    hk_top = hk_incidents[0] if hk_incidents else {}
+    hk_updates = data.get("hkUpdates", [])
+    hk_policy = hk_updates[0] if hk_updates else {}
+    hk_summary = {
+        "headline": f"Hong Kong AI & Security: {len(hk_incidents)} live HKCERT advisories active alongside HK's 18-measure cyber & Agentic AI rollout.",
+        "bullets": [
+            f"HK Security Watch: Latest HKCERT report is \"{hk_top.get('title', 'December security bulletins')}\" ({hk_top.get('date', 'recent')}); 339 PCPD data breach cases recorded in 2026 (+50% YoY).",
+            f"HK AI Ecosystem: {hk_policy.get('title', 'HK Government adopts Agentic AI for critical infrastructure')} plus Cyberport's Know Your Agent (KYA) white paper and 3,000 PFLOPS AISC.",
+            "HK Compliance Focus: Enforce HK CII Ordinance 12h/48h incident reporting SLAs, API permission audits, and HKCERT Community AI Security Scanning.",
+        ],
+    }
+
     return {
         "mode": "extractive-fallback",
         "reason": reason,
@@ -429,6 +442,7 @@ def build_fallback_summary(data: dict[str, Any], now_utc: str, reason: str) -> d
         "riskLevel": "Elevated" if crits >= 3 else "Moderate",
         "headline": f"Daily AI Radar synced {len(news)} news stories, {len(models)} models, and {len(incidents)} security advisories.",
         "bullets": bullets,
+        "hkSummary": hk_summary,
         "model": None,
         "usage": {"promptTokens": 0, "completionTokens": 0, "totalTokens": 0, "estimatedCostUsd": 0.0},
     }
@@ -446,7 +460,7 @@ def generate_daily_summary(data: dict[str, Any], now_utc: str, timeout: int, off
     if not (openrouter_key or openai_key or gemini_key):
         return build_fallback_summary(data, now_utc, "no API key configured (set OPENROUTER_API_KEY, OPENAI_API_KEY, or GEMINI_API_KEY)")
 
-    # Build compact structured context (~1.5K tokens)
+    # Build compact structured context (~1.7K tokens)
     top_news = [
         f"- [{n.get('date')}] ({n.get('source')}) {n.get('title')}: {n.get('summary', '')[:140]}"
         for n in data.get("news", [])[:12]
@@ -455,18 +469,25 @@ def generate_daily_summary(data: dict[str, Any], now_utc: str, timeout: int, off
         f"- [{c.get('severity')}] {c.get('id')} ({c.get('platform')}): {c.get('title')}"
         for c in data.get("incidents", [])[:12]
     ]
+    hk_notes = [
+        f"- [{u.get('date')}] ({u.get('org')}) {u.get('title')}"
+        for u in data.get("hkUpdates", [])[:6]
+    ]
     top_models = [
         f"- {m.get('name')} ({m.get('provider')}): intel={m.get('intelligence')}, ${m.get('input')}/${m.get('output')} per 1M"
         for m in sorted(data.get("models", []), key=lambda x: x.get("intelligence", 0), reverse=True)[:8]
     ]
     prompt = (
         "You are an AI & cybersecurity intelligence analyst writing a crisp daily executive brief.\n"
-        "Return ONLY valid JSON with keys: "
+        "Return ONLY valid JSON with keys:\n"
         '{"headline": string (<=140 chars), "riskLevel": "Moderate"|"Elevated"|"High", '
-        '"bullets": [4 concise strings covering (1) Models & Pricing, (2) Platforms & Agents, (3) Hong Kong (HKCERT) & Global (CISA KEV / AI) Security Incidents, (4) Immediate Action/Watch]}.\n\n'
+        '"bullets": [4 concise strings covering (1) Models & Pricing, (2) Platforms & Agents, (3) Hong Kong (HKCERT) & Global (CISA KEV / AI) Security Incidents, (4) Immediate Action/Watch], '
+        '"hkSummary": {"headline": string (<=140 chars focused specifically on Hong Kong AI & Security), '
+        '"bullets": [3 concise strings covering (1) Latest HKCERT Security Reports, (2) HK AI Policy/Ecosystem Updates, (3) HK Regulatory/CII/PDPO Action]}}.\n\n'
         f"Date (UTC): {now_utc}\n\n"
         "LATEST NEWS:\n" + "\n".join(top_news) + "\n\n"
         "RECENT SECURITY ADVISORIES (HKCERT / CISA KEV / AI CVES):\n" + "\n".join(top_cves) + "\n\n"
+        "HONG KONG AI & POLICY UPDATES:\n" + "\n".join(hk_notes) + "\n\n"
         "TOP TRACKED MODELS:\n" + "\n".join(top_models)
     )
 
@@ -524,7 +545,7 @@ def generate_daily_summary(data: dict[str, Any], now_utc: str, timeout: int, off
             headers = {"Content-Type": "application/json", "User-Agent": USER_AGENT}
             body = json.dumps({
                 "contents": [{"parts": [{"text": prompt}]}],
-                "generationConfig": {"temperature": 0.2, "maxOutputTokens": 650, "responseMimeType": "application/json"},
+                "generationConfig": {"temperature": 0.2, "maxOutputTokens": 900, "responseMimeType": "application/json"},
             }).encode("utf-8")
             req = urllib.request.Request(url, data=body, headers=headers, method="POST")
             with urllib.request.urlopen(req, timeout=max(timeout, 25)) as resp:
@@ -539,6 +560,14 @@ def generate_daily_summary(data: dict[str, Any], now_utc: str, timeout: int, off
         bullets = [str(b).strip() for b in parsed.get("bullets", []) if str(b).strip()][:5]
         if not bullets:
             raise ValueError("Empty bullets from LLM")
+
+        raw_hk = parsed.get("hkSummary") or {}
+        hk_bullets = [str(b).strip() for b in raw_hk.get("bullets", []) if str(b).strip()][:4]
+        fallback_hk = build_fallback_summary(data, now_utc, "hk-fallback")["hkSummary"]
+        hk_summary = {
+            "headline": str(raw_hk.get("headline", "")).strip() or fallback_hk["headline"],
+            "bullets": hk_bullets if hk_bullets else fallback_hk["bullets"],
+        }
 
         # Conservative cost estimate per 1M tokens
         if "flash-lite" in model.lower():
@@ -557,6 +586,7 @@ def generate_daily_summary(data: dict[str, Any], now_utc: str, timeout: int, off
             "riskLevel": parsed.get("riskLevel", "Elevated"),
             "headline": str(parsed.get("headline", "")).strip() or "Daily AI Executive Summary",
             "bullets": bullets,
+            "hkSummary": hk_summary,
             "usage": {
                 "promptTokens": in_tok,
                 "completionTokens": out_tok,
