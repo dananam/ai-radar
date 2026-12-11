@@ -107,6 +107,14 @@
             title="Cycle displayed currency: USD, EUR, HKD">
             USD $
           </button>
+          <button id="manualRefreshBtn" type="button"
+            class="px-3 py-1.5 rounded-md text-xs font-medium border border-[var(--primary)] bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 cursor-pointer flex items-center gap-1.5"
+            title="Reload latest live data.json now or trigger a fresh GitHub Actions scrape">
+            <svg id="refreshIcon" class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+            </svg>
+            <span id="manualRefreshLabel">Refresh</span>
+          </button>
           <button id="exportBriefBtn" type="button"
             class="px-3 py-1.5 rounded-md text-xs font-medium border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] hover:bg-[var(--accent)] cursor-pointer flex items-center gap-1.5">
             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -114,6 +122,19 @@
             </svg>
             <span id="exportBriefLabel">Copy Digest</span>
           </button>
+        </div>
+      </div>
+
+      <!-- Refresh Status Toast -->
+      <div id="refreshToast" class="hidden px-3 py-2 rounded-md bg-[var(--content)] border border-[var(--border)] text-xs flex flex-wrap items-center justify-between gap-2">
+        <span id="refreshToastMsg" class="text-[var(--foreground)]"></span>
+        <div class="flex items-center gap-2">
+          <a href="https://github.com/dananam/ai-radar/actions/workflows/update-radar.yml" target="_blank" rel="noopener noreferrer"
+            class="px-2.5 py-1 rounded bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] hover:bg-[var(--accent)] font-medium">
+            Trigger Fresh Scrape (GitHub Actions) &nearr;
+          </a>
+          <button type="button" onclick="document.getElementById('refreshToast').classList.add('hidden')"
+            class="text-[var(--muted-foreground)] hover:text-[var(--foreground)] px-1 cursor-pointer" aria-label="Dismiss">&times;</button>
         </div>
       </div>
 
@@ -621,7 +642,7 @@
   </div>
 
   <script>
-    const RADAR_DATA = /*__RADAR_DATA__*/{};
+    let RADAR_DATA = /*__RADAR_DATA__*/{};
 
     const CURRENCY_RATES = {
       USD: { sym: '$', mult: 1.0, label: 'USD $' },
@@ -1519,6 +1540,68 @@
       try { document.execCommand('copy'); } catch {}
       document.body.removeChild(ta); cb();
     }
+
+    // Manual Refresh Button: hot-reload latest data.json + optional Worker backend trigger
+    async function manualRefreshDashboard() {
+      const btn = document.getElementById('manualRefreshBtn');
+      const lbl = document.getElementById('manualRefreshLabel');
+      const icon = document.getElementById('refreshIcon');
+      const toast = document.getElementById('refreshToast');
+      const msg = document.getElementById('refreshToastMsg');
+
+      btn.disabled = true;
+      lbl.textContent = 'Refreshing...';
+      icon.classList.add('animate-spin');
+
+      const ts = Date.now();
+      const urls = ['./data.json?t=' + ts, 'https://dananam.github.io/ai-radar/data.json?t=' + ts];
+      let loaded = null;
+      for (const u of urls) {
+        try {
+          const resp = await fetch(u, { cache: 'no-store' });
+          if (resp.ok) {
+            const j = await resp.json();
+            if (j && Array.isArray(j.models)) { loaded = j; break; }
+          }
+        } catch {}
+      }
+
+      // If hosted on Cloudflare Worker with GITHUB_PAT configured, also dispatch a fresh scrape
+      let triggeredBackend = false;
+      try {
+        const r = await fetch('/api/refresh', { method: 'POST' });
+        if (r.ok) {
+          const j = await r.json();
+          if (j && j.dispatched) triggeredBackend = true;
+        }
+      } catch {}
+
+      if (loaded) {
+        RADAR_DATA = loaded;
+        rerenderAll();
+        const utc = (loaded.meta && loaded.meta.lastUpdatedUtc) || '';
+        let hktStr = utc;
+        try {
+          const d = new Date(utc);
+          if (!isNaN(d)) {
+            const hkt = new Date(d.getTime() + 8 * 3600 * 1000);
+            hktStr = hkt.toISOString().slice(0, 16).replace('T', ' ') + ' HKT';
+          }
+        } catch {}
+        msg.innerHTML = triggeredBackend
+          ? `<strong>Reloaded latest data (${escapeHtml(hktStr)})</strong> and triggered a fresh GitHub Actions scrape (updates in ~30s). Auto-schedule: 09:00, 12:00, 14:00, 16:00 HKT.`
+          : `<strong>Reloaded latest data (${escapeHtml(hktStr)})</strong>. Auto-refresh runs daily at 09:00, 12:00, 14:00 &amp; 16:00 HKT — or trigger an on-demand scrape:`;
+      } else {
+        msg.textContent = 'Could not reach live data.json (offline/local preview). Auto-refresh runs daily at 09:00, 12:00, 14:00 & 16:00 HKT.';
+      }
+
+      toast.classList.remove('hidden');
+      icon.classList.remove('animate-spin');
+      lbl.textContent = 'Refresh';
+      btn.disabled = false;
+    }
+
+    document.getElementById('manualRefreshBtn').addEventListener('click', manualRefreshDashboard);
 
     window.addEventListener('themechange', () => renderFrontierChart());
     rerenderAll();

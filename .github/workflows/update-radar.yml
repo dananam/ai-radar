@@ -2,8 +2,8 @@ name: Refresh AI Radar & Deploy Pages
 
 on:
   schedule:
-    # Refresh daily at 08:45 HKT (00:45 UTC)
-    - cron: "45 0 * * *"
+    # Refresh daily at 09:00, 12:00, 14:00, 16:00 HKT (01:00, 04:00, 06:00, 08:00 UTC)
+    - cron: "0 1,4,6,8 * * *"
   workflow_dispatch:
   push:
     branches: ["main"]

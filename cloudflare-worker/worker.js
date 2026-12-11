@@ -131,9 +131,32 @@ async function askGemini(question, data, env) {
 
 export default {
   async fetch(request, env, ctx) {
+    const url = new URL(request.url);
     if (request.method === "GET") {
       if (env.ASSETS) return env.ASSETS.fetch(request);
       return new Response("AI Radar Telegram Bot Worker is running.", { status: 200 });
+    }
+    if (request.method === "POST" && url.pathname === "/api/refresh") {
+      if (!env.GITHUB_PAT) {
+        return new Response(JSON.stringify({ dispatched: false, reason: "GITHUB_PAT not configured" }), {
+          status: 200,
+          headers: { "Content-Type": "application/json" },
+        });
+      }
+      const ghResp = await fetch("https://api.github.com/repos/dananam/ai-radar/actions/workflows/update-radar.yml/dispatches", {
+        method: "POST",
+        headers: {
+          "Authorization": `Bearer ${env.GITHUB_PAT}`,
+          "Accept": "application/vnd.github+json",
+          "User-Agent": "AIRadarWorker/1.0",
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ ref: "main" }),
+      });
+      return new Response(JSON.stringify({ dispatched: ghResp.ok, status: ghResp.status }), {
+        status: ghResp.ok ? 200 : 502,
+        headers: { "Content-Type": "application/json" },
+      });
     }
     if (request.method !== "POST") {
       return new Response("Method not allowed", { status: 405 });
