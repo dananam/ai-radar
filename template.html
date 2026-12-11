@@ -521,19 +521,19 @@
         </div>
 
         <div class="lg:col-span-5 space-y-4 flex flex-col">
-          <!-- Readiness Checklist -->
+          <!-- AI Readiness & Security Action Reminders -->
           <div class="bg-[var(--card)] border border-[var(--border)] rounded-lg p-4 flex flex-col space-y-3">
             <div class="pb-3 border-b border-[var(--card-border)] flex items-center justify-between gap-2">
               <div>
-                <h2 class="text-sm font-semibold text-[var(--foreground)]">AI Readiness &amp; Security Checklist</h2>
-                <p class="text-xs text-[var(--muted-foreground)]">Personal / team action tracker (saved locally)</p>
+                <h2 class="text-sm font-semibold text-[var(--foreground)]">AI Readiness &amp; Security Action Reminders</h2>
+                <p class="text-xs text-[var(--muted-foreground)]">Recommended actions based on recent AI updates &amp; reported security incidents</p>
               </div>
-              <span class="text-xs font-mono px-2 py-0.5 rounded badge-ok" id="checklistScore">0 / 8</span>
+              <span class="text-xs font-mono px-2 py-0.5 rounded badge-high" id="checklistScore">Action Guide</span>
             </div>
             <div class="space-y-2" id="governanceChecklist"></div>
             <div class="pt-2 border-t border-[var(--card-border)] flex justify-between items-center text-xs text-[var(--muted-foreground)]">
-              <span>Covers Dec–Feb cutoffs, MCP &amp; PQC</span>
-              <button type="button" id="resetChecklistBtn" class="text-[var(--link)] hover:underline cursor-pointer">Reset</button>
+              <span>Auto-synced with latest HKCERT, CISA KEV &amp; AI cutoffs</span>
+              <button type="button" onclick="switchTab('security')" class="text-[var(--link)] hover:underline cursor-pointer">View All Advisories &rarr;</button>
             </div>
           </div>
 
@@ -1356,30 +1356,38 @@
     }
 
     function renderChecklist() {
-      const items = RADAR_DATA.checklist || [];
-      const done = items.filter(i => checkedItems[i.id]).length;
-      document.getElementById('checklistScore').textContent = `${done} / ${items.length}`;
-      document.getElementById('governanceChecklist').innerHTML = items.map(item => {
-        const isChecked = !!checkedItems[item.id];
+      const liveRecent = (RADAR_DATA.incidents || [])
+        .filter(i => i.live && (i.severity === 'Critical' || i.severity === 'High'))
+        .slice(0, 3)
+        .map(i => ({
+          title: `${i.id} (${i.platform}): ${i.action || i.title}`,
+          owner: i.platform.includes('HKCERT') ? 'HK Security Ops' : (i.platform.includes('CISA') ? 'Infra / Patching' : 'AI Security'),
+          tag: i.severity === 'Critical' ? 'Critical Alert' : 'Recent Incident',
+          urgent: true
+        }));
+
+      const baseline = (RADAR_DATA.checklist || []).map(item => ({
+        ...item,
+        urgent: item.tag === 'Urgent' || item.tag === 'Dec Cutoff' || item.tag === 'PQC Alert'
+      }));
+
+      const combined = [...liveRecent, ...baseline];
+      document.getElementById('checklistScore').textContent = `${combined.length} Reminders`;
+
+      document.getElementById('governanceChecklist').innerHTML = combined.map(item => {
+        const badgeCls = item.tag === 'Critical Alert'
+          ? 'badge-critical'
+          : (item.urgent ? 'badge-high' : 'badge-neutral');
         return `
-          <label class="flex items-start gap-2.5 p-2.5 rounded-md bg-[var(--content)] border border-[var(--card-border)] cursor-pointer hover:bg-[var(--accent)]">
-            <input type="checkbox" ${isChecked ? 'checked' : ''} onchange="toggleCheckItem('${item.id}')" class="mt-0.5 accent-[var(--primary)] shrink-0" />
-            <div class="min-w-0 flex-1 text-xs">
-              <div class="${isChecked ? 'line-through text-[var(--muted-foreground)]' : 'text-[var(--foreground)] font-medium'}">${escapeHtml(item.title)}</div>
-              <div class="flex items-center gap-2 mt-1 text-[var(--muted-foreground)]">
-                <span>Owner: ${escapeHtml(item.owner)}</span>
-                <span class="px-1.5 py-0.2 rounded badge-neutral">${escapeHtml(item.tag)}</span>
-              </div>
+          <div class="p-2.5 rounded-md bg-[var(--content)] border border-[var(--card-border)] space-y-1.5 text-xs">
+            <div class="flex items-start justify-between gap-2">
+              <span class="font-medium text-[var(--foreground)] leading-snug">${escapeHtml(item.title)}</span>
+              <span class="px-1.5 py-0.2 rounded font-mono shrink-0 ${badgeCls}">${escapeHtml(item.tag)}</span>
             </div>
-          </label>
+            <div class="text-[var(--muted-foreground)]">Recommended Owner: <span class="text-[var(--foreground)]">${escapeHtml(item.owner)}</span></div>
+          </div>
         `;
       }).join('');
-    }
-
-    function toggleCheckItem(id) {
-      checkedItems[id] = !checkedItems[id];
-      saveStore('ai_radar_checklist_v2', checkedItems);
-      renderChecklist();
     }
 
     function renderPipelineStatus() {
@@ -1458,11 +1466,6 @@
     });
     document.getElementById('simBatch').addEventListener('change', (e) => { state.sim.batch = e.target.checked; renderSimulator(); });
     document.getElementById('simOffPeak').addEventListener('change', (e) => { state.sim.offPeak = e.target.checked; renderSimulator(); });
-    document.getElementById('resetChecklistBtn').addEventListener('click', () => {
-      checkedItems = {};
-      saveStore('ai_radar_checklist_v2', checkedItems);
-      renderChecklist();
-    });
 
     // Modals
     document.getElementById('closeModalBtn').addEventListener('click', () => document.getElementById('detailModal').classList.add('hidden'));
