@@ -1128,5 +1128,70 @@
       "owner": "Infra Security",
       "tag": "PQC Alert"
     }
+  ],
+  "hkUpdates": [
+    {
+      "id": "hk-agentic-cii-2026-12",
+      "date": "2026-12-10",
+      "category": "Cybersecurity & PDPO",
+      "org": "HKSAR Government / SCMP",
+      "title": "HK Government Adopts Agentic AI to Defend Critical Infrastructure & Plans Accredited Cyber Vendor List",
+      "summary": "Addressing Hong Kong's cyber conference on 10 Dec, CE John Lee highlighted HK's positioning as a trusted AI compliance and auditing hub under common law (bilingual EN/ZH), while officials confirmed deployment of agentic AI to protect critical systems and an upcoming official list of accredited cybersecurity solution providers.",
+      "url": "https://www.scmp.com/news/hong-kong/society/article/3377542/hong-kong-government-adopts-agentic-ai-protect-systems-critical-infrastructure"
+    },
+    {
+      "id": "hk-cyberport-kya-2026-12",
+      "date": "2026-12-10",
+      "category": "AI Ecosystem & Infra",
+      "org": "Cyberport & Longbridge AI",
+      "title": "Cyberport Releases Agentic AI White Paper Proposing 'Know Your Agent' (KYA) Governance Framework",
+      "summary": "Published 'From Pilot to Platform: Building a Trusted Agentic AI Ecosystem for Wealth Management in Hong Kong', outlining five building blocks: Know Your Agent (KYA) identity, lifecycle governance, liability/risk allocation, machine-readable data foundations, and sandbox-to-production pathways.",
+      "url": "https://www.cyberport.hk/en/news/press_release/"
+    },
+    {
+      "id": "hk-hkcert-ai-scan-2026-12",
+      "date": "2026-12-01",
+      "category": "Cybersecurity & PDPO",
+      "org": "HKCERT",
+      "title": "HKCERT Launches Community AI Security Scanning Programme & iAM Smart Push Bulletins",
+      "summary": "HKCERT rolled out its Community AI Security Scanning Programme on 1 Dec 2026 to help local enterprises detect exposed vulnerabilities early, and now delivers real-time security bulletins directly through the 'iAM Smart' mobile app.",
+      "url": "https://www.hkcert.org/"
+    },
+    {
+      "id": "hk-18-measures-2026-11",
+      "date": "2026-11-30",
+      "category": "Cybersecurity & PDPO",
+      "org": "HKSAR Government / PCPD",
+      "title": "18 Cybersecurity & Data Protection Measures Announced After 50%+ Surge in HK Data Breaches",
+      "summary": "Following 339 PCPD data breach notifications in 2026 up to 29 Nov (165 hacking-related) and 46 Police-handled cyber incidents in Oct–Nov alone (17 API permission flaws, 16 ransomware), HK announced 18 measures (most active Dec 2026) plus proposed PDPO amendments for mandatory breach notification.",
+      "url": "https://howsewilliams.com/en/regulatory-alert-december-2026/"
+    },
+    {
+      "id": "hk-hkma-art-2026-10",
+      "date": "2026-10-15",
+      "category": "Policy & Regulation",
+      "org": "HKMA / SFC / IA / MPFA",
+      "title": "HKMA ART Framework Takes Effect Alongside GenAI Sandbox++ & SFC AI-Cyberattack Circular",
+      "summary": "HKMA's Supervisory Guidance for Responsible Adoption of AI (ART Framework) replaced its 2019 principles on 15 Oct 2026. Financial regulators also run joint GenAI Sandbox++ (launched Mar 2026) and enforce SFC's 2026 circular on defending against AI-enabled cyberattacks.",
+      "url": "https://airiskaware.com/hong-kong-ai-policy"
+    },
+    {
+      "id": "hk-policy-address-2026-09",
+      "date": "2026-09-16",
+      "category": "AI Ecosystem & Infra",
+      "org": "2026 Policy Address / DPO / AIRDI",
+      "title": "Commissioner for AI, AIRDI Launch, Cyberport 3,000 PFLOPS & Sandy Ridge 180K PFLOPS Plan",
+      "summary": "The 2026 Policy Address announced a Commissioner for AI post, 2027 AI Agent Safety Guidelines via AIRDI, iAM Smart AI Assistant & government AI Agents, Cyberport AISC scaling to 3,000 PFLOPS (~80% utilization under the HK$3B AI Subsidy Scheme), HKSTP-SenseTime data centre MoU, and Sandy Ridge's 180,000 PFLOPS 2032 roadmap.",
+      "url": "https://www.info.gov.hk/gia/general/202609/16/P2026091600264.htm"
+    },
+    {
+      "id": "hk-cii-ordinance-2026-01",
+      "date": "2026-01-01",
+      "category": "Policy & Regulation",
+      "org": "Security Bureau (Cap. — CII Ordinance)",
+      "title": "Protection of Critical Infrastructures (Computer Systems) Ordinance In Force (12h / 48h SLA)",
+      "summary": "Hong Kong's first dedicated cybersecurity law took effect 1 Jan 2026 across 8 critical sectors (energy, IT, transport/aviation, finance, healthcare, telecoms, venues, R&D). Designated operators must maintain a Security Management Unit, run annual risk assessments, and report serious incidents within 12h (others within 48h); fines up to HK$5M.",
+      "url": "https://www.kos-intl.com/market-insights/hong-kong-it-market-key-trends-for-technology-leaders-in-2026/"
+    }
   ]
 }

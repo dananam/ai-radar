@@ -161,6 +161,11 @@
           Security &amp; CVEs
           <span class="px-1.5 py-0.2 rounded font-mono text-xs badge-critical" id="tabSecCount">0</span>
         </button>
+        <button class="tab-btn px-3 py-1.5 rounded-md text-xs font-medium border border-[var(--border)] bg-transparent text-[var(--muted-foreground)] hover:text-[var(--foreground)] cursor-pointer flex items-center gap-1.5"
+          role="tab" aria-selected="false" data-tab="hk">
+          HK AI &amp; Security
+          <span class="px-1.5 py-0.2 rounded font-mono text-xs badge-high" id="tabHkCount">0</span>
+        </button>
         <button class="tab-btn px-3 py-1.5 rounded-md text-xs font-medium border border-[var(--border)] bg-transparent text-[var(--muted-foreground)] hover:text-[var(--foreground)] cursor-pointer"
           role="tab" aria-selected="false" data-tab="calculator">
           Cost Lab &amp; Live Sync
@@ -454,7 +459,112 @@
       <div class="space-y-3" id="securityIncidentList"></div>
     </section>
 
-    <!-- ==================== TAB 6: COST LAB & LIVE SYNC ==================== -->
+    <!-- ==================== TAB 6: HK AI & SECURITY ==================== -->
+    <section id="panel-hk" class="hidden space-y-5">
+      <!-- HK Snapshot KPIs -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-lg p-4">
+          <div class="flex items-center justify-between text-xs text-[var(--muted-foreground)]">
+            <span>Live HKCERT Reports</span>
+            <span class="font-mono text-[var(--error)]">4× Daily HKT</span>
+          </div>
+          <div class="mt-2 text-lg font-semibold text-[var(--foreground)]" id="hkLiveCount">0 Advisories</div>
+          <p class="mt-1 text-xs text-[var(--muted-foreground)]">Bulletins &amp; HK security news auto-synced from HKCERT</p>
+        </div>
+
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-lg p-4">
+          <div class="flex items-center justify-between text-xs text-[var(--muted-foreground)]">
+            <span>HK Data Breaches (2026)</span>
+            <span class="font-mono text-[var(--warning)]">+50% YoY</span>
+          </div>
+          <div class="mt-2 text-lg font-semibold text-[var(--foreground)]">339 PCPD Cases</div>
+          <p class="mt-1 text-xs text-[var(--muted-foreground)]">165 hacking-related; 18-measure HK package active Dec 2026</p>
+        </div>
+
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-lg p-4">
+          <div class="flex items-center justify-between text-xs text-[var(--muted-foreground)]">
+            <span>HK CII Ordinance SLA</span>
+            <span class="font-mono text-[var(--chart-1)]">In Force 2026</span>
+          </div>
+          <div class="mt-2 text-lg font-semibold text-[var(--foreground)]">12h / 48h Reporting</div>
+          <p class="mt-1 text-xs text-[var(--muted-foreground)]">8 critical sectors · Annual risk review · Up to HK$5M fine</p>
+        </div>
+
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-lg p-4">
+          <div class="flex items-center justify-between text-xs text-[var(--muted-foreground)]">
+            <span>HK AI Compute &amp; Policy</span>
+            <span class="font-mono text-[var(--success)]">AIRDI + AISC</span>
+          </div>
+          <div class="mt-2 text-lg font-semibold text-[var(--foreground)]">3,000 PFLOPS</div>
+          <p class="mt-1 text-xs text-[var(--muted-foreground)]">Cyberport AISC (~80% util) · HK$3B AI Subsidy · KYA Framework</p>
+        </div>
+      </div>
+
+      <!-- HK AI & Policy Updates + Personal HK Notes -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <div class="lg:col-span-7 space-y-3">
+          <div class="bg-[var(--card)] border border-[var(--border)] rounded-lg p-3.5 flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="text-sm font-semibold text-[var(--foreground)]">Hong Kong AI Notes, Policy &amp; Ecosystem Updates</h2>
+              <p class="text-xs text-[var(--muted-foreground)]">DPO, Cyberport, HKMA/SFC, PCPD, AIRDI &amp; CII Ordinance milestones</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-1.5" id="hkCatChips"></div>
+          </div>
+          <div class="space-y-3" id="hkUpdatesList"></div>
+        </div>
+
+        <div class="lg:col-span-5 space-y-4">
+          <!-- Local HK Notes & Issue Report Pad -->
+          <div class="bg-[var(--card)] border border-[var(--border)] rounded-lg p-4 space-y-3">
+            <div class="flex items-center justify-between gap-2 pb-2.5 border-b border-[var(--card-border)]">
+              <div>
+                <h2 class="text-sm font-semibold text-[var(--foreground)]">My HK AI Notes &amp; Issue Log</h2>
+                <p class="text-xs text-[var(--muted-foreground)]">Save local notes, vendor updates, or incident reports (stored in browser)</p>
+              </div>
+              <button type="button" id="toggleHkNoteFormBtn"
+                class="px-2.5 py-1.5 rounded-md text-xs font-medium bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 cursor-pointer shrink-0">
+                + Add Note
+              </button>
+            </div>
+
+            <form id="hkNoteForm" class="hidden space-y-2.5 text-xs pb-3 border-b border-[var(--card-border)]">
+              <div class="grid grid-cols-2 gap-2">
+                <input required id="hkNoteTitle" type="text" placeholder="Note / Issue title"
+                  class="px-2.5 py-1.5 rounded bg-[var(--background)] border border-[var(--border)] text-[var(--foreground)]" />
+                <select id="hkNoteType" class="px-2.5 py-1.5 rounded bg-[var(--background)] border border-[var(--border)] text-[var(--foreground)]">
+                  <option value="HK AI Note">HK AI Note</option>
+                  <option value="HK Security Issue">HK Security Issue</option>
+                  <option value="Policy / Compliance">Policy / Compliance</option>
+                </select>
+              </div>
+              <textarea required id="hkNoteBody" rows="2" placeholder="Details, impact, or follow-up action..."
+                class="w-full px-2.5 py-1.5 rounded bg-[var(--background)] border border-[var(--border)] text-[var(--foreground)]"></textarea>
+              <div class="flex justify-end gap-2">
+                <button type="button" id="cancelHkNoteBtn" class="px-2.5 py-1 rounded border border-[var(--border)] text-[var(--foreground)] cursor-pointer">Cancel</button>
+                <button type="submit" class="px-2.5 py-1 rounded bg-[var(--primary)] text-[var(--primary-foreground)] font-medium cursor-pointer">Save Note</button>
+              </div>
+            </form>
+
+            <div class="space-y-2" id="hkCustomNotesList"></div>
+          </div>
+
+          <!-- Live HKCERT Security Issue Reports -->
+          <div class="bg-[var(--card)] border border-[var(--border)] rounded-lg p-4 space-y-3">
+            <div class="flex items-center justify-between gap-2 pb-2.5 border-b border-[var(--card-border)]">
+              <div>
+                <h2 class="text-sm font-semibold text-[var(--foreground)]">Live HK Security Issue Reports (HKCERT)</h2>
+                <p class="text-xs text-[var(--muted-foreground)]">Auto-synced from HKCERT Bulletins &amp; Security News RSS</p>
+              </div>
+              <a href="https://www.hkcert.org/security-bulletin" target="_blank" rel="noopener noreferrer"
+                class="text-xs text-[var(--link)] hover:underline shrink-0">HKCERT &nearr;</a>
+            </div>
+            <div class="space-y-2.5" id="hkLiveReportsList"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 7: COST LAB & LIVE SYNC ==================== -->
     <section id="panel-calculator" class="hidden space-y-4">
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
         <div class="lg:col-span-7 bg-[var(--card)] border border-[var(--border)] rounded-lg p-4 space-y-4">
@@ -692,7 +802,7 @@
     }
 
     let customIncidents = loadStore('ai_radar_custom_incidents_v2', []);
-    let checkedItems = loadStore('ai_radar_checklist_v2', {});
+    let hkCustomNotes = loadStore('ai_radar_hk_notes_v1', []);
 
     function fmtPrice(usdVal, decimals = 2) {
       const c = CURRENCY_RATES[state.currency];
@@ -722,7 +832,7 @@
       document.querySelectorAll('[role="tab"]').forEach(btn => {
         btn.setAttribute('aria-selected', btn.dataset.tab === tabId ? 'true' : 'false');
       });
-      ['overview', 'news', 'models', 'platforms', 'security', 'calculator'].forEach(id => {
+      ['overview', 'news', 'models', 'platforms', 'security', 'hk', 'calculator'].forEach(id => {
         const el = document.getElementById('panel-' + id);
         if (el) el.classList.toggle('hidden', id !== tabId);
       });
@@ -1413,6 +1523,84 @@
       `).join('');
     }
 
+    // ==================== TAB 6: HK AI & SECURITY ====================
+    let hkCatFilter = 'All';
+
+    function setHkCat(cat) {
+      hkCatFilter = cat;
+      renderHkTab();
+    }
+
+    function deleteHkNote(idx) {
+      hkCustomNotes.splice(idx, 1);
+      saveStore('ai_radar_hk_notes_v1', hkCustomNotes);
+      renderHkTab();
+    }
+
+    function renderHkTab() {
+      const hkUpdates = RADAR_DATA.hkUpdates || [];
+      const hkLive = allIncidents().filter(i => i.platform === 'Hong Kong (HKCERT)');
+      document.getElementById('tabHkCount').textContent = hkLive.length;
+      document.getElementById('hkLiveCount').textContent = `${hkLive.length} Advisories`;
+
+      const cats = ['All', 'Policy & Regulation', 'AI Ecosystem & Infra', 'Cybersecurity & PDPO'];
+      document.getElementById('hkCatChips').innerHTML = cats.map(c => `
+        <button type="button" class="chip-btn px-2 py-1 rounded text-xs border border-[var(--border)] bg-[var(--background)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] cursor-pointer"
+          data-active="${hkCatFilter === c}" onclick="setHkCat('${c}')">${c}</button>
+      `).join('');
+
+      const filtered = hkUpdates.filter(u => hkCatFilter === 'All' || u.category === hkCatFilter);
+      document.getElementById('hkUpdatesList').innerHTML = filtered.map(u => `
+        <article class="bg-[var(--card)] border border-[var(--border)] rounded-lg p-4 space-y-2">
+          <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+            <div class="flex items-center gap-1.5">
+              <span class="px-2 py-0.5 rounded badge-neutral">${escapeHtml(u.category)}</span>
+              <span class="font-medium text-[var(--foreground)]">${escapeHtml(u.org)}</span>
+            </div>
+            <span class="font-mono text-[var(--muted-foreground)]">${escapeHtml(u.date)}</span>
+          </div>
+          <h3 class="text-sm font-semibold text-[var(--foreground)]">${escapeHtml(u.title)}</h3>
+          <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">${escapeHtml(u.summary)}</p>
+          ${u.url ? `<div class="pt-1 text-xs"><a href="${escapeHtml(u.url)}" target="_blank" rel="noopener noreferrer" class="text-[var(--link)] hover:underline">Official Source / Reference &nearr;</a></div>` : ''}
+        </article>
+      `).join('');
+
+      const notesEl = document.getElementById('hkCustomNotesList');
+      if (!hkCustomNotes.length) {
+        notesEl.innerHTML = `<div class="p-3 rounded-md bg-[var(--content)] border border-[var(--card-border)] text-xs text-[var(--muted-foreground)]">No personal HK notes yet. Click <strong>+ Add Note</strong> to log local AI updates or security issue reports.</div>`;
+      } else {
+        notesEl.innerHTML = hkCustomNotes.map((n, idx) => `
+          <div class="p-2.5 rounded-md bg-[var(--content)] border border-[var(--card-border)] space-y-1 text-xs">
+            <div class="flex items-start justify-between gap-2">
+              <div class="flex flex-wrap items-center gap-1.5">
+                <span class="px-1.5 py-0.2 rounded font-mono ${n.type === 'HK Security Issue' ? 'badge-critical' : 'badge-neutral'}">${escapeHtml(n.type)}</span>
+                <span class="font-semibold text-[var(--foreground)]">${escapeHtml(n.title)}</span>
+              </div>
+              <button type="button" onclick="deleteHkNote(${idx})" class="text-[var(--muted-foreground)] hover:text-[var(--error)] cursor-pointer shrink-0" title="Remove note">&times;</button>
+            </div>
+            <p class="text-[var(--muted-foreground)]">${escapeHtml(n.body)}</p>
+            <div class="font-mono text-[var(--muted-foreground)]">${escapeHtml(n.date)}</div>
+          </div>
+        `).join('');
+      }
+
+      const liveEl = document.getElementById('hkLiveReportsList');
+      if (!hkLive.length) {
+        liveEl.innerHTML = `<div class="text-xs text-[var(--muted-foreground)]">No live HKCERT bulletins loaded yet.</div>`;
+      } else {
+        liveEl.innerHTML = hkLive.map(i => `
+          <div class="p-2.5 rounded-md bg-[var(--content)] border border-[var(--card-border)] space-y-1 text-xs">
+            <div class="flex items-center justify-between gap-2">
+              <span class="px-1.5 py-0.2 rounded font-semibold uppercase ${severityClass(i.severity)}">${escapeHtml(i.severity)}</span>
+              <span class="font-mono text-[var(--muted-foreground)]">${escapeHtml(i.date)} · ${escapeHtml(i.vector || 'HKCERT')}</span>
+            </div>
+            <div class="font-medium text-[var(--foreground)]">${escapeHtml(i.title)}</div>
+            <p class="text-[var(--muted-foreground)] line-clamp-2">${escapeHtml(i.summary)}</p>
+          </div>
+        `).join('');
+      }
+    }
+
     // ==================== EVENT WIRING ====================
     function rerenderAll() {
       renderHeaderMeta();
@@ -1427,6 +1615,7 @@
       renderSuiteMatrix();
       renderSeverityChips();
       renderSecurityList();
+      renderHkTab();
       renderSimulator();
       renderChecklist();
       renderPipelineStatus();
@@ -1605,6 +1794,23 @@
     }
 
     document.getElementById('manualRefreshBtn').addEventListener('click', manualRefreshDashboard);
+
+    const hkForm = document.getElementById('hkNoteForm');
+    document.getElementById('toggleHkNoteFormBtn').addEventListener('click', () => hkForm.classList.toggle('hidden'));
+    document.getElementById('cancelHkNoteBtn').addEventListener('click', () => { hkForm.reset(); hkForm.classList.add('hidden'); });
+    hkForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      hkCustomNotes.unshift({
+        title: document.getElementById('hkNoteTitle').value.trim(),
+        type: document.getElementById('hkNoteType').value,
+        body: document.getElementById('hkNoteBody').value.trim(),
+        date: new Date().toISOString().slice(0, 10)
+      });
+      saveStore('ai_radar_hk_notes_v1', hkCustomNotes);
+      hkForm.reset();
+      hkForm.classList.add('hidden');
+      renderHkTab();
+    });
 
     window.addEventListener('themechange', () => renderFrontierChart());
     rerenderAll();
