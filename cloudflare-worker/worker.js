@@ -129,7 +129,40 @@ async function askGemini(question, data, env) {
   return json.candidates?.[0]?.content?.parts?.[0]?.text?.trim() || "No response generated.";
 }
 
+async function dispatchRadarWorkflow(env) {
+  if (!env.GITHUB_PAT) {
+    return { dispatched: false, status: 200, reason: "GITHUB_PAT not configured" };
+  }
+  const ghResp = await fetch(
+    "https://api.github.com/repos/dananam/ai-radar/actions/workflows/update-radar.yml/dispatches",
+    {
+      method: "POST",
+      headers: {
+        "Authorization": `Bearer ${env.GITHUB_PAT}`,
+        "Accept": "application/vnd.github+json",
+        "User-Agent": "AIRadarWorker/1.0",
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({ ref: "main" }),
+    }
+  );
+  return { dispatched: ghResp.ok, status: ghResp.status };
+}
+
 export default {
+  async scheduled(event, env, ctx) {
+    ctx.waitUntil(
+      (async () => {
+        const res = await dispatchRadarWorkflow(env);
+        if (!res.dispatched) {
+          console.error("Scheduled radar dispatch failed:", JSON.stringify(res));
+        } else {
+          console.log(`Scheduled radar dispatch succeeded (${event.cron}) -> HTTP ${res.status}`);
+        }
+      })()
+    );
+  },
+
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
     if (request.method === "GET") {
@@ -137,24 +170,10 @@ export default {
       return new Response("AI Radar Telegram Bot Worker is running.", { status: 200 });
     }
     if (request.method === "POST" && url.pathname === "/api/refresh") {
-      if (!env.GITHUB_PAT) {
-        return new Response(JSON.stringify({ dispatched: false, reason: "GITHUB_PAT not configured" }), {
-          status: 200,
-          headers: { "Content-Type": "application/json" },
-        });
-      }
-      const ghResp = await fetch("https://api.github.com/repos/dananam/ai-radar/actions/workflows/update-radar.yml/dispatches", {
-        method: "POST",
-        headers: {
-          "Authorization": `Bearer ${env.GITHUB_PAT}`,
-          "Accept": "application/vnd.github+json",
-          "User-Agent": "AIRadarWorker/1.0",
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({ ref: "main" }),
-      });
-      return new Response(JSON.stringify({ dispatched: ghResp.ok, status: ghResp.status }), {
-        status: ghResp.ok ? 200 : 502,
+      const res = await dispatchRadarWorkflow(env);
+      const httpStatus = res.reason ? 200 : res.dispatched ? 200 : 502;
+      return new Response(JSON.stringify(res), {
+        status: httpStatus,
         headers: { "Content-Type": "application/json" },
       });
     }
