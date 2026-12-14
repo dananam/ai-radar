@@ -1,9 +1,8 @@
 name: Refresh AI Radar & Deploy Pages
 
 on:
-  schedule:
-    # Refresh daily at 09:00, 12:00, 14:00, 16:00 HKT (01:00, 04:00, 06:00, 08:00 UTC)
-    - cron: "0 1,4,6,8 * * *"
+  # Exact HKT schedule (09:00, 12:00, 14:00, 16:00 HKT) is triggered via Cloudflare Worker Cron Triggers
+  # (see wrangler.toml -> [triggers]) calling workflow_dispatch to avoid GitHub Actions cron delays.
   workflow_dispatch:
   push:
     branches: ["main"]

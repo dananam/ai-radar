@@ -10,3 +10,7 @@ run_worker_first = true
 [vars]
 RADAR_DATA_URL = "https://dananam.github.io/ai-radar/data.json"
 GEMINI_MODEL = "gemini-3.5-flash-lite"
+
+[triggers]
+# Exact HKT schedule: 09:00, 12:00, 14:00, 16:00 HKT (01:00, 04:00, 06:00, 08:00 UTC)
+crons = ["0 1,4,6,8 * * *"]
