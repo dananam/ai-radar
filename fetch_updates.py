@@ -361,44 +361,57 @@ def send_telegram_update(data: dict[str, Any], timeout: int) -> dict[str, Any]:
         return {"sent": False, "status": "not configured (set TELEGRAM_BOT_TOKEN & TELEGRAM_CHAT_ID)"}
 
     brief = data.get("dailySummary") or {}
+    yue = brief.get("telegramCantonese") or {}
     hk_sum = brief.get("hkSummary") or {}
     incidents = data.get("incidents") or []
     hk_top = [i for i in incidents if i.get("platform") == "Hong Kong (HKCERT)"][:2]
     kev_top = [i for i in incidents if i.get("platform") == "Global (CISA KEV)"][:2]
-    hkt_now = (dt.datetime.now(dt.timezone.utc) + dt.timedelta(hours=8)).strftime("%d %b %Y %H:%M HKT")
+    hkt_now = (dt.datetime.now(dt.timezone.utc) + dt.timedelta(hours=8)).strftime("%Y年%m月%d日 %H:%M HKT")
+
+    risk_map = {"High": "高風險 🔴", "Elevated": "偏高 🟠", "Moderate": "中等 🟡"}
+    risk_raw = brief.get("riskLevel", "Elevated")
+    risk_zh = risk_map.get(risk_raw, risk_raw)
 
     def esc(s: str) -> str:
         return html.escape(str(s or ""), quote=False)
 
     def fmt_bullet(b: str) -> str:
-        if ":" in b[:38]:
-            head, rest = b.split(":", 1)
-            return f"• <b>{esc(head.strip())}:</b> {esc(rest.strip())}"
+        for sep in ("：", ":"):
+            if sep in b[:24]:
+                head, rest = b.split(sep, 1)
+                return f"• <b>{esc(head.strip())}：</b>{esc(rest.strip())}"
         return f"• {esc(b)}"
 
+    headline_txt = yue.get("headline") or brief.get("headline", "")
+    bullets_list = yue.get("bullets") or brief.get("bullets") or []
+    hk_highlight = yue.get("hkHighlight") or hk_sum.get("headline", "")
+
     lines = [
-        f"<b>📡 AI &amp; Cyber Security Radar</b> — <code>{esc(hkt_now)}</code>",
-        f"<b>Risk:</b> {esc(brief.get('riskLevel', 'Elevated'))} · <b>Headline:</b> {esc(brief.get('headline', ''))}",
+        f"<b>📡 AI 及網絡安全雷達</b> — <code>{esc(hkt_now)}</code>",
+        f"<b>風險級別：</b>{esc(risk_zh)}",
+        f"<b>今日重點：</b>{esc(headline_txt)}",
         "",
     ]
-    for b in (brief.get("bullets") or [])[:4]:
+    for b in bullets_list[:4]:
         lines.append(fmt_bullet(b))
 
-    if hk_sum.get("headline"):
+    if hk_highlight or hk_top:
         lines.append("")
-        lines.append(f"<b>🇭🇰 HK AI &amp; Security:</b> {esc(hk_sum['headline'])}")
-    if hk_top:
+        if hk_highlight:
+            lines.append(f"<b>🇭🇰 香港 AI 及網絡安全：</b>{esc(hk_highlight)}")
+        else:
+            lines.append("<b>🇭🇰 香港 (HKCERT) 最新警報：</b>")
         for i in hk_top:
             lines.append(f"• [{esc(i.get('severity'))}] {esc(i.get('title', '')[:105])}")
 
     if kev_top:
         lines.append("")
-        lines.append("<b>🌍 Global Exploited (CISA KEV):</b>")
+        lines.append("<b>🌍 全球已遭利用高危漏洞 (CISA KEV)：</b>")
         for i in kev_top:
             lines.append(f"• <b>{esc(i.get('id'))}</b> — {esc(i.get('title', '')[:100])}")
 
     lines.append("")
-    lines.append('🔗 <a href="https://dananam.github.io/ai-radar/">Open Live Dashboard</a> · Ask me anything here!')
+    lines.append('🔗 <a href="https://dananam.github.io/ai-radar/">打開即時儀表板</a> · 隨時喺度用廣東話問我任何問題！')
 
     msg = "\n".join(lines)[:4000]
     url = f"https://api.telegram.org/bot{bot_token}/sendMessage"
@@ -446,6 +459,17 @@ def build_fallback_summary(data: dict[str, Any], now_utc: str, reason: str) -> d
         ],
     }
 
+    telegram_yue = {
+        "headline": f"今日同步咗 {len(news)} 則 AI 新聞、{len(models)} 個模型同 {len(incidents)} 項保安警報。",
+        "bullets": [
+            f"最新焦點：{top_news.get('title', '已同步最新 AI 資訊')}（{top_news.get('source', 'RSS')}）。",
+            f"模型及定價：{top_model.get('name', 'Claude Fable 5.2')} 繼續領先（智能評分 {top_model.get('intelligence', 65.0)}），{sum(1 for m in models if m.get('livePrice'))}/{len(models)} 個模型已更新即時 API 價錢。",
+            f"保安態勢：追蹤緊 {crits} 個嚴重漏洞同 {len(incidents)} 項 AI 保安警報，最新焦點係 {top_cve.get('id', 'CVE')}（{top_cve.get('platform', 'AI')}）。",
+            "即時留意：OpenAI 將於 12 月 11 日停用 Custom GPTs、12 月 23 日下架 GPT-5.6；Gemini 3.8 Flash 1 月 1 日加價一倍。",
+        ],
+        "hkHighlight": f"香港有 {len(hk_incidents)} 項 HKCERT 即時保安警報，最新係「{hk_top.get('title', '12 月保安公告')[:60]}」，記得留意關鍵基礎設施條例 12/48 小時通報要求。",
+    }
+
     return {
         "mode": "extractive-fallback",
         "reason": reason,
@@ -454,6 +478,7 @@ def build_fallback_summary(data: dict[str, Any], now_utc: str, reason: str) -> d
         "headline": f"Daily AI Radar synced {len(news)} news stories, {len(models)} models, and {len(incidents)} security advisories.",
         "bullets": bullets,
         "hkSummary": hk_summary,
+        "telegramCantonese": telegram_yue,
         "model": None,
         "usage": {"promptTokens": 0, "completionTokens": 0, "totalTokens": 0, "estimatedCostUsd": 0.0},
     }
@@ -491,10 +516,13 @@ def generate_daily_summary(data: dict[str, Any], now_utc: str, timeout: int, off
     prompt = (
         "You are an AI & cybersecurity intelligence analyst writing a crisp daily executive brief.\n"
         "Return ONLY valid JSON with keys:\n"
-        '{"headline": string (<=140 chars), "riskLevel": "Moderate"|"Elevated"|"High", '
-        '"bullets": [4 concise strings covering (1) Models & Pricing, (2) Platforms & Agents, (3) Hong Kong (HKCERT) & Global (CISA KEV / AI) Security Incidents, (4) Immediate Action/Watch], '
-        '"hkSummary": {"headline": string (<=140 chars focused specifically on Hong Kong AI & Security), '
-        '"bullets": [3 concise strings covering (1) Latest HKCERT Security Reports, (2) HK AI Policy/Ecosystem Updates, (3) HK Regulatory/CII/PDPO Action]}}.\n\n'
+        '{"headline": string (<=140 chars, English), "riskLevel": "Moderate"|"Elevated"|"High", '
+        '"bullets": [4 concise English strings covering (1) Models & Pricing, (2) Platforms & Agents, (3) Hong Kong (HKCERT) & Global (CISA KEV / AI) Security Incidents, (4) Immediate Action/Watch], '
+        '"hkSummary": {"headline": string (<=140 chars, English, focused specifically on Hong Kong AI & Security), '
+        '"bullets": [3 concise English strings covering (1) Latest HKCERT Security Reports, (2) HK AI Policy/Ecosystem Updates, (3) HK Regulatory/CII/PDPO Action]}, '
+        '"telegramCantonese": {"headline": string (<=90 chars, natural Hong Kong Cantonese 廣東話繁體中文 executive headline), '
+        '"bullets": [4 concise Hong Kong Cantonese 廣東話繁體中文 strings starting with "模型及定價：", "平台及代理：", "網絡安全：", "即時留意：", keeping technical terms/CVE IDs/model names in English], '
+        '"hkHighlight": string (<=90 chars, natural Hong Kong Cantonese 廣東話繁體中文 summary of Hong Kong AI & HKCERT security)}}.\n\n'
         f"Date (UTC): {now_utc}\n\n"
         "LATEST NEWS:\n" + "\n".join(top_news) + "\n\n"
         "RECENT SECURITY ADVISORIES (HKCERT / CISA KEV / AI CVES):\n" + "\n".join(top_cves) + "\n\n"
@@ -517,7 +545,7 @@ def generate_daily_summary(data: dict[str, Any], now_utc: str, timeout: int, off
             body = json.dumps({
                 "model": model,
                 "temperature": 0.2,
-                "max_tokens": 450,
+                "max_tokens": 1100,
                 "response_format": {"type": "json_object"},
                 "messages": [{"role": "user", "content": prompt}],
             }).encode("utf-8")
@@ -539,7 +567,7 @@ def generate_daily_summary(data: dict[str, Any], now_utc: str, timeout: int, off
             body = json.dumps({
                 "model": model,
                 "temperature": 0.2,
-                "max_tokens": 450,
+                "max_tokens": 1100,
                 "response_format": {"type": "json_object"},
                 "messages": [{"role": "user", "content": prompt}],
             }).encode("utf-8")
@@ -556,7 +584,7 @@ def generate_daily_summary(data: dict[str, Any], now_utc: str, timeout: int, off
             headers = {"Content-Type": "application/json", "User-Agent": USER_AGENT}
             body = json.dumps({
                 "contents": [{"parts": [{"text": prompt}]}],
-                "generationConfig": {"temperature": 0.2, "maxOutputTokens": 900, "responseMimeType": "application/json"},
+                "generationConfig": {"temperature": 0.2, "maxOutputTokens": 1500, "responseMimeType": "application/json"},
             }).encode("utf-8")
             req = urllib.request.Request(url, data=body, headers=headers, method="POST")
             with urllib.request.urlopen(req, timeout=max(timeout, 25)) as resp:
@@ -572,12 +600,22 @@ def generate_daily_summary(data: dict[str, Any], now_utc: str, timeout: int, off
         if not bullets:
             raise ValueError("Empty bullets from LLM")
 
+        fallback_all = build_fallback_summary(data, now_utc, "section-fallback")
         raw_hk = parsed.get("hkSummary") or {}
         hk_bullets = [str(b).strip() for b in raw_hk.get("bullets", []) if str(b).strip()][:4]
-        fallback_hk = build_fallback_summary(data, now_utc, "hk-fallback")["hkSummary"]
+        fallback_hk = fallback_all["hkSummary"]
         hk_summary = {
             "headline": str(raw_hk.get("headline", "")).strip() or fallback_hk["headline"],
             "bullets": hk_bullets if hk_bullets else fallback_hk["bullets"],
+        }
+
+        raw_yue = parsed.get("telegramCantonese") or {}
+        yue_bullets = [str(b).strip() for b in raw_yue.get("bullets", []) if str(b).strip()][:4]
+        fallback_yue = fallback_all["telegramCantonese"]
+        telegram_yue = {
+            "headline": str(raw_yue.get("headline", "")).strip() or fallback_yue["headline"],
+            "bullets": yue_bullets if yue_bullets else fallback_yue["bullets"],
+            "hkHighlight": str(raw_yue.get("hkHighlight", "")).strip() or fallback_yue["hkHighlight"],
         }
 
         # Conservative cost estimate per 1M tokens
@@ -598,6 +636,7 @@ def generate_daily_summary(data: dict[str, Any], now_utc: str, timeout: int, off
             "headline": str(parsed.get("headline", "")).strip() or "Daily AI Executive Summary",
             "bullets": bullets,
             "hkSummary": hk_summary,
+            "telegramCantonese": telegram_yue,
             "usage": {
                 "promptTokens": in_tok,
                 "completionTokens": out_tok,
