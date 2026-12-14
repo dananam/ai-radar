@@ -2,92 +2,14 @@
   "meta": {
     "title": "Global AI Technology, News & Security Radar",
     "snapshotDate": "2026-12-08",
-    "lastUpdatedUtc": "2026-12-11T07:22:19Z",
+    "lastUpdatedUtc": "2026-12-14T02:24:29Z",
     "sourceMode": "curated-baseline",
     "liveSources": [
       {
-        "name": "OpenRouter Live Pricing",
+        "name": "Offline Build Mode",
         "ok": false,
         "count": 0,
-        "status": "blocked/offline"
-      },
-      {
-        "name": "NVD AI CVE Feed (v2.0)",
-        "ok": false,
-        "count": 0,
-        "status": "blocked/offline"
-      },
-      {
-        "name": "Global CISA KEV (Actively Exploited)",
-        "ok": false,
-        "count": 0,
-        "status": "blocked/offline"
-      },
-      {
-        "name": "Hong Kong HKCERT (Bulletins & News)",
-        "ok": false,
-        "count": 0,
-        "status": "blocked/offline"
-      },
-      {
-        "name": "OpenAI News",
-        "ok": false,
-        "count": 0,
-        "status": "blocked/offline"
-      },
-      {
-        "name": "Google AI Blog",
-        "ok": false,
-        "count": 0,
-        "status": "blocked/offline"
-      },
-      {
-        "name": "Microsoft Official Blog (AI)",
-        "ok": false,
-        "count": 0,
-        "status": "blocked/offline"
-      },
-      {
-        "name": "AWS Machine Learning & Bedrock",
-        "ok": false,
-        "count": 0,
-        "status": "blocked/offline"
-      },
-      {
-        "name": "Meta AI / Engineering",
-        "ok": false,
-        "count": 0,
-        "status": "blocked/offline"
-      },
-      {
-        "name": "Hugging Face Blog",
-        "ok": false,
-        "count": 0,
-        "status": "blocked/offline"
-      },
-      {
-        "name": "ArXiv cs.AI Research",
-        "ok": false,
-        "count": 0,
-        "status": "blocked/offline"
-      },
-      {
-        "name": "Simon Willison (AI Eng)",
-        "ok": false,
-        "count": 0,
-        "status": "blocked/offline"
-      },
-      {
-        "name": "The Decoder",
-        "ok": false,
-        "count": 0,
-        "status": "blocked/offline"
-      },
-      {
-        "name": "BleepingComputer (AI Security)",
-        "ok": false,
-        "count": 0,
-        "status": "blocked/offline"
+        "status": "skipped (--offline)"
       }
     ]
   },
@@ -1327,8 +1249,8 @@
   ],
   "dailySummary": {
     "mode": "extractive-fallback",
-    "reason": "LLM call failed (URLError)",
-    "generatedUtc": "2026-12-11T07:22:19Z",
+    "reason": "offline mode",
+    "generatedUtc": "2026-12-14T02:24:29Z",
     "riskLevel": "Elevated",
     "headline": "Daily AI Radar synced 8 news stories, 23 models, and 13 security advisories.",
     "bullets": [
@@ -1344,6 +1266,16 @@
         "HK AI Ecosystem: HK Government Adopts Agentic AI to Defend Critical Infrastructure & Plans Accredited Cyber Vendor List plus Cyberport's Know Your Agent (KYA) white paper and 3,000 PFLOPS AISC.",
         "HK Compliance Focus: Enforce HK CII Ordinance 12h/48h incident reporting SLAs, API permission audits, and HKCERT Community AI Security Scanning."
       ]
+    },
+    "telegramCantonese": {
+      "headline": "今日同步咗 8 則 AI 新聞、23 個模型同 13 項保安警報。",
+      "bullets": [
+        "最新焦點：Big Tech & AI Labs Urge Urgent Shift to Post-Quantum Cryptography After AI Math Discoveries（Joint Industry Statement / Anthropic / OpenAI）。",
+        "模型及定價：Claude Fable 5.2 繼續領先（智能評分 65.0），0/23 個模型已更新即時 API 價錢。",
+        "保安態勢：追蹤緊 4 個嚴重漏洞同 13 項 AI 保安警報，最新焦點係 CVE-2026-131669（Microsoft Copilot）。",
+        "即時留意：OpenAI 將於 12 月 11 日停用 Custom GPTs、12 月 23 日下架 GPT-5.6；Gemini 3.8 Flash 1 月 1 日加價一倍。"
+      ],
+      "hkHighlight": "香港有 0 項 HKCERT 即時保安警報，最新係「12 月保安公告」，記得留意關鍵基礎設施條例 12/48 小時通報要求。"
     },
     "model": null,
     "usage": {

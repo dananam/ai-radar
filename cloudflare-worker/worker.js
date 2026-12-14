@@ -68,42 +68,51 @@ function handleCommand(text, data) {
   const cmd = text.split(/\s+/)[0].split("@")[0].toLowerCase();
   if (cmd === "/start" || cmd === "/help") {
     return (
-      "📡 <b>AI &amp; Cyber Security Radar Bot</b>\n\n" +
-      "Ask me anything about today's AI models, pricing, Copilot/Gemini/Grok updates, or Hong Kong &amp; Global security incidents!\n\n" +
-      "<b>Quick Commands:</b>\n" +
-      "/brief — Today's AI Executive Brief\n" +
-      "/hk — Latest Hong Kong (HKCERT) alerts\n" +
-      "/kev — Latest Global CISA KEV exploited CVEs\n" +
-      "/models — Top AI models &amp; live API prices\n\n" +
-      "<b>Example questions:</b>\n" +
-      "• <i>Summarize today's HK security alerts</i>\n" +
-      "• <i>Which AI model has the best price/performance?</i>\n" +
-      "• <i>Any critical Microsoft Copilot or MCP CVEs?</i>"
+      "📡 <b>AI 及網絡安全雷達助手</b>\n\n" +
+      "隨時用廣東話問我今日最新 AI 模型、價錢、Copilot/Gemini/Grok 更新，或者香港同全球網絡安全警報！\n\n" +
+      "<b>快捷指令：</b>\n" +
+      "/brief — 今日 AI 重點簡報（廣東話）\n" +
+      "/hk — 最新香港 (HKCERT) 保安警報\n" +
+      "/kev — 最新全球已遭利用漏洞 (CISA KEV)\n" +
+      "/models — 熱門 AI 模型及即時 API 價錢\n\n" +
+      "<b>試下咁問我：</b>\n" +
+      "• <i>今日香港有咩網絡安全警報？</i>\n" +
+      "• <i>邊個 AI 模型性價比最高？</i>\n" +
+      "• <i>Microsoft Copilot 或者 MCP 最近有冇高危漏洞？</i>"
     );
   }
   if (cmd === "/brief") {
     const b = data.dailySummary || {};
-    return [
-      `<b>🧠 ${escHtml(b.headline || "Daily Brief")}</b>`,
-      `<i>Risk: ${escHtml(b.riskLevel || "Elevated")}</i>`,
+    const yue = b.telegramCantonese || {};
+    const riskMap = { High: "高風險 🔴", Elevated: "偏高 🟠", Moderate: "中等 🟡" };
+    const riskZh = riskMap[b.riskLevel] || b.riskLevel || "偏高 🟠";
+    const headline = yue.headline || b.headline || "今日 AI 重點簡報";
+    const bullets = (yue.bullets && yue.bullets.length ? yue.bullets : b.bullets) || [];
+    const lines = [
+      `<b>🧠 ${escHtml(headline)}</b>`,
+      `<i>風險級別：${escHtml(riskZh)}</i>`,
       "",
-      ...(b.bullets || []).map((x) => `• ${escHtml(x)}`),
-      '\n🔗 <a href="https://dananam.github.io/ai-radar/">Open Live Dashboard</a>',
-    ].join("\n");
+      ...bullets.map((x) => `• ${escHtml(x)}`),
+    ];
+    if (yue.hkHighlight) {
+      lines.push("", `<b>🇭🇰 香港重點：</b>${escHtml(yue.hkHighlight)}`);
+    }
+    lines.push('\n🔗 <a href="https://dananam.github.io/ai-radar/">打開即時儀表板</a>');
+    return lines.join("\n");
   }
   if (cmd === "/hk") {
     const items = (data.incidents || []).filter((i) => i.platform === "Hong Kong (HKCERT)").slice(0, 6);
-    if (!items.length) return "No Hong Kong (HKCERT) advisories found.";
-    return ["<b>🇭🇰 Latest Hong Kong (HKCERT) Advisories</b>", "", ...items.map((i) => `• <b>[${escHtml(i.severity)}]</b> (${escHtml(i.date)}) ${escHtml(i.title)}`)].join("\n");
+    if (!items.length) return "暫時未搵到香港 (HKCERT) 保安警報。";
+    return ["<b>🇭🇰 最新香港 (HKCERT) 保安警報</b>", "", ...items.map((i) => `• <b>[${escHtml(i.severity)}]</b> (${escHtml(i.date)}) ${escHtml(i.title)}`)].join("\n");
   }
   if (cmd === "/kev") {
     const items = (data.incidents || []).filter((i) => i.platform === "Global (CISA KEV)").slice(0, 6);
-    if (!items.length) return "No CISA KEV items found.";
-    return ["<b>🌍 Latest Global Actively Exploited (CISA KEV)</b>", "", ...items.map((i) => `• <b>${escHtml(i.id)}</b> (${escHtml(i.date)}) ${escHtml(i.title)}`)].join("\n");
+    if (!items.length) return "暫時未搵到 CISA KEV 警報。";
+    return ["<b>🌍 最新全球已遭利用高危漏洞 (CISA KEV)</b>", "", ...items.map((i) => `• <b>${escHtml(i.id)}</b> (${escHtml(i.date)}) ${escHtml(i.title)}`)].join("\n");
   }
   if (cmd === "/models") {
     const top = [...(data.models || [])].sort((a, b) => (b.intelligence || 0) - (a.intelligence || 0)).slice(0, 8);
-    return ["<b>🤖 Top AI Models &amp; Live API Prices ($/1M)</b>", "", ...top.map((m) => `• <b>${escHtml(m.name)}</b> — Intel ${m.intelligence} | $${m.input} in / $${m.output} out`)].join("\n");
+    return ["<b>🤖 熱門 AI 模型及即時 API 價錢 ($/1M)</b>", "", ...top.map((m) => `• <b>${escHtml(m.name)}</b> — 智能 ${m.intelligence} | 輸入 $${m.input} / 輸出 $${m.output}`)].join("\n");
   }
   return null;
 }
@@ -111,8 +120,8 @@ function handleCommand(text, data) {
 async function askGemini(question, data, env) {
   const model = env.GEMINI_MODEL || DEFAULT_MODEL;
   const prompt =
-    "You are the AI & Cyber Security Radar Telegram assistant. Answer concisely and accurately using ONLY the live radar data below. " +
-    "Use plain text or simple bullets (no Markdown tables). Cite dates, CVE IDs, prices, or sources where relevant. Keep under 1,600 characters.\n\n" +
+    "You are the AI & Cyber Security Radar Telegram assistant. Reply in natural Hong Kong Cantonese (廣東話繁體中文), keeping technical terms (model names, CVE IDs, HKCERT, CISA KEV, USD prices) clear in English where appropriate. " +
+    "Answer concisely and accurately using ONLY the live radar data below. Use plain text or simple bullets (no Markdown tables). Keep under 1,600 characters.\n\n" +
     `=== LIVE RADAR DATA ===\n${buildContext(data)}\n\n=== USER QUESTION ===\n${question}`;
 
   const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(env.GEMINI_API_KEY)}`;
@@ -126,7 +135,7 @@ async function askGemini(question, data, env) {
   });
   if (!resp.ok) throw new Error(`Gemini HTTP ${resp.status}`);
   const json = await resp.json();
-  return json.candidates?.[0]?.content?.parts?.[0]?.text?.trim() || "No response generated.";
+  return json.candidates?.[0]?.content?.parts?.[0]?.text?.trim() || "暫時生成唔到回覆，請遲啲再試。";
 }
 
 async function dispatchRadarWorkflow(env) {
