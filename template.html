@@ -1634,20 +1634,52 @@
     }
 
     function renderChecklist() {
-      const liveRecent = (RADAR_DATA.incidents || [])
+      const incidents = RADAR_DATA.incidents || [];
+      const incidentUrlMap = {};
+      incidents.forEach(inc => {
+        if (inc.id) incidentUrlMap[String(inc.id).toUpperCase()] = advisoryUrl(inc);
+      });
+
+      const resolveIdUrl = (rawId, fallbackUrl) => {
+        const key = String(rawId || '').toUpperCase();
+        if (incidentUrlMap[key]) return incidentUrlMap[key];
+        if (fallbackUrl) return fallbackUrl;
+        if (/^CVE-\d{4}-\d{4,}$/i.test(key)) return `https://nvd.nist.gov/vuln/detail/${encodeURIComponent(key)}`;
+        if (/^HKCERT-/i.test(key)) return 'https://www.hkcert.org/security-bulletin';
+        return '';
+      };
+
+      const linkifyAdvisoryIds = (text, fallbackUrl) => {
+        const safe = escapeHtml(text || '');
+        return safe.replace(/\b(CVE-\d{4}-\d{4,}|HKCERT-[A-Z0-9-]+)\b/gi, (match) => {
+          const href = resolveIdUrl(match, fallbackUrl);
+          if (!href) return match;
+          return `<a href="${escapeHtml(href)}" target="_blank" rel="noopener noreferrer" class="font-mono text-[var(--link)] hover:underline">${match} &nearr;</a>`;
+        });
+      };
+
+      const liveRecent = incidents
         .filter(i => i.live && (i.severity === 'Critical' || i.severity === 'High'))
         .slice(0, 3)
         .map(i => ({
+          refId: i.id,
+          url: advisoryUrl(i),
           title: `${i.id} (${i.platform}): ${i.action || i.title}`,
           owner: i.platform.includes('HKCERT') ? 'HK Security Ops' : (i.platform.includes('CISA') ? 'Infra / Patching' : 'AI Security'),
           tag: i.severity === 'Critical' ? 'Critical Alert' : 'Recent Incident',
           urgent: true
         }));
 
-      const baseline = (RADAR_DATA.checklist || []).map(item => ({
-        ...item,
-        urgent: item.tag === 'Urgent' || item.tag === 'Dec Cutoff' || item.tag === 'PQC Alert'
-      }));
+      const baseline = (RADAR_DATA.checklist || []).map(item => {
+        const m = String(item.title || '').match(/\b(CVE-\d{4}-\d{4,}|HKCERT-[A-Z0-9-]+)\b/i);
+        const refId = m ? m[1] : '';
+        return {
+          ...item,
+          refId,
+          url: refId ? resolveIdUrl(refId, '') : '',
+          urgent: item.tag === 'Urgent' || item.tag === 'Dec Cutoff' || item.tag === 'PQC Alert'
+        };
+      });
 
       const combined = [...liveRecent, ...baseline];
       document.getElementById('checklistScore').textContent = `${combined.length} Reminders`;
@@ -1656,14 +1688,19 @@
       const owners = [...new Set(combined.map(i => i.owner).filter(Boolean))];
       const cutoffItems = baseline.filter(i => /cutoff|deprecat|price|mcp|migrate|retir/i.test(`${i.tag} ${i.title}`));
       const secItems = combined.filter(i => /critical|incident|urgent|pqc|cve|hkcert|cisa|security|patch/i.test(`${i.tag} ${i.title}`));
+      const linkedRefs = combined
+        .filter(i => i.refId && i.url)
+        .slice(0, 3)
+        .map(i => `<a href="${escapeHtml(i.url)}" target="_blank" rel="noopener noreferrer" class="font-mono text-[var(--link)] hover:underline">${escapeHtml(i.refId)} &nearr;</a>`);
       const topLive = liveRecent[0];
 
       const summaryEl = document.getElementById('actionRemindersSummary');
       if (summaryEl) {
+        const refSuffix = linkedRefs.length ? ` (${linkedRefs.join(', ')})` : '';
         const bullets = [
           topLive
-            ? `<li><strong class="text-[var(--foreground)]">Patch &amp; Triage (${secItems.length}):</strong> Prioritize live alert <span class="text-[var(--foreground)]">${escapeHtml(topLive.title.slice(0, 95))}${topLive.title.length > 95 ? '…' : ''}</span> and verify HKCERT / CISA KEV mitigations.</li>`
-            : `<li><strong class="text-[var(--foreground)]">Security &amp; Patching (${secItems.length}):</strong> Audit Copilot/MCP permissions, verify recent CVE patches, and align with Post-Quantum Cryptography guidance.</li>`,
+            ? `<li><strong class="text-[var(--foreground)]">Patch &amp; Triage (${secItems.length}):</strong> Prioritize live alerts${refSuffix} — start with ${linkifyAdvisoryIds(topLive.title.slice(0, 95) + (topLive.title.length > 95 ? '…' : ''), topLive.url)}.</li>`
+            : `<li><strong class="text-[var(--foreground)]">Security &amp; Patching (${secItems.length}):</strong> Audit Copilot/MCP permissions, verify recent CVE patches${refSuffix}, and align with Post-Quantum Cryptography guidance.</li>`,
           `<li><strong class="text-[var(--foreground)]">Platform Cutoffs (${cutoffItems.length}):</strong> Plan migrations ahead of OpenAI deprecations (Dec), Gemini Flash pricing changes (Jan), and Google Workspace MCP-only enforcement (Feb).</li>`,
           `<li><strong class="text-[var(--foreground)]">HK Readiness &amp; Governance:</strong> Ensure 12h/48h CII incident reporting workflows and agent identity (KYA) controls are assigned across <span class="text-[var(--foreground)]">${escapeHtml(owners.slice(0, 3).join(', '))}${owners.length > 3 ? ` +${owners.length - 3} more` : ''}</span>.</li>`
         ];
@@ -1682,13 +1719,19 @@
         const badgeCls = item.tag === 'Critical Alert'
           ? 'badge-critical'
           : (item.urgent ? 'badge-high' : 'badge-neutral');
+        const refLink = item.url
+          ? `<a href="${escapeHtml(item.url)}" target="_blank" rel="noopener noreferrer" class="font-mono text-[var(--link)] hover:underline shrink-0">${escapeHtml(item.refId || 'Advisory')} &nearr;</a>`
+          : '';
         return `
           <div class="p-2.5 rounded-md bg-[var(--content)] border border-[var(--card-border)] space-y-1.5 text-xs">
             <div class="flex items-start justify-between gap-2">
-              <span class="font-medium text-[var(--foreground)] leading-snug">${escapeHtml(item.title)}</span>
+              <span class="font-medium text-[var(--foreground)] leading-snug">${linkifyAdvisoryIds(item.title, item.url)}</span>
               <span class="px-1.5 py-0.2 rounded font-mono shrink-0 ${badgeCls}">${escapeHtml(item.tag)}</span>
             </div>
-            <div class="text-[var(--muted-foreground)]">Recommended Owner: <span class="text-[var(--foreground)]">${escapeHtml(item.owner)}</span></div>
+            <div class="flex items-center justify-between gap-2 text-[var(--muted-foreground)]">
+              <span>Recommended Owner: <span class="text-[var(--foreground)]">${escapeHtml(item.owner)}</span></span>
+              ${refLink}
+            </div>
           </div>
         `;
       }).join('');
