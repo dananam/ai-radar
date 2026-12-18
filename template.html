@@ -173,6 +173,11 @@
           HK AI &amp; Security
           <span class="px-1.5 py-0.2 rounded font-mono text-xs badge-high" id="tabHkCount">0</span>
         </button>
+        <button class="tab-btn px-3 py-2 sm:py-1.5 rounded-md text-xs font-medium border border-[var(--border)] bg-transparent text-[var(--muted-foreground)] hover:text-[var(--foreground)] cursor-pointer flex items-center gap-1.5 shrink-0"
+          role="tab" aria-selected="false" data-tab="actions">
+          Action Plan
+          <span class="px-1.5 py-0.2 rounded font-mono text-xs badge-high" id="tabActionsCount">0</span>
+        </button>
         <button class="tab-btn px-3 py-2 sm:py-1.5 rounded-md text-xs font-medium border border-[var(--border)] bg-transparent text-[var(--muted-foreground)] hover:text-[var(--foreground)] cursor-pointer shrink-0"
           role="tab" aria-selected="false" data-tab="calculator">
           Cost Lab &amp; Live Sync
@@ -488,57 +493,74 @@
     </section>
 
     <!-- ==================== TAB 6: HK AI & SECURITY ==================== -->
-    <section id="panel-hk" class="hidden space-y-5">
-      <!-- HK AI & Security Executive Summary -->
-      <div class="bg-[var(--card)] border border-[var(--border)] rounded-lg p-4 space-y-2.5">
-        <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-[var(--card-border)]">
+    <section id="panel-hk" class="hidden space-y-4 sm:space-y-5">
+      <!-- HK AI & Security Executive Summary + Quick Jump Navigation -->
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-lg p-3.5 sm:p-4 space-y-3">
+        <div class="flex flex-col sm:flex-row sm:flex-wrap sm:items-center justify-between gap-2 pb-2.5 border-b border-[var(--card-border)]">
           <div class="flex flex-wrap items-center gap-2">
             <h2 class="text-sm font-semibold text-[var(--foreground)]">Hong Kong AI &amp; Security Executive Summary</h2>
             <span id="hkSummaryModeBadge" class="text-xs font-mono px-2 py-0.5 rounded badge-ok">AI Summary</span>
           </div>
-          <span id="hkSummaryMeta" class="text-xs font-mono text-[var(--muted-foreground)]">Auto-updated 4× daily HKT</span>
+          <div class="flex flex-wrap items-center gap-1.5 text-xs">
+            <button type="button" onclick="document.getElementById('hk-section-hkcert').scrollIntoView({behavior:'smooth',block:'start'})"
+              class="px-2 py-1 rounded border border-[var(--border)] bg-[var(--secondary)] text-[var(--secondary-foreground)] hover:bg-[var(--accent)] cursor-pointer font-medium">
+              HKCERT Reports &darr;
+            </button>
+            <button type="button" onclick="document.getElementById('hk-section-policy').scrollIntoView({behavior:'smooth',block:'start'})"
+              class="px-2 py-1 rounded border border-[var(--border)] bg-[var(--secondary)] text-[var(--secondary-foreground)] hover:bg-[var(--accent)] cursor-pointer font-medium">
+              HK AI Policy &darr;
+            </button>
+            <button type="button" onclick="switchTab('actions')"
+              class="px-2 py-1 rounded border border-[var(--primary)] bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 cursor-pointer font-medium">
+              Open Action Plan &rarr;
+            </button>
+          </div>
         </div>
         <p id="hkSummaryHeadline" class="text-sm font-medium text-[var(--foreground)]"></p>
         <ul id="hkSummaryBullets" class="grid grid-cols-1 md:grid-cols-3 gap-2.5 text-xs text-[var(--muted-foreground)] list-none p-0 m-0"></ul>
       </div>
 
-      <!-- HK Live Daily Signal KPIs -->
+      <!-- HK Live Daily Signal KPIs (100% Hong Kong) -->
       <div class="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3.5">
-        <div class="bg-[var(--card)] border border-[var(--border)] rounded-lg p-3 sm:p-4">
+        <button type="button" onclick="document.getElementById('hk-section-hkcert').scrollIntoView({behavior:'smooth',block:'start'})"
+          class="text-left bg-[var(--card)] border border-[var(--border)] hover:border-[var(--primary)] rounded-lg p-3 sm:p-4 cursor-pointer transition-colors">
           <div class="flex flex-wrap items-center justify-between gap-1 text-[11px] sm:text-xs text-[var(--muted-foreground)]">
             <span>Live HKCERT Alerts</span>
             <span class="font-mono text-[var(--chart-1)]">4× HKT</span>
           </div>
           <div class="mt-1.5 sm:mt-2 text-base sm:text-lg font-semibold text-[var(--foreground)]" id="hkLiveCount">0 Advisories</div>
-          <p class="mt-1 text-[11px] sm:text-xs text-[var(--muted-foreground)]">Bulletins &amp; HK security news auto-synced from HKCERT</p>
-        </div>
+          <p class="mt-1 text-[11px] sm:text-xs text-[var(--muted-foreground)]">Auto-synced from HKCERT RSS</p>
+        </button>
 
-        <div class="bg-[var(--card)] border border-[var(--border)] rounded-lg p-3 sm:p-4">
+        <button type="button" onclick="if(!hkHighCritOnly) toggleHkHighCrit(); document.getElementById('hk-section-hkcert').scrollIntoView({behavior:'smooth',block:'start'})"
+          class="text-left bg-[var(--card)] border border-[var(--border)] hover:border-[var(--error)] rounded-lg p-3 sm:p-4 cursor-pointer transition-colors">
           <div class="flex flex-wrap items-center justify-between gap-1 text-[11px] sm:text-xs text-[var(--muted-foreground)]">
             <span>Critical / High HKCERT</span>
             <span class="font-mono text-[var(--error)]">Triage</span>
           </div>
           <div class="mt-1.5 sm:mt-2 text-base sm:text-lg font-semibold text-[var(--foreground)]" id="hkHighCritCount">0 High-Priority</div>
-          <p class="mt-1 text-[11px] sm:text-xs text-[var(--muted-foreground)]">Elevated HKCERT bulletins requiring prompt review</p>
-        </div>
+          <p class="mt-1 text-[11px] sm:text-xs text-[var(--muted-foreground)]">Tap to filter High &amp; Critical</p>
+        </button>
 
-        <div class="bg-[var(--card)] border border-[var(--border)] rounded-lg p-3 sm:p-4">
-          <div class="flex flex-wrap items-center justify-between gap-1 text-[11px] sm:text-xs text-[var(--muted-foreground)]">
-            <span>Urgent Reminders</span>
-            <span class="font-mono text-[var(--warning)]">Queue</span>
-          </div>
-          <div class="mt-1.5 sm:mt-2 text-base sm:text-lg font-semibold text-[var(--foreground)]" id="hkUrgentRemindersCount">0 Urgent</div>
-          <p class="mt-1 text-[11px] sm:text-xs text-[var(--muted-foreground)]">Active critical alerts &amp; upcoming AI platform cutoffs</p>
-        </div>
-
-        <div class="bg-[var(--card)] border border-[var(--border)] rounded-lg p-3 sm:p-4">
+        <button type="button" onclick="document.getElementById('hk-section-hkcert').scrollIntoView({behavior:'smooth',block:'start'})"
+          class="text-left bg-[var(--card)] border border-[var(--border)] hover:border-[var(--success)] rounded-lg p-3 sm:p-4 cursor-pointer transition-colors">
           <div class="flex flex-wrap items-center justify-between gap-1 text-[11px] sm:text-xs text-[var(--muted-foreground)]">
             <span>New in Last 48h</span>
             <span class="font-mono text-[var(--success)]">Fresh</span>
           </div>
           <div class="mt-1.5 sm:mt-2 text-base sm:text-lg font-semibold text-[var(--foreground)]" id="hkFreshCount">0 Fresh</div>
-          <p class="mt-1 text-[11px] sm:text-xs text-[var(--muted-foreground)]">HKCERT bulletins &amp; HK AI updates within 48h</p>
-        </div>
+          <p class="mt-1 text-[11px] sm:text-xs text-[var(--muted-foreground)]">Fresh HKCERT &amp; HK AI updates</p>
+        </button>
+
+        <button type="button" onclick="document.getElementById('hk-section-policy').scrollIntoView({behavior:'smooth',block:'start'})"
+          class="text-left bg-[var(--card)] border border-[var(--border)] hover:border-[var(--chart-2)] rounded-lg p-3 sm:p-4 cursor-pointer transition-colors">
+          <div class="flex flex-wrap items-center justify-between gap-1 text-[11px] sm:text-xs text-[var(--muted-foreground)]">
+            <span>HK Policy &amp; Ecosystem</span>
+            <span class="font-mono text-[var(--chart-2)]">DPO / PCPD</span>
+          </div>
+          <div class="mt-1.5 sm:mt-2 text-base sm:text-lg font-semibold text-[var(--foreground)]" id="hkPolicyCount">0 Milestones</div>
+          <p class="mt-1 text-[11px] sm:text-xs text-[var(--muted-foreground)]">CII, Cyberport, HKMA/SFC, AIRDI</p>
+        </button>
       </div>
 
       <!-- Compact HK Policy & Infrastructure Reference Strip -->
@@ -551,67 +573,110 @@
         </div>
       </div>
 
-      <!-- HK AI & Policy Updates + Unified HKCERT & Action Reminders -->
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
-        <div class="lg:col-span-7 space-y-3 min-w-0">
-          <div class="bg-[var(--card)] border border-[var(--border)] rounded-lg p-3.5 flex flex-col sm:flex-row sm:flex-wrap sm:items-center justify-between gap-2">
-            <div>
-              <h2 class="text-sm font-semibold text-[var(--foreground)]">Hong Kong AI Notes, Policy &amp; Ecosystem Updates</h2>
-              <p class="text-xs text-[var(--muted-foreground)]">DPO, Cyberport, HKMA/SFC, PCPD, AIRDI &amp; CII Ordinance milestones</p>
+      <!-- Pure Hong Kong 2-Column Split: Live HKCERT Reports (Left) | HK AI Policy & Ecosystem (Right) -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 items-start">
+        <!-- Live HK Security Reports (HKCERT) -->
+        <div id="hk-section-hkcert" class="bg-[var(--card)] border border-[var(--border)] rounded-lg p-3.5 sm:p-4 flex flex-col space-y-3 min-w-0 scroll-mt-24">
+          <div class="pb-3 border-b border-[var(--card-border)] flex flex-col sm:flex-row sm:items-start justify-between gap-2">
+            <div class="min-w-0">
+              <h2 class="text-sm font-semibold text-[var(--foreground)]">Live HK Security Issue Reports (HKCERT)</h2>
+              <p class="text-xs text-[var(--muted-foreground)]">Auto-synced 4× daily HKT from HKCERT Bulletins &amp; Security News RSS</p>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <button id="hkHighCritToggle" type="button" onclick="toggleHkHighCrit()"
+                class="px-2.5 py-1 rounded text-[11px] font-medium border border-[var(--border)] bg-[var(--background)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] cursor-pointer">
+                High &amp; Critical Only
+              </button>
+              <a href="https://www.hkcert.org/security-bulletin" target="_blank" rel="noopener noreferrer"
+                class="text-xs text-[var(--link)] hover:underline">HKCERT &nearr;</a>
+            </div>
+          </div>
+          <div class="space-y-2.5" id="hkLiveReportsList"></div>
+          <div id="hkLiveMoreWrap" class="hidden text-center pt-1"></div>
+        </div>
+
+        <!-- Hong Kong AI Policy & Ecosystem Updates -->
+        <div id="hk-section-policy" class="bg-[var(--card)] border border-[var(--border)] rounded-lg p-3.5 sm:p-4 flex flex-col space-y-3 min-w-0 scroll-mt-24">
+          <div class="pb-3 border-b border-[var(--card-border)] flex flex-col gap-2">
+            <div class="flex items-start justify-between gap-2">
+              <div class="min-w-0">
+                <h2 class="text-sm font-semibold text-[var(--foreground)]">Hong Kong AI Notes, Policy &amp; Ecosystem Updates</h2>
+                <p class="text-xs text-[var(--muted-foreground)]">DPO, Cyberport, HKMA/SFC, PCPD, AIRDI &amp; CII Ordinance milestones</p>
+              </div>
             </div>
             <div class="flex flex-wrap items-center gap-1.5" id="hkCatChips"></div>
           </div>
-          <div class="space-y-3" id="hkUpdatesList"></div>
+          <div class="space-y-2.5" id="hkUpdatesList"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 7: ACTION PLAN (DEDICATED) ==================== -->
+    <section id="panel-actions" class="hidden space-y-4 sm:space-y-5">
+      <!-- Top Action Plan Header & Compact Triage Strip -->
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-lg p-3.5 sm:p-4 space-y-3">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 pb-2.5 border-b border-[var(--card-border)]">
+          <div class="min-w-0">
+            <div class="flex flex-wrap items-center gap-2">
+              <h2 class="text-sm sm:text-base font-semibold text-[var(--foreground)]">AI Readiness &amp; Security Action Plan</h2>
+              <span class="text-xs font-mono px-2 py-0.5 rounded badge-high" id="checklistScore">Action Guide</span>
+            </div>
+            <p class="text-xs text-[var(--muted-foreground)] mt-0.5">What needs to be done across live HKCERT/CISA/CVE alerts, upcoming AI platform cutoffs, and governance readiness</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2 shrink-0">
+            <button id="reminderUrgentToggle" type="button" onclick="toggleReminderUrgent()"
+              class="px-2.5 py-1.5 rounded text-xs font-medium border border-[var(--border)] bg-[var(--background)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] cursor-pointer">
+              Urgent Only
+            </button>
+            <button type="button" onclick="switchTab('hk')"
+              class="px-2.5 py-1.5 rounded text-xs font-medium border border-[var(--border)] bg-[var(--secondary)] text-[var(--secondary-foreground)] hover:bg-[var(--accent)] cursor-pointer">
+              HKCERT Reports &rarr;
+            </button>
+            <button type="button" onclick="switchTab('security')"
+              class="px-2.5 py-1.5 rounded text-xs font-medium border border-[var(--border)] bg-[var(--secondary)] text-[var(--secondary-foreground)] hover:bg-[var(--accent)] cursor-pointer">
+              All CVEs &rarr;
+            </button>
+          </div>
+        </div>
+        <div id="actionRemindersSummary" class="p-2.5 rounded-md bg-[var(--content)] border border-[var(--card-border)] space-y-1.5 text-xs"></div>
+      </div>
+
+      <!-- 3 Dedicated Action Columns -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 items-start">
+        <!-- Column 1: Security & Patching -->
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-lg p-3.5 sm:p-4 space-y-3 min-w-0">
+          <div class="pb-2.5 border-b border-[var(--card-border)] flex items-center justify-between gap-2">
+            <div>
+              <h3 class="text-sm font-semibold text-[var(--foreground)]">1. Security &amp; Patching</h3>
+              <p class="text-xs text-[var(--muted-foreground)]">Live HKCERT, CISA KEV &amp; AI CVEs</p>
+            </div>
+            <span id="colSecCount" class="text-xs font-mono px-2 py-0.5 rounded badge-critical">0</span>
+          </div>
+          <div class="space-y-2" id="actionsColSecurity"></div>
         </div>
 
-        <div class="lg:col-span-5 min-w-0">
-          <!-- Unified HK Security Reports (HKCERT) & AI Readiness Action Reminders -->
-          <div class="bg-[var(--card)] border border-[var(--border)] rounded-lg p-3.5 sm:p-4 flex flex-col space-y-4">
-            <div class="pb-3 border-b border-[var(--card-border)] flex flex-col sm:flex-row sm:items-start justify-between gap-2">
-              <div class="min-w-0">
-                <h2 class="text-sm font-semibold text-[var(--foreground)]">HK Security Reports (HKCERT) &amp; Action Reminders</h2>
-                <p class="text-xs text-[var(--muted-foreground)]">Live HKCERT bulletins paired with recommended AI readiness &amp; security actions</p>
-              </div>
-              <div class="flex items-center gap-2 shrink-0">
-                <span class="text-xs font-mono px-2 py-0.5 rounded badge-high" id="checklistScore">Action Guide</span>
-                <a href="https://www.hkcert.org/security-bulletin" target="_blank" rel="noopener noreferrer"
-                  class="text-xs text-[var(--link)] hover:underline">HKCERT &nearr;</a>
-              </div>
+        <!-- Column 2: Platform Cutoffs & Cost -->
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-lg p-3.5 sm:p-4 space-y-3 min-w-0">
+          <div class="pb-2.5 border-b border-[var(--card-border)] flex items-center justify-between gap-2">
+            <div>
+              <h3 class="text-sm font-semibold text-[var(--foreground)]">2. Platform Cutoffs &amp; Cost</h3>
+              <p class="text-xs text-[var(--muted-foreground)]">OpenAI, Gemini &amp; MCP deadlines</p>
             </div>
-
-            <!-- Compact 1-Line Triage Strip -->
-            <div id="actionRemindersSummary" class="p-2.5 rounded-md bg-[var(--content)] border border-[var(--card-border)] space-y-1.5 text-xs"></div>
-
-            <!-- Live HKCERT Bulletins (Top 4 + Filter + Show All) -->
-            <div class="space-y-2.5">
-              <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
-                <span class="font-semibold uppercase tracking-wide text-[var(--muted-foreground)]">Live HK Security Issue Reports (HKCERT)</span>
-                <button id="hkHighCritToggle" type="button" onclick="toggleHkHighCrit()"
-                  class="px-2 py-0.5 rounded text-[11px] font-medium border border-[var(--border)] bg-[var(--background)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] cursor-pointer">
-                  High &amp; Critical Only
-                </button>
-              </div>
-              <div class="space-y-2.5" id="hkLiveReportsList"></div>
-              <div id="hkLiveMoreWrap" class="hidden text-center pt-0.5"></div>
-            </div>
-
-            <!-- AI Readiness & Security Action Reminders -->
-            <div class="pt-3 border-t border-[var(--card-border)] space-y-2.5">
-              <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
-                <span class="font-semibold uppercase tracking-wide text-[var(--muted-foreground)]">AI Readiness &amp; Security Action Reminders</span>
-                <button id="reminderUrgentToggle" type="button" onclick="toggleReminderUrgent()"
-                  class="px-2 py-0.5 rounded text-[11px] font-medium border border-[var(--border)] bg-[var(--background)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] cursor-pointer">
-                  Urgent Only
-                </button>
-              </div>
-              <div class="space-y-2" id="governanceChecklist"></div>
-            </div>
-
-            <div class="pt-2.5 border-t border-[var(--card-border)] flex justify-between items-center text-xs text-[var(--muted-foreground)]">
-              <span>Auto-synced with latest HKCERT, CISA KEV &amp; AI cutoffs</span>
-              <button type="button" onclick="switchTab('security')" class="text-[var(--link)] hover:underline cursor-pointer">View All Advisories &rarr;</button>
-            </div>
+            <span id="colCutoffCount" class="text-xs font-mono px-2 py-0.5 rounded badge-high">0</span>
           </div>
+          <div class="space-y-2" id="actionsColCutoffs"></div>
+        </div>
+
+        <!-- Column 3: Governance & Readiness -->
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-lg p-3.5 sm:p-4 space-y-3 min-w-0">
+          <div class="pb-2.5 border-b border-[var(--card-border)] flex items-center justify-between gap-2">
+            <div>
+              <h3 class="text-sm font-semibold text-[var(--foreground)]">3. Governance &amp; Readiness</h3>
+              <p class="text-xs text-[var(--muted-foreground)]">DLP, Zero Trust, HK CII &amp; PQC</p>
+            </div>
+            <span id="colGovCount" class="text-xs font-mono px-2 py-0.5 rounded badge-neutral">0</span>
+          </div>
+          <div class="space-y-2" id="actionsColGovernance"></div>
         </div>
       </div>
     </section>
@@ -913,7 +978,7 @@
       document.querySelectorAll('[role="tab"]').forEach(btn => {
         btn.setAttribute('aria-selected', btn.dataset.tab === tabId ? 'true' : 'false');
       });
-      ['overview', 'news', 'models', 'platforms', 'security', 'hk', 'calculator'].forEach(id => {
+      ['overview', 'news', 'models', 'platforms', 'security', 'hk', 'actions', 'calculator'].forEach(id => {
         const el = document.getElementById('panel-' + id);
         if (el) el.classList.toggle('hidden', id !== tabId);
       });
@@ -1727,11 +1792,21 @@
 
       const hkAll = incidents.filter(i => i.platform === 'Hong Kong (HKCERT)');
       const hkHighCrit = hkAll.filter(i => i.severity === 'Critical' || i.severity === 'High');
-      const liveHkTop = (hkHighCrit.length ? hkHighCrit : hkAll)
+      const liveHkActions = (hkHighCrit.length ? hkHighCrit : hkAll)
         .slice(0, 2)
-        .map(i => ({ refId: i.id, url: advisoryUrl(i), title: `${i.id}: ${i.title}` }));
+        .map(i => ({
+          refId: i.id,
+          url: advisoryUrl(i),
+          title: `${i.id} (HKCERT): ${i.title}`,
+          owner: 'HK Security Ops',
+          tag: i.severity === 'Critical' ? 'Critical HKCERT' : 'HKCERT Alert',
+          bucket: 'security',
+          critical: i.severity === 'Critical',
+          urgent: true,
+          passed: false
+        }));
 
-      const liveRecent = incidents
+      const liveGlobalActions = incidents
         .filter(i => i.live && i.platform !== 'Hong Kong (HKCERT)' && (i.severity === 'Critical' || i.severity === 'High'))
         .slice(0, 3)
         .map(i => ({
@@ -1740,6 +1815,7 @@
           title: `${i.id} (${i.platform}): ${i.action || i.title}`,
           owner: i.platform.includes('CISA') ? 'Infra / Patching' : 'AI Security',
           tag: i.severity === 'Critical' ? 'Critical Alert' : 'Recent Incident',
+          bucket: 'security',
           critical: i.severity === 'Critical',
           urgent: true,
           passed: false
@@ -1748,39 +1824,50 @@
       const todayIso = new Date().toISOString().slice(0, 10);
       const baseline = (RADAR_DATA.checklist || []).map(item => {
         const titleStr = String(item.title || '');
+        const tagStr = String(item.tag || '');
         const m = titleStr.match(/\b(CVE-\d{4}-\d{4,}|HKCERT-[A-Z0-9-]+)\b/i);
         const refId = m ? m[1] : '';
-        // Detect if a cutoff reminder's latest referenced cutoff date is already in the past
         let passed = false;
-        if (/cutoff/i.test(item.tag || '')) {
+        if (/cutoff/i.test(tagStr)) {
           if (/Dec 23/i.test(titleStr)) passed = todayIso > '2026-12-23';
           else if (/Dec 11/i.test(titleStr)) passed = todayIso > '2026-12-11';
           else if (/Feb 2027|1 Feb/i.test(titleStr)) passed = todayIso > '2027-02-01';
+        }
+        let bucket = 'governance';
+        if (/cutoff|cost/i.test(tagStr) || /price|budget|migrate|retir|mcp\/cli/i.test(titleStr)) {
+          bucket = 'cutoffs';
+        } else if (/urgent|cve|patch/i.test(`${tagStr} ${titleStr}`)) {
+          bucket = 'security';
         }
         return {
           ...item,
           refId,
           url: refId ? resolveIdUrl(refId, '') : '',
+          bucket,
           critical: false,
-          urgent: !passed && (item.tag === 'Urgent' || item.tag === 'Dec Cutoff' || item.tag === 'PQC Alert'),
+          urgent: !passed && (tagStr === 'Urgent' || tagStr === 'Dec Cutoff' || tagStr === 'PQC Alert'),
           passed,
-          displayTag: passed ? 'Passed / Verify' : item.tag
+          displayTag: passed ? 'Passed / Verify' : tagStr
         };
       });
 
-      const combined = [...liveRecent, ...baseline];
+      const combined = [...liveHkActions, ...liveGlobalActions, ...baseline];
       const urgentItems = combined.filter(i => i.urgent);
-      document.getElementById('checklistScore').textContent = `${urgentItems.length} Urgent · ${combined.length} Total`;
+      const tabBadge = document.getElementById('tabActionsCount');
+      if (tabBadge) tabBadge.textContent = urgentItems.length;
+      const scoreEl = document.getElementById('checklistScore');
+      if (scoreEl) scoreEl.textContent = `${urgentItems.length} Urgent · ${combined.length} Total`;
 
-      const kpiUrgentEl = document.getElementById('hkUrgentRemindersCount');
-      if (kpiUrgentEl) kpiUrgentEl.textContent = `${urgentItems.length} Urgent`;
-
-      const nextDeadline = (RADAR_DATA.deadlines || []).find(d => (d.date || '') >= todayIso);
+      const todayMs = Date.parse(todayIso);
+      const nextDeadline = (RADAR_DATA.deadlines || []).find(d => {
+        const ms = Date.parse(d.date || '');
+        return !Number.isNaN(ms) && ms >= todayMs;
+      });
       const nextCutoffLabel = nextDeadline ? `${nextDeadline.date} (${nextDeadline.vendor})` : 'None imminent';
 
-      const linkedRefs = [...liveHkTop, ...combined]
+      const linkedRefs = combined
         .filter(i => i.refId && i.url)
-        .slice(0, 4)
+        .slice(0, 5)
         .map(i => `<a href="${escapeHtml(i.url)}" target="_blank" rel="noopener noreferrer" class="px-1.5 py-0.5 rounded bg-[var(--background)] border border-[var(--border)] font-mono text-[11px] text-[var(--link)] hover:underline">${escapeHtml(i.refId)} &nearr;</a>`);
 
       const summaryEl = document.getElementById('actionRemindersSummary');
@@ -1796,20 +1883,19 @@
               <span class="text-[var(--muted-foreground)]">Next Cutoff: <strong class="text-[var(--foreground)]">${escapeHtml(nextCutoffLabel)}</strong></span>
             </div>
           </div>
-          ${linkedRefs.length ? `<div class="flex flex-wrap items-center gap-1.5 pt-1"><span class="text-[11px] text-[var(--muted-foreground)]">Top IDs:</span>${linkedRefs.join('')}</div>` : ''}
+          ${linkedRefs.length ? `<div class="flex flex-wrap items-center gap-1.5 pt-1"><span class="text-[11px] text-[var(--muted-foreground)]">Linked IDs:</span>${linkedRefs.join('')}</div>` : ''}
         `;
       }
 
       const urgBtn = document.getElementById('reminderUrgentToggle');
       if (urgBtn) {
         urgBtn.className = reminderUrgentOnly
-          ? 'px-2 py-0.5 rounded text-[11px] font-medium border border-[var(--primary)] bg-[var(--primary)] text-[var(--primary-foreground)] cursor-pointer'
-          : 'px-2 py-0.5 rounded text-[11px] font-medium border border-[var(--border)] bg-[var(--background)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] cursor-pointer';
+          ? 'px-2.5 py-1.5 rounded text-xs font-medium border border-[var(--primary)] bg-[var(--primary)] text-[var(--primary-foreground)] cursor-pointer'
+          : 'px-2.5 py-1.5 rounded text-xs font-medium border border-[var(--border)] bg-[var(--background)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] cursor-pointer';
         urgBtn.textContent = reminderUrgentOnly ? `Urgent Only (${urgentItems.length})` : 'Urgent Only';
       }
 
-      const shown = reminderUrgentOnly ? urgentItems : combined;
-      document.getElementById('governanceChecklist').innerHTML = shown.map(item => {
+      const renderActionCard = (item) => {
         const tagLabel = item.displayTag || item.tag;
         const badgeCls = item.critical
           ? 'badge-critical'
@@ -1824,16 +1910,36 @@
         return `
           <div class="p-2.5 rounded-md bg-[var(--content)] border border-[var(--card-border)] ${accentBorder} ${dimCls} space-y-1.5 text-xs">
             <div class="flex items-start justify-between gap-2">
-              <span class="font-medium text-[var(--foreground)] leading-snug">${linkifyAdvisoryIds(item.title, item.url)}</span>
+              <span class="font-medium text-[var(--foreground)] leading-snug break-words">${linkifyAdvisoryIds(item.title, item.url)}</span>
               <span class="px-1.5 py-0.2 rounded font-mono shrink-0 ${badgeCls}">${escapeHtml(tagLabel)}</span>
             </div>
             <div class="flex items-center justify-between gap-2 text-[var(--muted-foreground)]">
-              <span>Recommended Owner: <span class="text-[var(--foreground)]">${escapeHtml(item.owner)}</span></span>
+              <span>Owner: <span class="text-[var(--foreground)]">${escapeHtml(item.owner)}</span></span>
               ${refLink}
             </div>
           </div>
         `;
-      }).join('');
+      };
+
+      const activeList = reminderUrgentOnly ? urgentItems : combined;
+      const secList = activeList.filter(i => i.bucket === 'security');
+      const cutList = activeList.filter(i => i.bucket === 'cutoffs');
+      const govList = activeList.filter(i => i.bucket === 'governance');
+
+      const fillCol = (elId, countId, items, emptyMsg) => {
+        const el = document.getElementById(elId);
+        const cnt = document.getElementById(countId);
+        if (cnt) cnt.textContent = items.length;
+        if (el) {
+          el.innerHTML = items.length
+            ? items.map(renderActionCard).join('')
+            : `<div class="p-3 rounded-md bg-[var(--content)] border border-[var(--card-border)] text-xs text-[var(--muted-foreground)]">${emptyMsg}</div>`;
+        }
+      };
+
+      fillCol('actionsColSecurity', 'colSecCount', secList, 'No urgent security patching items right now.');
+      fillCol('actionsColCutoffs', 'colCutoffCount', cutList, 'No urgent platform cutoffs right now.');
+      fillCol('actionsColGovernance', 'colGovCount', govList, 'No urgent governance items right now.');
     }
 
     function renderPipelineStatus() {
@@ -1897,6 +2003,8 @@
       if (hcEl) hcEl.textContent = `${hkHighCrit.length} High-Priority`;
       const frEl = document.getElementById('hkFreshCount');
       if (frEl) frEl.textContent = `${hkFresh} Fresh`;
+      const polEl = document.getElementById('hkPolicyCount');
+      if (polEl) polEl.textContent = `${hkUpdates.length} Milestones`;
 
       const brief = RADAR_DATA.dailySummary || {};
       const hkSum = brief.hkSummary || {
@@ -1928,36 +2036,36 @@
 
       const filtered = hkUpdates.filter(u => hkCatFilter === 'All' || u.category === hkCatFilter);
       document.getElementById('hkUpdatesList').innerHTML = filtered.map(u => `
-        <article class="bg-[var(--card)] border border-[var(--border)] rounded-lg p-4 space-y-2">
-          <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
-            <div class="flex items-center gap-1.5">
+        <article class="p-3 rounded-md bg-[var(--content)] border border-[var(--card-border)] space-y-1.5 text-xs">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex flex-wrap items-center gap-1.5">
               <span class="px-2 py-0.5 rounded badge-neutral">${escapeHtml(u.category)}</span>
               ${isFreshDate(u.date) ? `<span class="px-1.5 py-0.2 rounded badge-ok font-mono">NEW</span>` : ''}
               <span class="font-medium text-[var(--foreground)]">${escapeHtml(u.org)}</span>
             </div>
             <span class="font-mono text-[var(--muted-foreground)]">${escapeHtml(u.date)}</span>
           </div>
-          <h3 class="text-sm font-semibold text-[var(--foreground)] leading-snug">${escapeHtml(u.title)}</h3>
+          <h3 class="text-[13px] font-semibold text-[var(--foreground)] leading-snug">${escapeHtml(u.title)}</h3>
           <p class="text-[13px] text-[var(--muted-foreground)] leading-relaxed">${escapeHtml(u.summary)}</p>
-          ${u.url ? `<div class="pt-1 text-xs"><a href="${escapeHtml(u.url)}" target="_blank" rel="noopener noreferrer" class="text-[var(--link)] hover:underline font-medium">Official Source / Reference &nearr;</a></div>` : ''}
+          ${u.url ? `<div class="pt-0.5"><a href="${escapeHtml(u.url)}" target="_blank" rel="noopener noreferrer" class="text-[var(--link)] hover:underline font-medium">Official Source / Reference &nearr;</a></div>` : ''}
         </article>
       `).join('');
 
       const hcBtn = document.getElementById('hkHighCritToggle');
       if (hcBtn) {
         hcBtn.className = hkHighCritOnly
-          ? 'px-2 py-0.5 rounded text-[11px] font-medium border border-[var(--primary)] bg-[var(--primary)] text-[var(--primary-foreground)] cursor-pointer'
-          : 'px-2 py-0.5 rounded text-[11px] font-medium border border-[var(--border)] bg-[var(--background)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] cursor-pointer';
+          ? 'px-2.5 py-1 rounded text-[11px] font-medium border border-[var(--primary)] bg-[var(--primary)] text-[var(--primary-foreground)] cursor-pointer'
+          : 'px-2.5 py-1 rounded text-[11px] font-medium border border-[var(--border)] bg-[var(--background)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] cursor-pointer';
         hcBtn.textContent = hkHighCritOnly ? `High & Critical Only (${hkHighCrit.length})` : 'High & Critical Only';
       }
 
       const filteredLive = hkHighCritOnly ? hkHighCrit : hkLive;
-      const visibleLive = hkShowAllLive ? filteredLive : filteredLive.slice(0, 4);
+      const visibleLive = hkShowAllLive ? filteredLive : filteredLive.slice(0, 5);
       const liveEl = document.getElementById('hkLiveReportsList');
       const moreWrap = document.getElementById('hkLiveMoreWrap');
 
       if (!filteredLive.length) {
-        liveEl.innerHTML = `<div class="text-xs text-[var(--muted-foreground)]">${hkHighCritOnly ? 'No Critical/High HKCERT bulletins right now.' : 'No live HKCERT bulletins loaded yet.'}</div>`;
+        liveEl.innerHTML = `<div class="text-xs text-[var(--muted-foreground)]">${hkHighCritOnly ? 'No Critical/High HKCERT bulletins right now.' : 'Loading live HKCERT bulletins…'}</div>`;
         if (moreWrap) moreWrap.classList.add('hidden');
       } else {
         liveEl.innerHTML = visibleLive.map(i => {
@@ -1981,7 +2089,7 @@
               </div>
               <span class="font-mono text-[var(--muted-foreground)]">${escapeHtml(i.date)} · ${escapeHtml(i.vector || 'HKCERT')}</span>
             </div>
-            <div class="font-medium text-[13px] text-[var(--foreground)] leading-snug">
+            <div class="font-medium text-[13px] text-[var(--foreground)] leading-snug break-words">
               ${href ? `<a href="${escapeHtml(href)}" target="_blank" rel="noopener noreferrer" class="hover:text-[var(--link)] hover:underline">${escapeHtml(i.title)} &nearr;</a>` : escapeHtml(i.title)}
             </div>
             <p class="text-[13px] text-[var(--muted-foreground)] leading-relaxed line-clamp-2">${escapeHtml(i.summary)}</p>
@@ -1989,12 +2097,12 @@
         }).join('');
 
         if (moreWrap) {
-          if (filteredLive.length > 4) {
+          if (filteredLive.length > 5) {
             moreWrap.classList.remove('hidden');
             moreWrap.innerHTML = `
               <button type="button" onclick="toggleHkShowAllLive()"
                 class="px-3 py-1 rounded-md text-xs font-medium border border-[var(--border)] bg-[var(--secondary)] text-[var(--secondary-foreground)] hover:bg-[var(--accent)] cursor-pointer">
-                ${hkShowAllLive ? 'Show top 4 only' : `Show all ${filteredLive.length} HKCERT reports`}
+                ${hkShowAllLive ? 'Show top 5 only' : `Show all ${filteredLive.length} HKCERT reports`}
               </button>
             `;
           } else {
@@ -2213,6 +2321,19 @@
 
     window.addEventListener('themechange', () => renderFrontierChart());
     rerenderAll();
+
+    // Auto-hydrate live data.json when viewing a dev/offline snapshot (e.g. raw.githack.com or local preview)
+    if (!RADAR_DATA.meta || RADAR_DATA.meta.sourceMode !== 'live-merged') {
+      fetch('https://dananam.github.io/ai-radar/data.json?t=' + Date.now(), { cache: 'no-store' })
+        .then(r => (r.ok ? r.json() : null))
+        .then(j => {
+          if (j && Array.isArray(j.models)) {
+            RADAR_DATA = j;
+            rerenderAll();
+          }
+        })
+        .catch(() => {});
+    }
   </script>
 </body>
 </html>
