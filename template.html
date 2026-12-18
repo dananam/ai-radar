@@ -566,6 +566,7 @@
               </div>
               <span class="text-xs font-mono px-2 py-0.5 rounded badge-high" id="checklistScore">Action Guide</span>
             </div>
+            <div id="actionRemindersSummary" class="p-3 rounded-md bg-[var(--content)] border border-[var(--card-border)] space-y-1.5 text-xs"></div>
             <div class="space-y-2" id="governanceChecklist"></div>
             <div class="pt-2 border-t border-[var(--card-border)] flex justify-between items-center text-xs text-[var(--muted-foreground)]">
               <span>Auto-synced with latest HKCERT, CISA KEV &amp; AI cutoffs</span>
@@ -1650,6 +1651,32 @@
 
       const combined = [...liveRecent, ...baseline];
       document.getElementById('checklistScore').textContent = `${combined.length} Reminders`;
+
+      const urgentCount = combined.filter(i => i.urgent).length;
+      const owners = [...new Set(combined.map(i => i.owner).filter(Boolean))];
+      const cutoffItems = baseline.filter(i => /cutoff|deprecat|price|mcp|migrate|retir/i.test(`${i.tag} ${i.title}`));
+      const secItems = combined.filter(i => /critical|incident|urgent|pqc|cve|hkcert|cisa|security|patch/i.test(`${i.tag} ${i.title}`));
+      const topLive = liveRecent[0];
+
+      const summaryEl = document.getElementById('actionRemindersSummary');
+      if (summaryEl) {
+        const bullets = [
+          topLive
+            ? `<li><strong class="text-[var(--foreground)]">Patch &amp; Triage (${secItems.length}):</strong> Prioritize live alert <span class="text-[var(--foreground)]">${escapeHtml(topLive.title.slice(0, 95))}${topLive.title.length > 95 ? '…' : ''}</span> and verify HKCERT / CISA KEV mitigations.</li>`
+            : `<li><strong class="text-[var(--foreground)]">Security &amp; Patching (${secItems.length}):</strong> Audit Copilot/MCP permissions, verify recent CVE patches, and align with Post-Quantum Cryptography guidance.</li>`,
+          `<li><strong class="text-[var(--foreground)]">Platform Cutoffs (${cutoffItems.length}):</strong> Plan migrations ahead of OpenAI deprecations (Dec), Gemini Flash pricing changes (Jan), and Google Workspace MCP-only enforcement (Feb).</li>`,
+          `<li><strong class="text-[var(--foreground)]">HK Readiness &amp; Governance:</strong> Ensure 12h/48h CII incident reporting workflows and agent identity (KYA) controls are assigned across <span class="text-[var(--foreground)]">${escapeHtml(owners.slice(0, 3).join(', '))}${owners.length > 3 ? ` +${owners.length - 3} more` : ''}</span>.</li>`
+        ];
+        summaryEl.innerHTML = `
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="font-semibold text-[var(--foreground)]">What Needs to Be Done (Brief Summary)</span>
+            <span class="font-mono text-[11px] text-[var(--warning)]">${urgentCount} Urgent · ${combined.length} Total</span>
+          </div>
+          <ul class="space-y-1 text-[13px] leading-relaxed text-[var(--muted-foreground)] list-disc pl-4 m-0">
+            ${bullets.join('')}
+          </ul>
+        `;
+      }
 
       document.getElementById('governanceChecklist').innerHTML = combined.map(item => {
         const badgeCls = item.tag === 'Critical Alert'
