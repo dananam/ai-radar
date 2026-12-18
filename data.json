@@ -2,7 +2,7 @@
   "meta": {
     "title": "Global AI Technology, News & Security Radar",
     "snapshotDate": "2026-12-08",
-    "lastUpdatedUtc": "2026-12-18T08:44:54Z",
+    "lastUpdatedUtc": "2026-12-18T08:52:20Z",
     "sourceMode": "curated-baseline",
     "liveSources": [
       {
@@ -1250,7 +1250,7 @@
   "dailySummary": {
     "mode": "extractive-fallback",
     "reason": "offline mode",
-    "generatedUtc": "2026-12-18T08:44:54Z",
+    "generatedUtc": "2026-12-18T08:52:20Z",
     "riskLevel": "Elevated",
     "headline": "Daily AI Radar synced 8 news stories, 23 models, and 13 security advisories.",
     "bullets": [
