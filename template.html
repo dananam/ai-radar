@@ -543,32 +543,43 @@
           <div class="space-y-3" id="hkUpdatesList"></div>
         </div>
 
-        <div class="lg:col-span-5 space-y-4">
-          <!-- Live HKCERT Security Issue Reports -->
-          <div class="bg-[var(--card)] border border-[var(--border)] rounded-lg p-4 space-y-3">
-            <div class="flex items-center justify-between gap-2 pb-2.5 border-b border-[var(--card-border)]">
+        <div class="lg:col-span-5">
+          <!-- Unified HK Security Reports (HKCERT) & AI Readiness Action Reminders -->
+          <div class="bg-[var(--card)] border border-[var(--border)] rounded-lg p-4 flex flex-col space-y-4">
+            <div class="pb-3 border-b border-[var(--card-border)] flex items-start justify-between gap-2">
               <div>
-                <h2 class="text-sm font-semibold text-[var(--foreground)]">Live HK Security Issue Reports (HKCERT)</h2>
-                <p class="text-xs text-[var(--muted-foreground)]">Auto-synced from HKCERT Bulletins &amp; Security News RSS</p>
+                <h2 class="text-sm font-semibold text-[var(--foreground)]">HK Security Reports (HKCERT) &amp; Action Reminders</h2>
+                <p class="text-xs text-[var(--muted-foreground)]">Live HKCERT bulletins paired with recommended AI readiness &amp; security actions</p>
               </div>
-              <a href="https://www.hkcert.org/security-bulletin" target="_blank" rel="noopener noreferrer"
-                class="text-xs text-[var(--link)] hover:underline shrink-0">HKCERT &nearr;</a>
+              <div class="flex items-center gap-2 shrink-0">
+                <span class="text-xs font-mono px-2 py-0.5 rounded badge-high" id="checklistScore">Action Guide</span>
+                <a href="https://www.hkcert.org/security-bulletin" target="_blank" rel="noopener noreferrer"
+                  class="text-xs text-[var(--link)] hover:underline">HKCERT &nearr;</a>
+              </div>
             </div>
-            <div class="space-y-2.5" id="hkLiveReportsList"></div>
-          </div>
 
-          <!-- AI Readiness & Security Action Reminders -->
-          <div class="bg-[var(--card)] border border-[var(--border)] rounded-lg p-4 flex flex-col space-y-3">
-            <div class="pb-3 border-b border-[var(--card-border)] flex items-center justify-between gap-2">
-              <div>
-                <h2 class="text-sm font-semibold text-[var(--foreground)]">AI Readiness &amp; Security Action Reminders</h2>
-                <p class="text-xs text-[var(--muted-foreground)]">Recommended actions based on recent AI updates &amp; reported security incidents</p>
-              </div>
-              <span class="text-xs font-mono px-2 py-0.5 rounded badge-high" id="checklistScore">Action Guide</span>
-            </div>
+            <!-- Brief Action Summary -->
             <div id="actionRemindersSummary" class="p-3 rounded-md bg-[var(--content)] border border-[var(--card-border)] space-y-1.5 text-xs"></div>
-            <div class="space-y-2" id="governanceChecklist"></div>
-            <div class="pt-2 border-t border-[var(--card-border)] flex justify-between items-center text-xs text-[var(--muted-foreground)]">
+
+            <!-- Live HKCERT Bulletins -->
+            <div class="space-y-2.5">
+              <div class="flex items-center justify-between text-xs">
+                <span class="font-semibold uppercase tracking-wide text-[var(--muted-foreground)]">Live HK Security Issue Reports (HKCERT)</span>
+                <span class="font-mono text-[11px] text-[var(--muted-foreground)]">Auto-synced 4× daily</span>
+              </div>
+              <div class="space-y-2.5" id="hkLiveReportsList"></div>
+            </div>
+
+            <!-- AI Readiness & Security Action Reminders -->
+            <div class="pt-3 border-t border-[var(--card-border)] space-y-2.5">
+              <div class="flex items-center justify-between text-xs">
+                <span class="font-semibold uppercase tracking-wide text-[var(--muted-foreground)]">AI Readiness &amp; Security Action Reminders</span>
+                <span class="font-mono text-[11px] text-[var(--muted-foreground)]">By Priority</span>
+              </div>
+              <div class="space-y-2" id="governanceChecklist"></div>
+            </div>
+
+            <div class="pt-2.5 border-t border-[var(--card-border)] flex justify-between items-center text-xs text-[var(--muted-foreground)]">
               <span>Auto-synced with latest HKCERT, CISA KEV &amp; AI cutoffs</span>
               <button type="button" onclick="switchTab('security')" class="text-[var(--link)] hover:underline cursor-pointer">View All Advisories &rarr;</button>
             </div>
@@ -1658,14 +1669,19 @@
         });
       };
 
+      const liveHkTop = incidents
+        .filter(i => i.platform === 'Hong Kong (HKCERT)')
+        .slice(0, 2)
+        .map(i => ({ refId: i.id, url: advisoryUrl(i), title: `${i.id}: ${i.title}` }));
+
       const liveRecent = incidents
-        .filter(i => i.live && (i.severity === 'Critical' || i.severity === 'High'))
+        .filter(i => i.live && i.platform !== 'Hong Kong (HKCERT)' && (i.severity === 'Critical' || i.severity === 'High'))
         .slice(0, 3)
         .map(i => ({
           refId: i.id,
           url: advisoryUrl(i),
           title: `${i.id} (${i.platform}): ${i.action || i.title}`,
-          owner: i.platform.includes('HKCERT') ? 'HK Security Ops' : (i.platform.includes('CISA') ? 'Infra / Patching' : 'AI Security'),
+          owner: i.platform.includes('CISA') ? 'Infra / Patching' : 'AI Security',
           tag: i.severity === 'Critical' ? 'Critical Alert' : 'Recent Incident',
           urgent: true
         }));
@@ -1684,15 +1700,15 @@
       const combined = [...liveRecent, ...baseline];
       document.getElementById('checklistScore').textContent = `${combined.length} Reminders`;
 
-      const urgentCount = combined.filter(i => i.urgent).length;
+      const urgentCount = combined.filter(i => i.urgent).length + liveHkTop.length;
       const owners = [...new Set(combined.map(i => i.owner).filter(Boolean))];
       const cutoffItems = baseline.filter(i => /cutoff|deprecat|price|mcp|migrate|retir/i.test(`${i.tag} ${i.title}`));
       const secItems = combined.filter(i => /critical|incident|urgent|pqc|cve|hkcert|cisa|security|patch/i.test(`${i.tag} ${i.title}`));
-      const linkedRefs = combined
+      const linkedRefs = [...liveHkTop, ...combined]
         .filter(i => i.refId && i.url)
         .slice(0, 3)
         .map(i => `<a href="${escapeHtml(i.url)}" target="_blank" rel="noopener noreferrer" class="font-mono text-[var(--link)] hover:underline">${escapeHtml(i.refId)} &nearr;</a>`);
-      const topLive = liveRecent[0];
+      const topLive = liveHkTop[0] || liveRecent[0];
 
       const summaryEl = document.getElementById('actionRemindersSummary');
       if (summaryEl) {
@@ -1825,11 +1841,17 @@
       } else {
         liveEl.innerHTML = hkLive.map(i => {
           const href = advisoryUrl(i);
+          const idBadge = i.id
+            ? (href
+              ? `<a href="${escapeHtml(href)}" target="_blank" rel="noopener noreferrer" class="font-mono text-[var(--link)] hover:underline">${escapeHtml(i.id)} &nearr;</a>`
+              : `<span class="font-mono text-[var(--muted-foreground)]">${escapeHtml(i.id)}</span>`)
+            : '';
           return `
           <div class="p-3 rounded-md bg-[var(--content)] border border-[var(--card-border)] space-y-1.5 text-xs">
-            <div class="flex items-center justify-between gap-2">
-              <div class="flex items-center gap-1.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex flex-wrap items-center gap-1.5">
                 <span class="px-1.5 py-0.2 rounded font-semibold uppercase ${severityClass(i.severity)}">${escapeHtml(i.severity)}</span>
+                ${idBadge}
                 ${isFreshDate(i.date) ? `<span class="px-1.5 py-0.2 rounded badge-ok font-mono">NEW</span>` : ''}
               </div>
               <span class="font-mono text-[var(--muted-foreground)]">${escapeHtml(i.date)} · ${escapeHtml(i.vector || 'HKCERT')}</span>
