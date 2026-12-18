@@ -85,6 +85,7 @@
                 AI Technology, News &amp; Security Radar
               </h1>
               <span id="syncStatusPill" class="text-xs font-mono px-2 py-0.5 rounded badge-neutral">Baseline · 8 Dec 2026</span>
+              <span id="delta24hPill" class="text-xs font-mono px-2 py-0.5 rounded badge-ok hidden"></span>
             </div>
             <p class="text-xs text-[var(--muted-foreground)] truncate">
               Frontier Models, API Pricing, Copilot · Gemini · Grok · Claude · ChatGPT Updates, AI News &amp; CVE Advisories
@@ -491,12 +492,12 @@
         <ul id="hkSummaryBullets" class="grid grid-cols-1 md:grid-cols-3 gap-2.5 text-xs text-[var(--muted-foreground)] list-none p-0 m-0"></ul>
       </div>
 
-      <!-- HK Snapshot KPIs -->
+      <!-- HK Live Daily Signal KPIs -->
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
         <div class="bg-[var(--card)] border border-[var(--border)] rounded-lg p-4">
           <div class="flex items-center justify-between text-xs text-[var(--muted-foreground)]">
-            <span>Live HKCERT Reports</span>
-            <span class="font-mono text-[var(--error)]">4× Daily HKT</span>
+            <span>Live HKCERT Alerts</span>
+            <span class="font-mono text-[var(--chart-1)]">4× Daily HKT</span>
           </div>
           <div class="mt-2 text-lg font-semibold text-[var(--foreground)]" id="hkLiveCount">0 Advisories</div>
           <p class="mt-1 text-xs text-[var(--muted-foreground)]">Bulletins &amp; HK security news auto-synced from HKCERT</p>
@@ -504,33 +505,43 @@
 
         <div class="bg-[var(--card)] border border-[var(--border)] rounded-lg p-4">
           <div class="flex items-center justify-between text-xs text-[var(--muted-foreground)]">
-            <span>HK Data Breaches (2026)</span>
-            <span class="font-mono text-[var(--warning)]">+50% YoY</span>
+            <span>Critical / High HKCERT</span>
+            <span class="font-mono text-[var(--error)]">Triage First</span>
           </div>
-          <div class="mt-2 text-lg font-semibold text-[var(--foreground)]">339 PCPD Cases</div>
-          <p class="mt-1 text-xs text-[var(--muted-foreground)]">165 hacking-related; 18-measure HK package active Dec 2026</p>
+          <div class="mt-2 text-lg font-semibold text-[var(--foreground)]" id="hkHighCritCount">0 High-Priority</div>
+          <p class="mt-1 text-xs text-[var(--muted-foreground)]">Elevated HKCERT bulletins requiring prompt review</p>
         </div>
 
         <div class="bg-[var(--card)] border border-[var(--border)] rounded-lg p-4">
           <div class="flex items-center justify-between text-xs text-[var(--muted-foreground)]">
-            <span>HK CII Ordinance SLA</span>
-            <span class="font-mono text-[var(--chart-1)]">In Force 2026</span>
+            <span>Urgent Action Reminders</span>
+            <span class="font-mono text-[var(--warning)]">Action Queue</span>
           </div>
-          <div class="mt-2 text-lg font-semibold text-[var(--foreground)]">12h / 48h Reporting</div>
-          <p class="mt-1 text-xs text-[var(--muted-foreground)]">8 critical sectors · Annual risk review · Up to HK$5M fine</p>
+          <div class="mt-2 text-lg font-semibold text-[var(--foreground)]" id="hkUrgentRemindersCount">0 Urgent</div>
+          <p class="mt-1 text-xs text-[var(--muted-foreground)]">Active critical alerts &amp; upcoming AI platform cutoffs</p>
         </div>
 
         <div class="bg-[var(--card)] border border-[var(--border)] rounded-lg p-4">
           <div class="flex items-center justify-between text-xs text-[var(--muted-foreground)]">
-            <span>HK AI Compute &amp; Policy</span>
-            <span class="font-mono text-[var(--success)]">AIRDI + AISC</span>
+            <span>New in Last 48h</span>
+            <span class="font-mono text-[var(--success)]">Fresh Signal</span>
           </div>
-          <div class="mt-2 text-lg font-semibold text-[var(--foreground)]">3,000 PFLOPS</div>
-          <p class="mt-1 text-xs text-[var(--muted-foreground)]">Cyberport AISC (~80% util) · HK$3B AI Subsidy · KYA Framework</p>
+          <div class="mt-2 text-lg font-semibold text-[var(--foreground)]" id="hkFreshCount">0 Fresh</div>
+          <p class="mt-1 text-xs text-[var(--muted-foreground)]">HKCERT bulletins &amp; HK AI updates published within 48h</p>
         </div>
       </div>
 
-      <!-- HK AI & Policy Updates + Live HKCERT Reports -->
+      <!-- Compact HK Policy & Infrastructure Reference Strip -->
+      <div class="bg-[var(--content)] border border-[var(--card-border)] rounded-lg px-3.5 py-2 flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--muted-foreground)]">
+        <span class="font-semibold text-[var(--foreground)] shrink-0">HK Benchmarks (2026):</span>
+        <div class="flex flex-wrap items-center gap-x-4 gap-y-1">
+          <span><strong class="text-[var(--foreground)]">PCPD:</strong> 339 breach cases (+50% YoY · 18-measure package)</span>
+          <span><strong class="text-[var(--foreground)]">CII Ordinance:</strong> 12h/48h SLA (8 sectors · up to HK$5M)</span>
+          <span><strong class="text-[var(--foreground)]">AI Infra:</strong> Cyberport AISC 3,000 PFLOPS · HK$3B Subsidy · KYA</span>
+        </div>
+      </div>
+
+      <!-- HK AI & Policy Updates + Unified HKCERT & Action Reminders -->
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
         <div class="lg:col-span-7 space-y-3">
           <div class="bg-[var(--card)] border border-[var(--border)] rounded-lg p-3.5 flex flex-wrap items-center justify-between gap-2">
@@ -558,23 +569,30 @@
               </div>
             </div>
 
-            <!-- Brief Action Summary -->
-            <div id="actionRemindersSummary" class="p-3 rounded-md bg-[var(--content)] border border-[var(--card-border)] space-y-1.5 text-xs"></div>
+            <!-- Compact 1-Line Triage Strip -->
+            <div id="actionRemindersSummary" class="p-2.5 rounded-md bg-[var(--content)] border border-[var(--card-border)] space-y-1.5 text-xs"></div>
 
-            <!-- Live HKCERT Bulletins -->
+            <!-- Live HKCERT Bulletins (Top 4 + Filter + Show All) -->
             <div class="space-y-2.5">
-              <div class="flex items-center justify-between text-xs">
+              <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
                 <span class="font-semibold uppercase tracking-wide text-[var(--muted-foreground)]">Live HK Security Issue Reports (HKCERT)</span>
-                <span class="font-mono text-[11px] text-[var(--muted-foreground)]">Auto-synced 4× daily</span>
+                <button id="hkHighCritToggle" type="button" onclick="toggleHkHighCrit()"
+                  class="px-2 py-0.5 rounded text-[11px] font-medium border border-[var(--border)] bg-[var(--background)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] cursor-pointer">
+                  High &amp; Critical Only
+                </button>
               </div>
               <div class="space-y-2.5" id="hkLiveReportsList"></div>
+              <div id="hkLiveMoreWrap" class="hidden text-center pt-0.5"></div>
             </div>
 
             <!-- AI Readiness & Security Action Reminders -->
             <div class="pt-3 border-t border-[var(--card-border)] space-y-2.5">
-              <div class="flex items-center justify-between text-xs">
+              <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
                 <span class="font-semibold uppercase tracking-wide text-[var(--muted-foreground)]">AI Readiness &amp; Security Action Reminders</span>
-                <span class="font-mono text-[11px] text-[var(--muted-foreground)]">By Priority</span>
+                <button id="reminderUrgentToggle" type="button" onclick="toggleReminderUrgent()"
+                  class="px-2 py-0.5 rounded text-[11px] font-medium border border-[var(--border)] bg-[var(--background)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] cursor-pointer">
+                  Urgent Only
+                </button>
               </div>
               <div class="space-y-2" id="governanceChecklist"></div>
             </div>
@@ -908,6 +926,28 @@
       } else {
         pill.className = 'text-xs font-mono px-2 py-0.5 rounded badge-neutral';
         pill.textContent = `Snapshot · ${meta.snapshotDate || '2026-12-08'}`;
+      }
+
+      const deltaPill = document.getElementById('delta24hPill');
+      if (deltaPill) {
+        const nowMs = Date.now();
+        const isWithinHours = (dStr, hrs) => {
+          if (!dStr) return false;
+          const t = Date.parse(dStr);
+          return !Number.isNaN(t) && (nowMs - t) >= -86400000 && (nowMs - t) <= hrs * 3600000;
+        };
+        const allItems = [...(RADAR_DATA.news || []), ...allIncidents()];
+        const c24 = allItems.filter(x => isWithinHours(x.date, 24)).length;
+        const c48 = allItems.filter(x => isWithinHours(x.date, 48)).length;
+        if (c24 > 0) {
+          deltaPill.textContent = `+${c24} New (24h)`;
+          deltaPill.className = 'text-xs font-mono px-2 py-0.5 rounded badge-ok';
+        } else if (c48 > 0) {
+          deltaPill.textContent = `+${c48} New (48h)`;
+          deltaPill.className = 'text-xs font-mono px-2 py-0.5 rounded badge-neutral';
+        } else {
+          deltaPill.className = 'hidden';
+        }
       }
 
       const alert = RADAR_DATA.breakingAlert || {};
@@ -1644,8 +1684,14 @@
       }).join('');
     }
 
+    let reminderUrgentOnly = false;
+    function toggleReminderUrgent() {
+      reminderUrgentOnly = !reminderUrgentOnly;
+      renderChecklist();
+    }
+
     function renderChecklist() {
-      const incidents = RADAR_DATA.incidents || [];
+      const incidents = allIncidents();
       const incidentUrlMap = {};
       incidents.forEach(inc => {
         if (inc.id) incidentUrlMap[String(inc.id).toUpperCase()] = advisoryUrl(inc);
@@ -1669,8 +1715,9 @@
         });
       };
 
-      const liveHkTop = incidents
-        .filter(i => i.platform === 'Hong Kong (HKCERT)')
+      const hkAll = incidents.filter(i => i.platform === 'Hong Kong (HKCERT)');
+      const hkHighCrit = hkAll.filter(i => i.severity === 'Critical' || i.severity === 'High');
+      const liveHkTop = (hkHighCrit.length ? hkHighCrit : hkAll)
         .slice(0, 2)
         .map(i => ({ refId: i.id, url: advisoryUrl(i), title: `${i.id}: ${i.title}` }));
 
@@ -1683,66 +1730,92 @@
           title: `${i.id} (${i.platform}): ${i.action || i.title}`,
           owner: i.platform.includes('CISA') ? 'Infra / Patching' : 'AI Security',
           tag: i.severity === 'Critical' ? 'Critical Alert' : 'Recent Incident',
-          urgent: true
+          critical: i.severity === 'Critical',
+          urgent: true,
+          passed: false
         }));
 
+      const todayIso = new Date().toISOString().slice(0, 10);
       const baseline = (RADAR_DATA.checklist || []).map(item => {
-        const m = String(item.title || '').match(/\b(CVE-\d{4}-\d{4,}|HKCERT-[A-Z0-9-]+)\b/i);
+        const titleStr = String(item.title || '');
+        const m = titleStr.match(/\b(CVE-\d{4}-\d{4,}|HKCERT-[A-Z0-9-]+)\b/i);
         const refId = m ? m[1] : '';
+        // Detect if a cutoff reminder's latest referenced cutoff date is already in the past
+        let passed = false;
+        if (/cutoff/i.test(item.tag || '')) {
+          if (/Dec 23/i.test(titleStr)) passed = todayIso > '2026-12-23';
+          else if (/Dec 11/i.test(titleStr)) passed = todayIso > '2026-12-11';
+          else if (/Feb 2027|1 Feb/i.test(titleStr)) passed = todayIso > '2027-02-01';
+        }
         return {
           ...item,
           refId,
           url: refId ? resolveIdUrl(refId, '') : '',
-          urgent: item.tag === 'Urgent' || item.tag === 'Dec Cutoff' || item.tag === 'PQC Alert'
+          critical: false,
+          urgent: !passed && (item.tag === 'Urgent' || item.tag === 'Dec Cutoff' || item.tag === 'PQC Alert'),
+          passed,
+          displayTag: passed ? 'Passed / Verify' : item.tag
         };
       });
 
       const combined = [...liveRecent, ...baseline];
-      document.getElementById('checklistScore').textContent = `${combined.length} Reminders`;
+      const urgentItems = combined.filter(i => i.urgent);
+      document.getElementById('checklistScore').textContent = `${urgentItems.length} Urgent · ${combined.length} Total`;
 
-      const urgentCount = combined.filter(i => i.urgent).length + liveHkTop.length;
-      const owners = [...new Set(combined.map(i => i.owner).filter(Boolean))];
-      const cutoffItems = baseline.filter(i => /cutoff|deprecat|price|mcp|migrate|retir/i.test(`${i.tag} ${i.title}`));
-      const secItems = combined.filter(i => /critical|incident|urgent|pqc|cve|hkcert|cisa|security|patch/i.test(`${i.tag} ${i.title}`));
+      const kpiUrgentEl = document.getElementById('hkUrgentRemindersCount');
+      if (kpiUrgentEl) kpiUrgentEl.textContent = `${urgentItems.length} Urgent`;
+
+      const nextDeadline = (RADAR_DATA.deadlines || []).find(d => (d.date || '') >= todayIso);
+      const nextCutoffLabel = nextDeadline ? `${nextDeadline.date} (${nextDeadline.vendor})` : 'None imminent';
+
       const linkedRefs = [...liveHkTop, ...combined]
         .filter(i => i.refId && i.url)
-        .slice(0, 3)
-        .map(i => `<a href="${escapeHtml(i.url)}" target="_blank" rel="noopener noreferrer" class="font-mono text-[var(--link)] hover:underline">${escapeHtml(i.refId)} &nearr;</a>`);
-      const topLive = liveHkTop[0] || liveRecent[0];
+        .slice(0, 4)
+        .map(i => `<a href="${escapeHtml(i.url)}" target="_blank" rel="noopener noreferrer" class="px-1.5 py-0.5 rounded bg-[var(--background)] border border-[var(--border)] font-mono text-[11px] text-[var(--link)] hover:underline">${escapeHtml(i.refId)} &nearr;</a>`);
 
       const summaryEl = document.getElementById('actionRemindersSummary');
       if (summaryEl) {
-        const refSuffix = linkedRefs.length ? ` (${linkedRefs.join(', ')})` : '';
-        const bullets = [
-          topLive
-            ? `<li><strong class="text-[var(--foreground)]">Patch &amp; Triage (${secItems.length}):</strong> Prioritize live alerts${refSuffix} — start with ${linkifyAdvisoryIds(topLive.title.slice(0, 95) + (topLive.title.length > 95 ? '…' : ''), topLive.url)}.</li>`
-            : `<li><strong class="text-[var(--foreground)]">Security &amp; Patching (${secItems.length}):</strong> Audit Copilot/MCP permissions, verify recent CVE patches${refSuffix}, and align with Post-Quantum Cryptography guidance.</li>`,
-          `<li><strong class="text-[var(--foreground)]">Platform Cutoffs (${cutoffItems.length}):</strong> Plan migrations ahead of OpenAI deprecations (Dec), Gemini Flash pricing changes (Jan), and Google Workspace MCP-only enforcement (Feb).</li>`,
-          `<li><strong class="text-[var(--foreground)]">HK Readiness &amp; Governance:</strong> Ensure 12h/48h CII incident reporting workflows and agent identity (KYA) controls are assigned across <span class="text-[var(--foreground)]">${escapeHtml(owners.slice(0, 3).join(', '))}${owners.length > 3 ? ` +${owners.length - 3} more` : ''}</span>.</li>`
-        ];
         summaryEl.innerHTML = `
           <div class="flex flex-wrap items-center justify-between gap-2">
-            <span class="font-semibold text-[var(--foreground)]">What Needs to Be Done (Brief Summary)</span>
-            <span class="font-mono text-[11px] text-[var(--warning)]">${urgentCount} Urgent · ${combined.length} Total</span>
+            <div class="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs">
+              <span class="font-semibold text-[var(--foreground)]">Triage:</span>
+              <span class="font-mono text-[var(--warning)] font-semibold">${urgentItems.length} Urgent</span>
+              <span class="text-[var(--muted-foreground)]">·</span>
+              <span class="font-mono text-[var(--error)] font-semibold">${hkHighCrit.length} High/Crit HKCERT</span>
+              <span class="text-[var(--muted-foreground)]">·</span>
+              <span class="text-[var(--muted-foreground)]">Next Cutoff: <strong class="text-[var(--foreground)]">${escapeHtml(nextCutoffLabel)}</strong></span>
+            </div>
           </div>
-          <ul class="space-y-1 text-[13px] leading-relaxed text-[var(--muted-foreground)] list-disc pl-4 m-0">
-            ${bullets.join('')}
-          </ul>
+          ${linkedRefs.length ? `<div class="flex flex-wrap items-center gap-1.5 pt-1"><span class="text-[11px] text-[var(--muted-foreground)]">Top IDs:</span>${linkedRefs.join('')}</div>` : ''}
         `;
       }
 
-      document.getElementById('governanceChecklist').innerHTML = combined.map(item => {
-        const badgeCls = item.tag === 'Critical Alert'
+      const urgBtn = document.getElementById('reminderUrgentToggle');
+      if (urgBtn) {
+        urgBtn.className = reminderUrgentOnly
+          ? 'px-2 py-0.5 rounded text-[11px] font-medium border border-[var(--primary)] bg-[var(--primary)] text-[var(--primary-foreground)] cursor-pointer'
+          : 'px-2 py-0.5 rounded text-[11px] font-medium border border-[var(--border)] bg-[var(--background)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] cursor-pointer';
+        urgBtn.textContent = reminderUrgentOnly ? `Urgent Only (${urgentItems.length})` : 'Urgent Only';
+      }
+
+      const shown = reminderUrgentOnly ? urgentItems : combined;
+      document.getElementById('governanceChecklist').innerHTML = shown.map(item => {
+        const tagLabel = item.displayTag || item.tag;
+        const badgeCls = item.critical
           ? 'badge-critical'
           : (item.urgent ? 'badge-high' : 'badge-neutral');
+        const accentBorder = item.critical
+          ? 'border-l-2 border-l-[var(--error)]'
+          : (item.urgent ? 'border-l-2 border-l-[var(--warning)]' : '');
+        const dimCls = item.passed ? 'opacity-65' : '';
         const refLink = item.url
           ? `<a href="${escapeHtml(item.url)}" target="_blank" rel="noopener noreferrer" class="font-mono text-[var(--link)] hover:underline shrink-0">${escapeHtml(item.refId || 'Advisory')} &nearr;</a>`
           : '';
         return `
-          <div class="p-2.5 rounded-md bg-[var(--content)] border border-[var(--card-border)] space-y-1.5 text-xs">
+          <div class="p-2.5 rounded-md bg-[var(--content)] border border-[var(--card-border)] ${accentBorder} ${dimCls} space-y-1.5 text-xs">
             <div class="flex items-start justify-between gap-2">
               <span class="font-medium text-[var(--foreground)] leading-snug">${linkifyAdvisoryIds(item.title, item.url)}</span>
-              <span class="px-1.5 py-0.2 rounded font-mono shrink-0 ${badgeCls}">${escapeHtml(item.tag)}</span>
+              <span class="px-1.5 py-0.2 rounded font-mono shrink-0 ${badgeCls}">${escapeHtml(tagLabel)}</span>
             </div>
             <div class="flex items-center justify-between gap-2 text-[var(--muted-foreground)]">
               <span>Recommended Owner: <span class="text-[var(--foreground)]">${escapeHtml(item.owner)}</span></span>
@@ -1778,17 +1851,42 @@
 
     // ==================== TAB 6: HK AI & SECURITY ====================
     let hkCatFilter = 'All';
+    let hkHighCritOnly = false;
+    let hkShowAllLive = false;
 
     function setHkCat(cat) {
       hkCatFilter = cat;
       renderHkTab();
     }
 
+    function toggleHkHighCrit() {
+      hkHighCritOnly = !hkHighCritOnly;
+      hkShowAllLive = false;
+      renderHkTab();
+    }
+
+    function toggleHkShowAllLive() {
+      hkShowAllLive = !hkShowAllLive;
+      renderHkTab();
+    }
+
+    function isAiCloudRelevant(inc) {
+      const txt = `${inc.title || ''} ${inc.summary || ''}`;
+      return /\b(ai|llm|gpt|copilot|gemini|claude|mcp|agent|cloud|azure|aws|microsoft|google|openai|anthropic|zero[- ]?day|api|kubernetes|docker)\b/i.test(txt);
+    }
+
     function renderHkTab() {
       const hkUpdates = RADAR_DATA.hkUpdates || [];
       const hkLive = allIncidents().filter(i => i.platform === 'Hong Kong (HKCERT)');
+      const hkHighCrit = hkLive.filter(i => i.severity === 'Critical' || i.severity === 'High');
+      const hkFresh = hkLive.filter(i => isFreshDate(i.date)).length + hkUpdates.filter(u => isFreshDate(u.date)).length;
+
       document.getElementById('tabHkCount').textContent = hkLive.length;
       document.getElementById('hkLiveCount').textContent = `${hkLive.length} Advisories`;
+      const hcEl = document.getElementById('hkHighCritCount');
+      if (hcEl) hcEl.textContent = `${hkHighCrit.length} High-Priority`;
+      const frEl = document.getElementById('hkFreshCount');
+      if (frEl) frEl.textContent = `${hkFresh} Fresh`;
 
       const brief = RADAR_DATA.dailySummary || {};
       const hkSum = brief.hkSummary || {
@@ -1835,16 +1933,32 @@
         </article>
       `).join('');
 
+      const hcBtn = document.getElementById('hkHighCritToggle');
+      if (hcBtn) {
+        hcBtn.className = hkHighCritOnly
+          ? 'px-2 py-0.5 rounded text-[11px] font-medium border border-[var(--primary)] bg-[var(--primary)] text-[var(--primary-foreground)] cursor-pointer'
+          : 'px-2 py-0.5 rounded text-[11px] font-medium border border-[var(--border)] bg-[var(--background)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] cursor-pointer';
+        hcBtn.textContent = hkHighCritOnly ? `High & Critical Only (${hkHighCrit.length})` : 'High & Critical Only';
+      }
+
+      const filteredLive = hkHighCritOnly ? hkHighCrit : hkLive;
+      const visibleLive = hkShowAllLive ? filteredLive : filteredLive.slice(0, 4);
       const liveEl = document.getElementById('hkLiveReportsList');
-      if (!hkLive.length) {
-        liveEl.innerHTML = `<div class="text-xs text-[var(--muted-foreground)]">No live HKCERT bulletins loaded yet.</div>`;
+      const moreWrap = document.getElementById('hkLiveMoreWrap');
+
+      if (!filteredLive.length) {
+        liveEl.innerHTML = `<div class="text-xs text-[var(--muted-foreground)]">${hkHighCritOnly ? 'No Critical/High HKCERT bulletins right now.' : 'No live HKCERT bulletins loaded yet.'}</div>`;
+        if (moreWrap) moreWrap.classList.add('hidden');
       } else {
-        liveEl.innerHTML = hkLive.map(i => {
+        liveEl.innerHTML = visibleLive.map(i => {
           const href = advisoryUrl(i);
           const idBadge = i.id
             ? (href
               ? `<a href="${escapeHtml(href)}" target="_blank" rel="noopener noreferrer" class="font-mono text-[var(--link)] hover:underline">${escapeHtml(i.id)} &nearr;</a>`
               : `<span class="font-mono text-[var(--muted-foreground)]">${escapeHtml(i.id)}</span>`)
+            : '';
+          const aiTag = isAiCloudRelevant(i)
+            ? `<span class="px-1.5 py-0.2 rounded font-mono badge-ok">AI / Cloud</span>`
             : '';
           return `
           <div class="p-3 rounded-md bg-[var(--content)] border border-[var(--card-border)] space-y-1.5 text-xs">
@@ -1852,6 +1966,7 @@
               <div class="flex flex-wrap items-center gap-1.5">
                 <span class="px-1.5 py-0.2 rounded font-semibold uppercase ${severityClass(i.severity)}">${escapeHtml(i.severity)}</span>
                 ${idBadge}
+                ${aiTag}
                 ${isFreshDate(i.date) ? `<span class="px-1.5 py-0.2 rounded badge-ok font-mono">NEW</span>` : ''}
               </div>
               <span class="font-mono text-[var(--muted-foreground)]">${escapeHtml(i.date)} · ${escapeHtml(i.vector || 'HKCERT')}</span>
@@ -1862,6 +1977,20 @@
             <p class="text-[13px] text-[var(--muted-foreground)] leading-relaxed line-clamp-2">${escapeHtml(i.summary)}</p>
           </div>`;
         }).join('');
+
+        if (moreWrap) {
+          if (filteredLive.length > 4) {
+            moreWrap.classList.remove('hidden');
+            moreWrap.innerHTML = `
+              <button type="button" onclick="toggleHkShowAllLive()"
+                class="px-3 py-1 rounded-md text-xs font-medium border border-[var(--border)] bg-[var(--secondary)] text-[var(--secondary-foreground)] hover:bg-[var(--accent)] cursor-pointer">
+                ${hkShowAllLive ? 'Show top 4 only' : `Show all ${filteredLive.length} HKCERT reports`}
+              </button>
+            `;
+          } else {
+            moreWrap.classList.add('hidden');
+          }
+        }
       }
     }
 
