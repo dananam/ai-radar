@@ -7,6 +7,7 @@
   <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
   <style>
     * { box-sizing: border-box; }
+    html, body { overflow-x: hidden; max-width: 100vw; }
     body {
       background-color: var(--background);
       color: var(--foreground);
@@ -14,7 +15,12 @@
       line-height: 1.5;
       margin: 0;
       padding: 0;
+      -webkit-tap-highlight-color: transparent;
     }
+    button, a, select, input { touch-action: manipulation; }
+    .overflow-x-auto { -webkit-overflow-scrolling: touch; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
     .tab-btn, .chip-btn {
       transition: background-color 150ms ease, color 150ms ease, border-color 150ms ease;
     }
@@ -68,34 +74,34 @@
 <body class="bg-[var(--background)] text-[var(--foreground)] antialiased min-w-0">
 
   <!-- Top Navigation & Global Stack Lens -->
-  <header class="sticky top-0 z-30 bg-[var(--card)] border-b border-[var(--border)]">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-col gap-3">
-      <div class="flex flex-wrap items-center justify-between gap-3">
-        <div class="flex items-center gap-3 min-w-0">
-          <div class="w-9 h-9 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] flex items-center justify-center shrink-0" aria-hidden="true">
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+  <header class="sm:sticky sm:top-0 z-30 bg-[var(--card)] border-b border-[var(--border)]">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 py-2.5 sm:py-3 flex flex-col gap-2.5 sm:gap-3">
+      <div class="flex flex-col sm:flex-row sm:flex-wrap sm:items-center justify-between gap-2.5 sm:gap-3">
+        <div class="flex items-center gap-2.5 sm:gap-3 min-w-0">
+          <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] flex items-center justify-center shrink-0" aria-hidden="true">
+            <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
               <circle cx="12" cy="12" r="9" />
               <circle cx="12" cy="12" r="5" stroke-opacity="0.7" />
               <path stroke-linecap="round" d="M12 12l5-5M12 3v2M21 12h-2M12 19v2M3 12h2" />
             </svg>
           </div>
-          <div class="min-w-0">
-            <div class="flex flex-wrap items-center gap-2">
-              <h1 class="text-base sm:text-lg font-semibold tracking-tight text-[var(--foreground)] truncate">
+          <div class="min-w-0 flex-1">
+            <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
+              <h1 class="text-[15px] sm:text-lg font-semibold tracking-tight text-[var(--foreground)] leading-snug">
                 AI Technology, News &amp; Security Radar
               </h1>
-              <span id="syncStatusPill" class="text-xs font-mono px-2 py-0.5 rounded badge-neutral">Baseline · 8 Dec 2026</span>
-              <span id="delta24hPill" class="text-xs font-mono px-2 py-0.5 rounded badge-ok hidden"></span>
+              <span id="syncStatusPill" class="text-[11px] sm:text-xs font-mono px-2 py-0.5 rounded badge-neutral">Baseline · 8 Dec 2026</span>
+              <span id="delta24hPill" class="text-[11px] sm:text-xs font-mono px-2 py-0.5 rounded badge-ok hidden"></span>
             </div>
-            <p class="text-xs text-[var(--muted-foreground)] truncate">
+            <p class="hidden sm:block text-xs text-[var(--muted-foreground)] truncate">
               Frontier Models, API Pricing, Copilot · Gemini · Grok · Claude · ChatGPT Updates, AI News &amp; CVE Advisories
             </p>
           </div>
         </div>
 
-        <div class="flex flex-wrap items-center gap-2 shrink-0">
+        <div class="flex flex-wrap items-center gap-1.5 sm:gap-2 w-full sm:w-auto shrink-0">
           <select id="stackLens" aria-label="Focus stack lens"
-            class="px-2.5 py-1.5 rounded-md text-xs font-medium border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] cursor-pointer"
+            class="flex-1 sm:flex-none min-w-0 px-2.5 py-2 sm:py-1.5 rounded-md text-xs font-medium border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] cursor-pointer"
             title="Weight models, platform updates & cost simulator toward your preferred stack">
             <option value="All">Stack Lens: All Ecosystems</option>
             <option value="Microsoft / Azure">Focus: Microsoft / Azure</option>
@@ -104,12 +110,12 @@
             <option value="Open-Weight / Self-Hosted">Focus: Open-Weight / Self-Hosted</option>
           </select>
           <button id="currencyToggle" type="button"
-            class="px-2.5 py-1.5 rounded-md text-xs font-mono border border-[var(--border)] bg-[var(--secondary)] text-[var(--secondary-foreground)] hover:opacity-90 cursor-pointer"
+            class="px-2.5 py-2 sm:py-1.5 rounded-md text-xs font-mono border border-[var(--border)] bg-[var(--secondary)] text-[var(--secondary-foreground)] hover:opacity-90 cursor-pointer shrink-0"
             title="Cycle displayed currency: USD, EUR, HKD">
             USD $
           </button>
           <button id="manualRefreshBtn" type="button"
-            class="px-3 py-1.5 rounded-md text-xs font-medium border border-[var(--primary)] bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 cursor-pointer flex items-center gap-1.5"
+            class="px-3 py-2 sm:py-1.5 rounded-md text-xs font-medium border border-[var(--primary)] bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 cursor-pointer flex items-center gap-1.5 shrink-0"
             title="Reload latest live data.json now or trigger a fresh GitHub Actions scrape">
             <svg id="refreshIcon" class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
@@ -117,11 +123,11 @@
             <span id="manualRefreshLabel">Refresh</span>
           </button>
           <button id="exportBriefBtn" type="button"
-            class="px-3 py-1.5 rounded-md text-xs font-medium border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] hover:bg-[var(--accent)] cursor-pointer flex items-center gap-1.5">
+            class="px-2.5 sm:px-3 py-2 sm:py-1.5 rounded-md text-xs font-medium border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] hover:bg-[var(--accent)] cursor-pointer flex items-center gap-1.5 shrink-0">
             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/>
             </svg>
-            <span id="exportBriefLabel">Copy Digest</span>
+            <span id="exportBriefLabel" class="hidden xs:inline sm:inline">Copy Digest</span>
           </button>
         </div>
       </div>
@@ -140,34 +146,34 @@
       </div>
 
       <!-- Primary Tabs -->
-      <nav class="flex items-center gap-1.5 overflow-x-auto whitespace-nowrap pb-0.5" role="tablist" aria-label="Radar sections">
-        <button class="tab-btn px-3 py-1.5 rounded-md text-xs font-medium border border-[var(--border)] bg-transparent text-[var(--muted-foreground)] hover:text-[var(--foreground)] cursor-pointer"
+      <nav class="flex items-center gap-1.5 overflow-x-auto no-scrollbar whitespace-nowrap pb-0.5 -mx-3 px-3 sm:mx-0 sm:px-0" role="tablist" aria-label="Radar sections">
+        <button class="tab-btn px-3 py-2 sm:py-1.5 rounded-md text-xs font-medium border border-[var(--border)] bg-transparent text-[var(--muted-foreground)] hover:text-[var(--foreground)] cursor-pointer shrink-0"
           role="tab" aria-selected="true" data-tab="overview">
           Overview
         </button>
-        <button class="tab-btn px-3 py-1.5 rounded-md text-xs font-medium border border-[var(--border)] bg-transparent text-[var(--muted-foreground)] hover:text-[var(--foreground)] cursor-pointer"
+        <button class="tab-btn px-3 py-2 sm:py-1.5 rounded-md text-xs font-medium border border-[var(--border)] bg-transparent text-[var(--muted-foreground)] hover:text-[var(--foreground)] cursor-pointer shrink-0"
           role="tab" aria-selected="false" data-tab="news">
           AI News &amp; Releases <span class="font-mono ml-1 opacity-80" id="tabNewsCount">0</span>
         </button>
-        <button class="tab-btn px-3 py-1.5 rounded-md text-xs font-medium border border-[var(--border)] bg-transparent text-[var(--muted-foreground)] hover:text-[var(--foreground)] cursor-pointer"
+        <button class="tab-btn px-3 py-2 sm:py-1.5 rounded-md text-xs font-medium border border-[var(--border)] bg-transparent text-[var(--muted-foreground)] hover:text-[var(--foreground)] cursor-pointer shrink-0"
           role="tab" aria-selected="false" data-tab="models">
           Models &amp; Pricing <span class="font-mono ml-1 opacity-80" id="tabModelCount">0</span>
         </button>
-        <button class="tab-btn px-3 py-1.5 rounded-md text-xs font-medium border border-[var(--border)] bg-transparent text-[var(--muted-foreground)] hover:text-[var(--foreground)] cursor-pointer"
+        <button class="tab-btn px-3 py-2 sm:py-1.5 rounded-md text-xs font-medium border border-[var(--border)] bg-transparent text-[var(--muted-foreground)] hover:text-[var(--foreground)] cursor-pointer shrink-0"
           role="tab" aria-selected="false" data-tab="platforms">
           Copilot · Gemini · Grok · More
         </button>
-        <button class="tab-btn px-3 py-1.5 rounded-md text-xs font-medium border border-[var(--border)] bg-transparent text-[var(--muted-foreground)] hover:text-[var(--foreground)] cursor-pointer flex items-center gap-1.5"
+        <button class="tab-btn px-3 py-2 sm:py-1.5 rounded-md text-xs font-medium border border-[var(--border)] bg-transparent text-[var(--muted-foreground)] hover:text-[var(--foreground)] cursor-pointer flex items-center gap-1.5 shrink-0"
           role="tab" aria-selected="false" data-tab="security">
           Security &amp; CVEs
           <span class="px-1.5 py-0.2 rounded font-mono text-xs badge-critical" id="tabSecCount">0</span>
         </button>
-        <button class="tab-btn px-3 py-1.5 rounded-md text-xs font-medium border border-[var(--border)] bg-transparent text-[var(--muted-foreground)] hover:text-[var(--foreground)] cursor-pointer flex items-center gap-1.5"
+        <button class="tab-btn px-3 py-2 sm:py-1.5 rounded-md text-xs font-medium border border-[var(--border)] bg-transparent text-[var(--muted-foreground)] hover:text-[var(--foreground)] cursor-pointer flex items-center gap-1.5 shrink-0"
           role="tab" aria-selected="false" data-tab="hk">
           HK AI &amp; Security
           <span class="px-1.5 py-0.2 rounded font-mono text-xs badge-high" id="tabHkCount">0</span>
         </button>
-        <button class="tab-btn px-3 py-1.5 rounded-md text-xs font-medium border border-[var(--border)] bg-transparent text-[var(--muted-foreground)] hover:text-[var(--foreground)] cursor-pointer"
+        <button class="tab-btn px-3 py-2 sm:py-1.5 rounded-md text-xs font-medium border border-[var(--border)] bg-transparent text-[var(--muted-foreground)] hover:text-[var(--foreground)] cursor-pointer shrink-0"
           role="tab" aria-selected="false" data-tab="calculator">
           Cost Lab &amp; Live Sync
         </button>
@@ -175,10 +181,10 @@
     </div>
   </header>
 
-  <main class="max-w-7xl mx-auto px-4 sm:px-6 py-5 space-y-5 min-w-0">
+  <main class="max-w-7xl mx-auto px-3 sm:px-6 py-4 sm:py-5 space-y-4 sm:space-y-5 min-w-0">
 
     <!-- ==================== TAB 1: OVERVIEW ==================== -->
-    <section id="panel-overview" class="space-y-5">
+    <section id="panel-overview" class="space-y-4 sm:space-y-5">
       <!-- Breaking Alert Strip -->
       <div class="bg-[var(--card)] border border-[var(--border)] rounded-lg p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div class="flex items-start gap-3 min-w-0">
@@ -201,7 +207,7 @@
       </div>
 
       <!-- Daily AI Executive Brief -->
-      <div class="bg-[var(--card)] border border-[var(--border)] rounded-lg p-4 space-y-2.5">
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-lg p-3.5 sm:p-4 space-y-2.5">
         <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-[var(--card-border)]">
           <div class="flex flex-wrap items-center gap-2">
             <h2 class="text-sm font-semibold text-[var(--foreground)]">Daily Executive Brief</h2>
@@ -215,7 +221,7 @@
       </div>
 
       <!-- KPI Cards -->
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3.5">
         <div class="bg-[var(--card)] border border-[var(--border)] rounded-lg p-4">
           <div class="flex items-center justify-between text-xs text-[var(--muted-foreground)]">
             <span>Intelligence Leader</span>
@@ -354,6 +360,10 @@
       </div>
 
       <div class="bg-[var(--card)] border border-[var(--border)] rounded-lg overflow-hidden">
+        <div class="sm:hidden px-3 py-1.5 bg-[var(--content)] border-b border-[var(--card-border)] flex items-center justify-between text-[11px] font-mono text-[var(--muted-foreground)]">
+          <span>Models &amp; API Pricing</span>
+          <span>Swipe horizontally &rarr;</span>
+        </div>
         <div class="overflow-x-auto">
           <table class="w-full text-left border-collapse min-w-[860px]">
             <thead>
@@ -493,48 +503,48 @@
       </div>
 
       <!-- HK Live Daily Signal KPIs -->
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
-        <div class="bg-[var(--card)] border border-[var(--border)] rounded-lg p-4">
-          <div class="flex items-center justify-between text-xs text-[var(--muted-foreground)]">
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3.5">
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-lg p-3 sm:p-4">
+          <div class="flex flex-wrap items-center justify-between gap-1 text-[11px] sm:text-xs text-[var(--muted-foreground)]">
             <span>Live HKCERT Alerts</span>
-            <span class="font-mono text-[var(--chart-1)]">4× Daily HKT</span>
+            <span class="font-mono text-[var(--chart-1)]">4× HKT</span>
           </div>
-          <div class="mt-2 text-lg font-semibold text-[var(--foreground)]" id="hkLiveCount">0 Advisories</div>
-          <p class="mt-1 text-xs text-[var(--muted-foreground)]">Bulletins &amp; HK security news auto-synced from HKCERT</p>
+          <div class="mt-1.5 sm:mt-2 text-base sm:text-lg font-semibold text-[var(--foreground)]" id="hkLiveCount">0 Advisories</div>
+          <p class="mt-1 text-[11px] sm:text-xs text-[var(--muted-foreground)]">Bulletins &amp; HK security news auto-synced from HKCERT</p>
         </div>
 
-        <div class="bg-[var(--card)] border border-[var(--border)] rounded-lg p-4">
-          <div class="flex items-center justify-between text-xs text-[var(--muted-foreground)]">
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-lg p-3 sm:p-4">
+          <div class="flex flex-wrap items-center justify-between gap-1 text-[11px] sm:text-xs text-[var(--muted-foreground)]">
             <span>Critical / High HKCERT</span>
-            <span class="font-mono text-[var(--error)]">Triage First</span>
+            <span class="font-mono text-[var(--error)]">Triage</span>
           </div>
-          <div class="mt-2 text-lg font-semibold text-[var(--foreground)]" id="hkHighCritCount">0 High-Priority</div>
-          <p class="mt-1 text-xs text-[var(--muted-foreground)]">Elevated HKCERT bulletins requiring prompt review</p>
+          <div class="mt-1.5 sm:mt-2 text-base sm:text-lg font-semibold text-[var(--foreground)]" id="hkHighCritCount">0 High-Priority</div>
+          <p class="mt-1 text-[11px] sm:text-xs text-[var(--muted-foreground)]">Elevated HKCERT bulletins requiring prompt review</p>
         </div>
 
-        <div class="bg-[var(--card)] border border-[var(--border)] rounded-lg p-4">
-          <div class="flex items-center justify-between text-xs text-[var(--muted-foreground)]">
-            <span>Urgent Action Reminders</span>
-            <span class="font-mono text-[var(--warning)]">Action Queue</span>
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-lg p-3 sm:p-4">
+          <div class="flex flex-wrap items-center justify-between gap-1 text-[11px] sm:text-xs text-[var(--muted-foreground)]">
+            <span>Urgent Reminders</span>
+            <span class="font-mono text-[var(--warning)]">Queue</span>
           </div>
-          <div class="mt-2 text-lg font-semibold text-[var(--foreground)]" id="hkUrgentRemindersCount">0 Urgent</div>
-          <p class="mt-1 text-xs text-[var(--muted-foreground)]">Active critical alerts &amp; upcoming AI platform cutoffs</p>
+          <div class="mt-1.5 sm:mt-2 text-base sm:text-lg font-semibold text-[var(--foreground)]" id="hkUrgentRemindersCount">0 Urgent</div>
+          <p class="mt-1 text-[11px] sm:text-xs text-[var(--muted-foreground)]">Active critical alerts &amp; upcoming AI platform cutoffs</p>
         </div>
 
-        <div class="bg-[var(--card)] border border-[var(--border)] rounded-lg p-4">
-          <div class="flex items-center justify-between text-xs text-[var(--muted-foreground)]">
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-lg p-3 sm:p-4">
+          <div class="flex flex-wrap items-center justify-between gap-1 text-[11px] sm:text-xs text-[var(--muted-foreground)]">
             <span>New in Last 48h</span>
-            <span class="font-mono text-[var(--success)]">Fresh Signal</span>
+            <span class="font-mono text-[var(--success)]">Fresh</span>
           </div>
-          <div class="mt-2 text-lg font-semibold text-[var(--foreground)]" id="hkFreshCount">0 Fresh</div>
-          <p class="mt-1 text-xs text-[var(--muted-foreground)]">HKCERT bulletins &amp; HK AI updates published within 48h</p>
+          <div class="mt-1.5 sm:mt-2 text-base sm:text-lg font-semibold text-[var(--foreground)]" id="hkFreshCount">0 Fresh</div>
+          <p class="mt-1 text-[11px] sm:text-xs text-[var(--muted-foreground)]">HKCERT bulletins &amp; HK AI updates within 48h</p>
         </div>
       </div>
 
       <!-- Compact HK Policy & Infrastructure Reference Strip -->
-      <div class="bg-[var(--content)] border border-[var(--card-border)] rounded-lg px-3.5 py-2 flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--muted-foreground)]">
+      <div class="bg-[var(--content)] border border-[var(--card-border)] rounded-lg px-3 sm:px-3.5 py-2 flex flex-col sm:flex-row sm:flex-wrap sm:items-center justify-between gap-1.5 sm:gap-2 text-[11px] sm:text-xs text-[var(--muted-foreground)]">
         <span class="font-semibold text-[var(--foreground)] shrink-0">HK Benchmarks (2026):</span>
-        <div class="flex flex-wrap items-center gap-x-4 gap-y-1">
+        <div class="flex flex-wrap items-center gap-x-3 sm:gap-x-4 gap-y-1">
           <span><strong class="text-[var(--foreground)]">PCPD:</strong> 339 breach cases (+50% YoY · 18-measure package)</span>
           <span><strong class="text-[var(--foreground)]">CII Ordinance:</strong> 12h/48h SLA (8 sectors · up to HK$5M)</span>
           <span><strong class="text-[var(--foreground)]">AI Infra:</strong> Cyberport AISC 3,000 PFLOPS · HK$3B Subsidy · KYA</span>
@@ -543,8 +553,8 @@
 
       <!-- HK AI & Policy Updates + Unified HKCERT & Action Reminders -->
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
-        <div class="lg:col-span-7 space-y-3">
-          <div class="bg-[var(--card)] border border-[var(--border)] rounded-lg p-3.5 flex flex-wrap items-center justify-between gap-2">
+        <div class="lg:col-span-7 space-y-3 min-w-0">
+          <div class="bg-[var(--card)] border border-[var(--border)] rounded-lg p-3.5 flex flex-col sm:flex-row sm:flex-wrap sm:items-center justify-between gap-2">
             <div>
               <h2 class="text-sm font-semibold text-[var(--foreground)]">Hong Kong AI Notes, Policy &amp; Ecosystem Updates</h2>
               <p class="text-xs text-[var(--muted-foreground)]">DPO, Cyberport, HKMA/SFC, PCPD, AIRDI &amp; CII Ordinance milestones</p>
@@ -554,11 +564,11 @@
           <div class="space-y-3" id="hkUpdatesList"></div>
         </div>
 
-        <div class="lg:col-span-5">
+        <div class="lg:col-span-5 min-w-0">
           <!-- Unified HK Security Reports (HKCERT) & AI Readiness Action Reminders -->
-          <div class="bg-[var(--card)] border border-[var(--border)] rounded-lg p-4 flex flex-col space-y-4">
-            <div class="pb-3 border-b border-[var(--card-border)] flex items-start justify-between gap-2">
-              <div>
+          <div class="bg-[var(--card)] border border-[var(--border)] rounded-lg p-3.5 sm:p-4 flex flex-col space-y-4">
+            <div class="pb-3 border-b border-[var(--card-border)] flex flex-col sm:flex-row sm:items-start justify-between gap-2">
+              <div class="min-w-0">
                 <h2 class="text-sm font-semibold text-[var(--foreground)]">HK Security Reports (HKCERT) &amp; Action Reminders</h2>
                 <p class="text-xs text-[var(--muted-foreground)]">Live HKCERT bulletins paired with recommended AI readiness &amp; security actions</p>
               </div>
@@ -712,22 +722,22 @@
   </div>
 
   <!-- Add Advisory Modal -->
-  <div id="addIncidentModal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4" role="dialog" aria-modal="true">
-    <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl max-w-lg w-full p-5 space-y-4 shadow-xl">
+  <div id="addIncidentModal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-3 sm:p-4" role="dialog" aria-modal="true">
+    <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl max-w-lg w-full max-h-[90vh] overflow-y-auto p-4 sm:p-5 space-y-4 shadow-xl">
       <div class="flex items-center justify-between pb-2.5 border-b border-[var(--card-border)]">
         <h3 class="text-sm font-semibold text-[var(--foreground)]">Log Custom AI Security Advisory</h3>
         <button id="closeAddModalBtn" type="button" class="p-1 rounded text-[var(--muted-foreground)] hover:text-[var(--foreground)] cursor-pointer" aria-label="Close">&times;</button>
       </div>
       <form id="addIncidentForm" class="space-y-3 text-xs">
-        <div class="grid grid-cols-2 gap-3">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <label class="block space-y-1">
             <span class="text-[var(--muted-foreground)]">CVE / Ref ID</span>
             <input required id="incId" type="text" placeholder="e.g. CVE-2026-99999"
-              class="w-full px-2.5 py-1.5 rounded bg-[var(--background)] border border-[var(--border)] text-[var(--foreground)]" />
+              class="w-full px-2.5 py-2 sm:py-1.5 rounded bg-[var(--background)] border border-[var(--border)] text-[var(--foreground)]" />
           </label>
           <label class="block space-y-1">
             <span class="text-[var(--muted-foreground)]">Severity</span>
-            <select id="incSeverity" class="w-full px-2.5 py-1.5 rounded bg-[var(--background)] border border-[var(--border)] text-[var(--foreground)]">
+            <select id="incSeverity" class="w-full px-2.5 py-2 sm:py-1.5 rounded bg-[var(--background)] border border-[var(--border)] text-[var(--foreground)]">
               <option value="Critical">Critical</option>
               <option value="High">High</option>
               <option value="Medium">Medium</option>
@@ -737,9 +747,9 @@
         <label class="block space-y-1">
           <span class="text-[var(--muted-foreground)]">Title</span>
           <input required id="incTitle" type="text" placeholder="Short description of vulnerability or incident"
-            class="w-full px-2.5 py-1.5 rounded bg-[var(--background)] border border-[var(--border)] text-[var(--foreground)]" />
+            class="w-full px-2.5 py-2 sm:py-1.5 rounded bg-[var(--background)] border border-[var(--border)] text-[var(--foreground)]" />
         </label>
-        <div class="grid grid-cols-2 gap-3">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <label class="block space-y-1">
             <span class="text-[var(--muted-foreground)]">Platform / Vector</span>
             <select id="incPlatform" class="w-full px-2.5 py-1.5 rounded bg-[var(--background)] border border-[var(--border)] text-[var(--foreground)]">
