@@ -611,6 +611,7 @@
           <div id="actionRemindersSummary" class="p-2.5 rounded-md bg-[var(--content)] border border-[var(--card-border)] space-y-1.5 text-xs"></div>
 
           <div class="space-y-2" id="governanceChecklist"></div>
+          <div id="remindersMoreWrap" class="hidden text-center pt-1"></div>
 
           <div class="pt-2.5 border-t border-[var(--card-border)] flex justify-between items-center text-xs text-[var(--muted-foreground)]">
             <span>Auto-synced with HKCERT, CISA KEV &amp; AI cutoffs</span>
@@ -1791,7 +1792,11 @@
       const kpiUrgentEl = document.getElementById('hkUrgentRemindersCount');
       if (kpiUrgentEl) kpiUrgentEl.textContent = `${urgentItems.length} Urgent`;
 
-      const nextDeadline = (RADAR_DATA.deadlines || []).find(d => (d.date || '') >= todayIso);
+      const todayMs = Date.parse(todayIso);
+      const nextDeadline = (RADAR_DATA.deadlines || []).find(d => {
+        const ms = Date.parse(d.date || '');
+        return !Number.isNaN(ms) && ms >= todayMs;
+      });
       const nextCutoffLabel = nextDeadline ? `${nextDeadline.date} (${nextDeadline.vendor})` : 'None imminent';
 
       const linkedRefs = [...liveHkTop, ...combined]
@@ -1819,13 +1824,14 @@
       const urgBtn = document.getElementById('reminderUrgentToggle');
       if (urgBtn) {
         urgBtn.className = reminderUrgentOnly
-          ? 'px-2 py-0.5 rounded text-[11px] font-medium border border-[var(--primary)] bg-[var(--primary)] text-[var(--primary-foreground)] cursor-pointer'
-          : 'px-2 py-0.5 rounded text-[11px] font-medium border border-[var(--border)] bg-[var(--background)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] cursor-pointer';
+          ? 'px-2.5 py-1 rounded text-[11px] font-medium border border-[var(--primary)] bg-[var(--primary)] text-[var(--primary-foreground)] cursor-pointer'
+          : 'px-2.5 py-1 rounded text-[11px] font-medium border border-[var(--border)] bg-[var(--background)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] cursor-pointer';
         urgBtn.textContent = reminderUrgentOnly ? `Urgent Only (${urgentItems.length})` : 'Urgent Only';
       }
 
-      const shown = reminderUrgentOnly ? urgentItems : combined;
-      document.getElementById('governanceChecklist').innerHTML = shown.map(item => {
+      const filteredReminders = reminderUrgentOnly ? urgentItems : combined;
+      const visibleReminders = window._reminderShowAll ? filteredReminders : filteredReminders.slice(0, 4);
+      document.getElementById('governanceChecklist').innerHTML = visibleReminders.map(item => {
         const tagLabel = item.displayTag || item.tag;
         const badgeCls = item.critical
           ? 'badge-critical'
@@ -1840,7 +1846,7 @@
         return `
           <div class="p-2.5 rounded-md bg-[var(--content)] border border-[var(--card-border)] ${accentBorder} ${dimCls} space-y-1.5 text-xs">
             <div class="flex items-start justify-between gap-2">
-              <span class="font-medium text-[var(--foreground)] leading-snug">${linkifyAdvisoryIds(item.title, item.url)}</span>
+              <span class="font-medium text-[var(--foreground)] leading-snug break-words">${linkifyAdvisoryIds(item.title, item.url)}</span>
               <span class="px-1.5 py-0.2 rounded font-mono shrink-0 ${badgeCls}">${escapeHtml(tagLabel)}</span>
             </div>
             <div class="flex items-center justify-between gap-2 text-[var(--muted-foreground)]">
@@ -1850,6 +1856,21 @@
           </div>
         `;
       }).join('');
+
+      const remMore = document.getElementById('remindersMoreWrap');
+      if (remMore) {
+        if (filteredReminders.length > 4) {
+          remMore.classList.remove('hidden');
+          remMore.innerHTML = `
+            <button type="button" onclick="window._reminderShowAll = !window._reminderShowAll; renderChecklist();"
+              class="px-3 py-1 rounded-md text-xs font-medium border border-[var(--border)] bg-[var(--secondary)] text-[var(--secondary-foreground)] hover:bg-[var(--accent)] cursor-pointer">
+              ${window._reminderShowAll ? 'Show top 4 only' : `Show all ${filteredReminders.length} reminders`}
+            </button>
+          `;
+        } else {
+          remMore.classList.add('hidden');
+        }
+      }
     }
 
     function renderPipelineStatus() {
@@ -2229,6 +2250,19 @@
 
     window.addEventListener('themechange', () => renderFrontierChart());
     rerenderAll();
+
+    // Auto-hydrate live data.json when viewing a dev/offline snapshot (e.g. raw.githack.com or local preview)
+    if (!RADAR_DATA.meta || RADAR_DATA.meta.sourceMode !== 'live-merged') {
+      fetch('https://dananam.github.io/ai-radar/data.json?t=' + Date.now(), { cache: 'no-store' })
+        .then(r => (r.ok ? r.json() : null))
+        .then(j => {
+          if (j && Array.isArray(j.models)) {
+            RADAR_DATA = j;
+            rerenderAll();
+          }
+        })
+        .catch(() => {});
+    }
   </script>
 </body>
 </html>
