@@ -543,7 +543,7 @@
           <div class="space-y-3" id="hkUpdatesList"></div>
         </div>
 
-        <div class="lg:col-span-5">
+        <div class="lg:col-span-5 space-y-4">
           <!-- Live HKCERT Security Issue Reports -->
           <div class="bg-[var(--card)] border border-[var(--border)] rounded-lg p-4 space-y-3">
             <div class="flex items-center justify-between gap-2 pb-2.5 border-b border-[var(--card-border)]">
@@ -555,6 +555,22 @@
                 class="text-xs text-[var(--link)] hover:underline shrink-0">HKCERT &nearr;</a>
             </div>
             <div class="space-y-2.5" id="hkLiveReportsList"></div>
+          </div>
+
+          <!-- AI Readiness & Security Action Reminders -->
+          <div class="bg-[var(--card)] border border-[var(--border)] rounded-lg p-4 flex flex-col space-y-3">
+            <div class="pb-3 border-b border-[var(--card-border)] flex items-center justify-between gap-2">
+              <div>
+                <h2 class="text-sm font-semibold text-[var(--foreground)]">AI Readiness &amp; Security Action Reminders</h2>
+                <p class="text-xs text-[var(--muted-foreground)]">Recommended actions based on recent AI updates &amp; reported security incidents</p>
+              </div>
+              <span class="text-xs font-mono px-2 py-0.5 rounded badge-high" id="checklistScore">Action Guide</span>
+            </div>
+            <div class="space-y-2" id="governanceChecklist"></div>
+            <div class="pt-2 border-t border-[var(--card-border)] flex justify-between items-center text-xs text-[var(--muted-foreground)]">
+              <span>Auto-synced with latest HKCERT, CISA KEV &amp; AI cutoffs</span>
+              <button type="button" onclick="switchTab('security')" class="text-[var(--link)] hover:underline cursor-pointer">View All Advisories &rarr;</button>
+            </div>
           </div>
         </div>
       </div>
@@ -627,22 +643,6 @@
         </div>
 
         <div class="lg:col-span-5 space-y-4 flex flex-col">
-          <!-- AI Readiness & Security Action Reminders -->
-          <div class="bg-[var(--card)] border border-[var(--border)] rounded-lg p-4 flex flex-col space-y-3">
-            <div class="pb-3 border-b border-[var(--card-border)] flex items-center justify-between gap-2">
-              <div>
-                <h2 class="text-sm font-semibold text-[var(--foreground)]">AI Readiness &amp; Security Action Reminders</h2>
-                <p class="text-xs text-[var(--muted-foreground)]">Recommended actions based on recent AI updates &amp; reported security incidents</p>
-              </div>
-              <span class="text-xs font-mono px-2 py-0.5 rounded badge-high" id="checklistScore">Action Guide</span>
-            </div>
-            <div class="space-y-2" id="governanceChecklist"></div>
-            <div class="pt-2 border-t border-[var(--card-border)] flex justify-between items-center text-xs text-[var(--muted-foreground)]">
-              <span>Auto-synced with latest HKCERT, CISA KEV &amp; AI cutoffs</span>
-              <button type="button" onclick="switchTab('security')" class="text-[var(--link)] hover:underline cursor-pointer">View All Advisories &rarr;</button>
-            </div>
-          </div>
-
           <!-- Automated Live Feed Pipeline Panel -->
           <div class="bg-[var(--card)] border border-[var(--border)] rounded-lg p-4 space-y-2.5 text-xs">
             <div class="flex items-center justify-between">
