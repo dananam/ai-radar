@@ -28,19 +28,19 @@ Outputs:
 
 ## Automate Daily / Hourly Updates
 
-### Option A: Linux / macOS Cron (daily at 09:00, 12:00, 14:00, 16:00 HKT / 01:00, 04:00, 06:00, 08:00 UTC)
+### Option A: Linux / macOS Cron (Mon–Fri HKT at 09:00, 12:00, 14:00, 16:00 HKT / 01:00, 04:00, 06:00, 08:00 UTC)
 ```cron
-0 1,4,6,8 * * * /usr/bin/python3 /home/antigravity/ai-radar/fetch_updates.py >> /home/antigravity/ai-radar/sync.log 2>&1
+0 1,4,6,8 * * 1-5 /usr/bin/python3 /home/antigravity/ai-radar/fetch_updates.py >> /home/antigravity/ai-radar/sync.log 2>&1
 ```
 
-### Option B: GitHub Actions + GitHub Pages
-Already configured in `.github/workflows/update-radar.yml` to run daily at **09:00, 12:00, 14:00, and 16:00 HKT (01:00, 04:00, 06:00, 08:00 UTC)**:
+### Option B: Cloudflare Worker Cron + GitHub Actions + GitHub Pages
+Configured in `wrangler.toml` / `cloudflare-worker/wrangler.toml` and `.github/workflows/update-radar.yml` to run on **Hong Kong working days (Mon–Fri, excluding Hong Kong public holidays via 1823 API)** at **09:00, 12:00, 14:00, and 16:00 HKT (01:00, 04:00, 06:00, 08:00 UTC)**. Manual triggers (`workflow_dispatch` and `POST /api/refresh`) remain unrestricted for testing.
 
 ```yaml
 name: Refresh AI Radar
 on:
   schedule:
-    - cron: "0 1,4,6,8 * * *"
+    - cron: "0 1,4,6,8 * * 1-5"
   workflow_dispatch:
 
 jobs:

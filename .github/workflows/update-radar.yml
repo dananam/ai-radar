@@ -1,9 +1,24 @@
 name: Refresh AI Radar & Deploy Pages
 
 on:
-  # Exact HKT schedule (09:00, 12:00, 14:00, 16:00 HKT) is triggered via Cloudflare Worker Cron Triggers
-  # (see wrangler.toml -> [triggers]) calling workflow_dispatch to avoid GitHub Actions cron delays.
+  # Exact HKT weekday schedule (Mon-Fri 09:00, 12:00, 14:00, 16:00 HKT) is triggered via Cloudflare Worker
+  # Cron Triggers (see wrangler.toml -> [triggers]) calling workflow_dispatch with trigger_source=scheduled.
+  # Manual workflow_dispatch defaults to trigger_source=manual and bypasses the weekend/HK holiday guard.
   workflow_dispatch:
+    inputs:
+      trigger_source:
+        description: "Trigger source (manual runs bypass weekend/HK holiday guard)"
+        required: false
+        default: "manual"
+        type: choice
+        options:
+          - manual
+          - scheduled
+      force_run:
+        description: "Force run even on weekend or Hong Kong public holiday"
+        required: false
+        default: false
+        type: boolean
   push:
     branches: ["main"]
 
@@ -31,7 +46,34 @@ jobs:
         with:
           python-version: "3.12"
 
+      - name: Check HKT weekday & Hong Kong public holiday guard
+        id: schedule_guard
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          TRIGGER_SOURCE: ${{ inputs.trigger_source || 'manual' }}
+          FORCE_RUN: ${{ inputs.force_run && 'true' || 'false' }}
+        run: |
+          if [ "$FORCE_RUN" = "true" ]; then
+            echo "should_run=true" >> "$GITHUB_OUTPUT"
+            echo "reason=force_run" >> "$GITHUB_OUTPUT"
+            echo "Bypassing weekend/HK holiday guard (force_run=true)."
+          elif [ "$EVENT_NAME" = "schedule" ] || { [ "$EVENT_NAME" = "workflow_dispatch" ] && [ "$TRIGGER_SOURCE" = "scheduled" ]; }; then
+            python3 hk_schedule_guard.py
+          else
+            echo "should_run=true" >> "$GITHUB_OUTPUT"
+            echo "reason=bypassed_${EVENT_NAME}_${TRIGGER_SOURCE}" >> "$GITHUB_OUTPUT"
+            echo "Bypassing weekend/HK holiday guard (event=${EVENT_NAME}, trigger_source=${TRIGGER_SOURCE})."
+          fi
+
+      - name: Skip summary on weekend or Hong Kong public holiday
+        if: steps.schedule_guard.outputs.should_run != 'true'
+        run: |
+          echo "Early exit: skipping AI Radar fetch, dashboard deploy, and Telegram push."
+          echo "HKT date: ${{ steps.schedule_guard.outputs.hkt_date }} (${{ steps.schedule_guard.outputs.weekday }})"
+          echo "Reason: ${{ steps.schedule_guard.outputs.reason }} ${{ steps.schedule_guard.outputs.holiday_name }}"
+
       - name: Fetch live AI pricing, RSS news, HKCERT/CISA/NVD CVEs, AI brief & Telegram update
+        if: steps.schedule_guard.outputs.should_run == 'true'
         env:
           OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
@@ -43,13 +85,16 @@ jobs:
         run: python3 fetch_updates.py
 
       - name: Configure GitHub Pages
+        if: steps.schedule_guard.outputs.should_run == 'true'
         uses: actions/configure-pages@v5
 
       - name: Upload Pages artifact
+        if: steps.schedule_guard.outputs.should_run == 'true'
         uses: actions/upload-pages-artifact@v3
         with:
           path: dist
 
       - name: Deploy to GitHub Pages
+        if: steps.schedule_guard.outputs.should_run == 'true'
         id: deployment
         uses: actions/deploy-pages@v4

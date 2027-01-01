@@ -10,6 +10,8 @@
  *   - WEBHOOK_SECRET    (optional: secret token verified via X-Telegram-Bot-Api-Secret-Token)
  */
 
+import { evaluateHktScheduleGuard } from "./hk_schedule_guard.mjs";
+
 const DEFAULT_DATA_URL = "https://dananam.github.io/ai-radar/data.json";
 const DEFAULT_MODEL = "gemini-3.5-flash-lite";
 
@@ -138,7 +140,7 @@ async function askGemini(question, data, env) {
   return json.candidates?.[0]?.content?.parts?.[0]?.text?.trim() || "暫時生成唔到回覆，請遲啲再試。";
 }
 
-async function dispatchRadarWorkflow(env) {
+async function dispatchRadarWorkflow(env, triggerSource = "manual") {
   if (!env.GITHUB_PAT) {
     return { dispatched: false, status: 200, reason: "GITHUB_PAT not configured" };
   }
@@ -152,21 +154,53 @@ async function dispatchRadarWorkflow(env) {
         "User-Agent": "AIRadarWorker/1.0",
         "Content-Type": "application/json",
       },
-      body: JSON.stringify({ ref: "main" }),
+      body: JSON.stringify({
+        ref: "main",
+        inputs: {
+          trigger_source: triggerSource,
+        },
+      }),
     }
   );
-  return { dispatched: ghResp.ok, status: ghResp.status };
+  return { dispatched: ghResp.ok, status: ghResp.status, triggerSource };
 }
 
 export default {
   async scheduled(event, env, ctx) {
     ctx.waitUntil(
       (async () => {
-        const res = await dispatchRadarWorkflow(env);
+        const now = event?.scheduledTime ? new Date(event.scheduledTime) : new Date();
+        const guard = await evaluateHktScheduleGuard(now);
+        if (!guard.shouldRun) {
+          console.log(
+            JSON.stringify({
+              event: "scheduled_radar_skip",
+              cron: event?.cron || null,
+              ...guard,
+            })
+          );
+          return;
+        }
+
+        const res = await dispatchRadarWorkflow(env, "scheduled");
         if (!res.dispatched) {
-          console.error("Scheduled radar dispatch failed:", JSON.stringify(res));
+          console.error(
+            JSON.stringify({
+              event: "scheduled_radar_dispatch_failed",
+              cron: event?.cron || null,
+              guard,
+              result: res,
+            })
+          );
         } else {
-          console.log(`Scheduled radar dispatch succeeded (${event.cron}) -> HTTP ${res.status}`);
+          console.log(
+            JSON.stringify({
+              event: "scheduled_radar_dispatch_succeeded",
+              cron: event?.cron || null,
+              guard,
+              status: res.status,
+            })
+          );
         }
       })()
     );
@@ -179,7 +213,7 @@ export default {
       return new Response("AI Radar Telegram Bot Worker is running.", { status: 200 });
     }
     if (request.method === "POST" && url.pathname === "/api/refresh") {
-      const res = await dispatchRadarWorkflow(env);
+      const res = await dispatchRadarWorkflow(env, "manual");
       const httpStatus = res.reason ? 200 : res.dispatched ? 200 : 502;
       return new Response(JSON.stringify(res), {
         status: httpStatus,
