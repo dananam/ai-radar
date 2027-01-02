@@ -107,7 +107,7 @@ test("worker.scheduled skips GitHub dispatch on HK public holiday", async () => 
   try {
     const tasks = [];
     await worker.scheduled(
-      { cron: "0 1,4,6,8 * * 1-5", scheduledTime: Date.parse("2027-01-01T01:00:00Z") },
+      { cron: "0 1,4,6,8 * * MON-FRI", scheduledTime: Date.parse("2027-01-01T01:00:00Z") },
       { GITHUB_PAT: "test-token" },
       { waitUntil: (p) => tasks.push(p) }
     );
@@ -131,7 +131,7 @@ test("worker.scheduled dispatches workflow with trigger_source=scheduled on HKT 
   try {
     const tasks = [];
     await worker.scheduled(
-      { cron: "0 1,4,6,8 * * 1-5", scheduledTime: Date.parse("2027-01-04T01:00:00Z") },
+      { cron: "0 1,4,6,8 * * MON-FRI", scheduledTime: Date.parse("2027-01-04T01:00:00Z") },
       { GITHUB_PAT: "test-token" },
       { waitUntil: (p) => tasks.push(p) }
     );
