@@ -12,15 +12,19 @@
     /* unslop-dashboard: tokens and components from the Fintrack budget board
        Fonts: Geist and Inter (both free, SIL Open Font License) */
     :root {
-      color-scheme: light;
+      color-scheme: light dark;
       /* surfaces */
       --bg: #ffffff;
+      --surface: #ffffff;
+      --card-hover: #fcfcfd;
       --column: #f9f9fb;
       --field: #f1f3f7;
       --active: #f5f5f7;
       --chip: #f2f4f7;
       --side: linear-gradient(90deg, #fbf9f7, #f8f7fc);
       --side-active: linear-gradient(90deg, #f0eeec, #ebeaef);
+      --nav-hover: rgba(17, 17, 17, .035);
+      --backdrop: rgba(17, 17, 17, .38);
       /* lines */
       --line: #e5e7eb;
       --line-soft: #ebebeb;
@@ -30,8 +34,11 @@
       --ink-2: #5e5e60;
       --ink-3: #6b7280;
       --ink-4: #9ca3af;
+      --avatar-bg: #111111;
+      --avatar-fg: #ffffff;
       /* brand + accents */
       --blue: #194afb;
+      --blue-btn: #194afb;
       --blue-hi: #5d78f8;
       --blue-line: #153eda;
       --blue-chart: #3b67f6;
@@ -40,6 +47,7 @@
       --green: #16a34a;
       --purple: #7c3aed;
       --red: #ff1f00;
+      --tick-muted: #cfcfd2;
       /* status: soft fill + AA text (>= 4.5:1) */
       --ok-bg: #e4f9eb;
       --ok: #269f47;
@@ -81,6 +89,120 @@
       --font: "Geist", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
       --font-ui: "Inter", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
       --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) {
+        color-scheme: dark;
+        --bg: #0b101b;
+        --surface: #111827;
+        --card-hover: #161f33;
+        --column: #151d2e;
+        --field: #182234;
+        --active: #1e293b;
+        --chip: #1e293b;
+        --side: linear-gradient(180deg, #0e1422, #0b101b);
+        --side-active: linear-gradient(90deg, #1a2338, #1e293b);
+        --nav-hover: rgba(255, 255, 255, .055);
+        --backdrop: rgba(2, 6, 23, .72);
+        --line: #1f2a3e;
+        --line-soft: #1a2436;
+        --line-deep: #334155;
+        --ink: #f1f5f9;
+        --ink-2: #94a3b8;
+        --ink-3: #8394ab;
+        --ink-4: #64748b;
+        --avatar-bg: #1e293b;
+        --avatar-fg: #f1f5f9;
+        --blue: #60a5fa;
+        --blue-btn: #2563eb;
+        --blue-hi: #3b82f6;
+        --blue-line: #1d4ed8;
+        --blue-chart: #60a5fa;
+        --blue-soft: #93c5fd;
+        --orange: #fb923c;
+        --green: #4ade80;
+        --purple: #a78bfa;
+        --red: #f87171;
+        --tick-muted: #2d3a52;
+        --ok-bg: rgba(34, 197, 94, .16);
+        --ok: #4ade80;
+        --ok-aa: #4ade80;
+        --wait-bg: rgba(245, 158, 11, .18);
+        --wait: #fbbf24;
+        --wait-aa: #fbbf24;
+        --bad-bg: rgba(239, 68, 68, .18);
+        --bad: #f87171;
+        --bad-aa: #f87171;
+        --track-bg: rgba(139, 92, 246, .22);
+        --track: #c4b5fd;
+        --track-aa: #c4b5fd;
+        --chart-1: #38bdf8;
+        --chart-2: #2dd4bf;
+        --chart-3: #60a5fa;
+        --chart-4: #fbbf24;
+        --chart-5: #34d399;
+        --chart-6: #a78bfa;
+        --raise: 0 4px 8px rgba(0, 0, 0, .28);
+      }
+    }
+
+    :root[data-theme="dark"] {
+      color-scheme: dark;
+      --bg: #0b101b;
+      --surface: #111827;
+      --card-hover: #161f33;
+      --column: #151d2e;
+      --field: #182234;
+      --active: #1e293b;
+      --chip: #1e293b;
+      --side: linear-gradient(180deg, #0e1422, #0b101b);
+      --side-active: linear-gradient(90deg, #1a2338, #1e293b);
+      --nav-hover: rgba(255, 255, 255, .055);
+      --backdrop: rgba(2, 6, 23, .72);
+      --line: #1f2a3e;
+      --line-soft: #1a2436;
+      --line-deep: #334155;
+      --ink: #f1f5f9;
+      --ink-2: #94a3b8;
+      --ink-3: #8394ab;
+      --ink-4: #64748b;
+      --avatar-bg: #1e293b;
+      --avatar-fg: #f1f5f9;
+      --blue: #60a5fa;
+      --blue-btn: #2563eb;
+      --blue-hi: #3b82f6;
+      --blue-line: #1d4ed8;
+      --blue-chart: #60a5fa;
+      --blue-soft: #93c5fd;
+      --orange: #fb923c;
+      --green: #4ade80;
+      --purple: #a78bfa;
+      --red: #f87171;
+      --tick-muted: #2d3a52;
+      --ok-bg: rgba(34, 197, 94, .16);
+      --ok: #4ade80;
+      --ok-aa: #4ade80;
+      --wait-bg: rgba(245, 158, 11, .18);
+      --wait: #fbbf24;
+      --wait-aa: #fbbf24;
+      --bad-bg: rgba(239, 68, 68, .18);
+      --bad: #f87171;
+      --bad-aa: #f87171;
+      --track-bg: rgba(139, 92, 246, .22);
+      --track: #c4b5fd;
+      --track-aa: #c4b5fd;
+      --chart-1: #38bdf8;
+      --chart-2: #2dd4bf;
+      --chart-3: #60a5fa;
+      --chart-4: #fbbf24;
+      --chart-5: #34d399;
+      --chart-6: #a78bfa;
+      --raise: 0 4px 8px rgba(0, 0, 0, .28);
+    }
+
+    :root[data-theme="light"] {
+      color-scheme: light;
     }
 
     * { box-sizing: border-box; }
@@ -159,7 +281,7 @@
       color: var(--ink);
       cursor: pointer;
     }
-    .nav:hover { background: rgba(17, 17, 17, .035); }
+    .nav:hover { background: var(--nav-hover); }
     .nav[aria-selected="true"], .nav[aria-current="page"] { background: var(--side-active); }
     .nav[aria-selected="true"] .icon, .nav[aria-current="page"] .icon { color: var(--ink); }
     .nav .n {
@@ -181,7 +303,7 @@
       align-items: center;
       gap: 10px;
       padding: var(--s3);
-      background: #fff;
+      background: var(--surface);
       border: 1px solid var(--line-soft);
       border-bottom-color: var(--line-deep);
       border-radius: var(--r-card);
@@ -196,8 +318,9 @@
       border-radius: var(--r-pill);
       display: grid;
       place-items: center;
-      background: var(--ink);
-      color: #fff;
+      background: var(--avatar-bg);
+      color: var(--avatar-fg);
+      border: 1px solid var(--line);
       font: 600 11px var(--font-ui);
     }
 
@@ -262,21 +385,22 @@
       outline: 0;
       font-size: 12.5px;
     }
-    .search input::placeholder { color: #5c5d61; opacity: 1; }
+    .search input::placeholder { color: var(--ink-3); opacity: 1; }
     .search:focus-within { outline: 2px solid var(--blue); }
     .kbd {
-      background: #fff;
+      background: var(--surface);
+      border: 1px solid var(--line-soft);
       border-radius: var(--r-pill);
-      padding: 4px 6px;
+      padding: 3px 6px;
       font: 500 10px/1 var(--font-ui);
-      color: #373d49;
+      color: var(--ink-2);
     }
     .top-select {
       height: 32px;
       padding: 0 8px;
       border: 1px solid var(--line);
       border-radius: var(--r-control);
-      background: #fff;
+      background: var(--surface);
       font: 500 12.5px var(--font-ui);
       color: var(--ink);
       cursor: pointer;
@@ -307,10 +431,10 @@
       padding: 0 13px;
       border: 1px solid var(--blue-line);
       border-radius: var(--r-control);
-      background: linear-gradient(var(--blue-hi), var(--blue));
+      background: linear-gradient(var(--blue-hi), var(--blue-btn));
       color: #fff;
       font: 500 12.5px var(--font-ui);
-      box-shadow: inset 0 4px 4px rgba(255, 255, 255, .19);
+      box-shadow: inset 0 4px 4px rgba(255, 255, 255, .16);
       cursor: pointer;
       white-space: nowrap;
     }
@@ -385,7 +509,7 @@
       white-space: nowrap;
       cursor: pointer;
     }
-    .chip-btn:hover { color: var(--ink); background: rgba(17, 17, 17, .03); }
+    .chip-btn:hover { color: var(--ink); background: var(--nav-hover); }
     .chip-btn[data-active="true"] {
       background: var(--active);
       color: var(--ink);
@@ -399,7 +523,7 @@
       padding: 0 11px;
       border: 1px solid var(--line);
       border-radius: var(--r-box);
-      background: #fff;
+      background: var(--surface);
       font: 500 12.5px var(--font-ui);
       color: var(--ink);
       white-space: nowrap;
@@ -417,7 +541,7 @@
       padding: 0 11px;
       border: 1px solid var(--line);
       border-radius: var(--r-box);
-      background: #fff;
+      background: var(--surface);
       font: 400 13px var(--font-ui);
       color: var(--ink);
     }
@@ -439,7 +563,7 @@
       padding: var(--s5) var(--s6) 14px;
       border: 1px solid var(--line);
       border-radius: var(--r-stat);
-      background: #fff;
+      background: var(--surface);
       text-align: left;
     }
     .stat-clickable { cursor: pointer; }
@@ -516,9 +640,9 @@
     .pill.track, .badge-medium { background: var(--track-bg); color: var(--track-aa); }
     .pill.neutral, .badge-neutral { background: var(--chip); color: var(--ink-2); }
 
-    /* Surfaces & Panels (white on white, 1px hairline border) */
+    /* Surfaces & Panels (hairline border) */
     .panel {
-      background: #fff;
+      background: var(--surface);
       border: 1px solid var(--line);
       border-radius: var(--r-column);
       padding: var(--s5) var(--s6);
@@ -620,18 +744,18 @@
       padding: 0 5px;
       display: grid;
       place-items: center;
-      background: #fff;
+      background: var(--surface);
       border: 1px solid var(--line-soft);
       border-bottom-color: var(--line-deep);
       border-radius: var(--r-control);
       box-shadow: var(--raise);
       font: 500 10.5px var(--font-ui);
-      color: #374151;
+      color: var(--ink-2);
       font-variant-numeric: tabular-nums;
       margin-left: auto;
     }
     .card {
-      background: #fff;
+      background: var(--surface);
       border: 1px solid var(--line);
       border-radius: var(--r-card);
       padding: 12px 14px;
@@ -640,7 +764,7 @@
       gap: var(--s3);
     }
     .card-clickable { cursor: pointer; }
-    .card-clickable:hover { border-color: var(--line-deep); background: #fcfcfd; }
+    .card-clickable:hover { border-color: var(--line-deep); background: var(--card-hover); }
     .card-top {
       display: flex;
       align-items: center;
@@ -685,7 +809,7 @@
     .card-foot-lead { color: var(--ink); font-weight: 500; display: inline-flex; align-items: center; gap: 4px; }
     .card-dim { opacity: 0.65; }
 
-    /* Progress Bars (Fintrack: thin 5px on cards, thick 15px on stat cards with white marker) */
+    /* Progress Bars (Fintrack: thin 5px on cards, thick 15px on stat cards with surface marker) */
     .bar {
       position: relative;
       height: 5px;
@@ -707,7 +831,7 @@
       top: 1px;
       width: 3px;
       bottom: 1px;
-      background: #fff;
+      background: var(--surface);
       border-radius: 1px;
     }
     .bar.lg { height: 15px; border-radius: 4px; }
@@ -715,7 +839,7 @@
 
     /* Tables (unslop-dashboard spec: no outer shadow, 1px row lines, 44px+ rows, 12/500 grey header, right-aligned tabular nums) */
     .table-wrap {
-      background: #fff;
+      background: var(--surface);
       border: 1px solid var(--line);
       border-radius: var(--r-column);
       overflow: hidden;
@@ -797,9 +921,9 @@
       pointer-events: none;
       padding: 10px 12px;
       border-radius: var(--r-box);
-      background: #fff;
+      background: var(--surface);
       border: 1px solid var(--line-deep);
-      box-shadow: 0 8px 20px rgba(17, 17, 17, .08);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, .24);
       font-size: 12px;
       max-width: 240px;
     }
@@ -890,7 +1014,7 @@
     .ref-chip {
       padding: 2px 7px;
       border-radius: var(--r-pill);
-      background: #fff;
+      background: var(--surface);
       border: 1px solid var(--line);
       font: 500 11px var(--font-mono);
       color: var(--blue);
@@ -902,7 +1026,7 @@
       position: fixed;
       inset: 0;
       z-index: 60;
-      background: rgba(17, 17, 17, .38);
+      background: var(--backdrop);
       backdrop-filter: blur(2px);
       display: flex;
       align-items: center;
@@ -910,7 +1034,7 @@
       padding: var(--s5);
     }
     .modal-box {
-      background: #fff;
+      background: var(--surface);
       border: 1px solid var(--line);
       border-radius: var(--r-stat);
       max-width: 580px;
@@ -918,7 +1042,7 @@
       max-height: 88vh;
       overflow-y: auto;
       padding: var(--s6);
-      box-shadow: 0 20px 50px rgba(17, 17, 17, .14);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, .28);
       display: flex;
       flex-direction: column;
       gap: var(--s5);
@@ -941,7 +1065,7 @@
       padding: 8px 10px;
       border: 1px solid var(--line);
       border-radius: var(--r-box);
-      background: #fff;
+      background: var(--surface);
       font: 400 13px var(--font-ui);
       color: var(--ink);
     }
@@ -956,7 +1080,7 @@
       padding: var(--s8) var(--s5);
       text-align: center;
       color: var(--ink-2);
-      background: #fff;
+      background: var(--surface);
       border: 1px solid var(--line);
       border-radius: var(--r-column);
       font-size: 13.5px;
@@ -1167,6 +1291,19 @@
         <button id="currencyToggle" type="button" class="ghost mono"
           title="Cycle displayed currency: USD, EUR, HKD">
           USD $
+        </button>
+
+        <button id="themeToggle" type="button" class="ghost"
+          aria-label="Toggle dark mode"
+          title="Toggle dark / light theme">
+          <svg id="themeIconSun" class="icon hidden" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <circle cx="12" cy="12" r="4" stroke="currentColor" stroke-width="1.5" />
+            <path d="M12 2V4.5M12 19.5V22M4.93 4.93L6.7 6.7M17.3 17.3L19.07 19.07M2 12H4.5M19.5 12H22M4.93 19.07L6.7 17.3M17.3 6.7L19.07 4.93" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+          </svg>
+          <svg id="themeIconMoon" class="icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M20.5 14.5A8.5 8.5 0 1 1 9.5 3.5a6.8 6.8 0 0 0 11 11Z" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+          <span id="themeToggleLabel">Dark</span>
         </button>
 
         <button id="exportBriefBtn" type="button" class="ghost">
@@ -1926,7 +2063,7 @@
       const g = 7, w = values.length * g, max = Math.max(...values, 1);
       const s = values.map((v, i) => {
         const h = Math.max(3, (v / max) * height), x = i * g + g / 2;
-        return `<line x1="${x}" x2="${x}" y1="${height}" y2="${height - h}" stroke="${i >= from && i <= to ? color : '#cfcfd2'}" stroke-width="2.5" stroke-linecap="round" vector-effect="non-scaling-stroke"/>`;
+        return `<line x1="${x}" x2="${x}" y1="${height}" y2="${height - h}" stroke="${i >= from && i <= to ? color : 'var(--tick-muted)'}" stroke-width="2.5" stroke-linecap="round" vector-effect="non-scaling-stroke"/>`;
       }).join('');
       return _microSvg(w, height, s, label);
     }
@@ -2224,28 +2361,28 @@
       let out = '';
       const sweetX2 = xPos(3.2);
       const sweetY2 = yPos(46);
-      out += `<rect x="${pad.left}" y="${pad.top}" width="${sweetX2 - pad.left}" height="${sweetY2 - pad.top}" fill="#16a34a" fill-opacity="0.06" rx="4" />`;
-      out += `<text x="${pad.left + 8}" y="${pad.top + 16}" font-size="11.5" fill="#187a33" font-weight="600">Value Sweet Spot</text>`;
-      out += `<text x="${W - pad.right - 6}" y="${pad.top + 14}" text-anchor="end" font-size="11" fill="#6b7280">Frontier Premium</text>`;
-      out += `<text x="${pad.left + 8}" y="${H - pad.bottom - 8}" font-size="11" fill="#6b7280">High-Volume / Economy</text>`;
+      out += `<rect x="${pad.left}" y="${pad.top}" width="${sweetX2 - pad.left}" height="${sweetY2 - pad.top}" fill="var(--green)" fill-opacity="0.08" rx="4" />`;
+      out += `<text x="${pad.left + 8}" y="${pad.top + 16}" font-size="11.5" fill="var(--ok-aa)" font-weight="600">Value Sweet Spot</text>`;
+      out += `<text x="${W - pad.right - 6}" y="${pad.top + 14}" text-anchor="end" font-size="11" fill="var(--ink-3)">Frontier Premium</text>`;
+      out += `<text x="${pad.left + 8}" y="${H - pad.bottom - 8}" font-size="11" fill="var(--ink-3)">High-Volume / Economy</text>`;
 
       [35, 40, 45, 50, 55, 60, 65].forEach(v => {
         const y = yPos(v);
-        out += `<line x1="${pad.left}" y1="${y}" x2="${W - pad.right}" y2="${y}" stroke="#ebebeb" stroke-dasharray="3,3" stroke-width="1" />`;
-        out += `<text x="${pad.left - 8}" y="${y + 4}" text-anchor="end" font-size="11.5" fill="#6b7280">${v}</text>`;
+        out += `<line x1="${pad.left}" y1="${y}" x2="${W - pad.right}" y2="${y}" stroke="var(--line)" stroke-dasharray="3,3" stroke-width="1" />`;
+        out += `<text x="${pad.left - 8}" y="${y + 4}" text-anchor="end" font-size="11.5" fill="var(--ink-3)">${v}</text>`;
       });
 
       const c = CURRENCY_RATES[state.currency];
       [0.2, 0.5, 1, 2, 5, 10, 20].forEach(v => {
         const x = xPos(v);
-        out += `<line x1="${x}" y1="${pad.top}" x2="${x}" y2="${H - pad.bottom}" stroke="#ebebeb" stroke-dasharray="3,3" stroke-width="1" />`;
+        out += `<line x1="${x}" y1="${pad.top}" x2="${x}" y2="${H - pad.bottom}" stroke="var(--line)" stroke-dasharray="3,3" stroke-width="1" />`;
         const val = v * c.mult;
         const lbl = c.sym + (val < 10 ? val.toFixed(1) : Math.round(val));
-        out += `<text x="${x}" y="${H - pad.bottom + 18}" text-anchor="middle" font-size="11.5" fill="#6b7280">${lbl}</text>`;
+        out += `<text x="${x}" y="${H - pad.bottom + 18}" text-anchor="middle" font-size="11.5" fill="var(--ink-3)">${lbl}</text>`;
       });
 
-      out += `<text x="${pad.left + plotW / 2}" y="${H - 4}" text-anchor="middle" font-size="11.5" fill="#5e5e60">Blended API Price / 1M Tokens (3:1 Input:Output, Log Scale)</text>`;
-      out += `<text x="14" y="${pad.top + plotH / 2}" text-anchor="middle" font-size="11.5" fill="#5e5e60" transform="rotate(-90 14 ${pad.top + plotH / 2})">Intelligence Index</text>`;
+      out += `<text x="${pad.left + plotW / 2}" y="${H - 4}" text-anchor="middle" font-size="11.5" fill="var(--ink-2)">Blended API Price / 1M Tokens (3:1 Input:Output, Log Scale)</text>`;
+      out += `<text x="14" y="${pad.top + plotH / 2}" text-anchor="middle" font-size="11.5" fill="var(--ink-2)" transform="rotate(-90 14 ${pad.top + plotH / 2})">Intelligence Index</text>`;
 
       const sorted = models.slice().sort((a, b) => blendedPrice(a) - blendedPrice(b));
       let bestInt = -1;
@@ -2255,7 +2392,7 @@
       });
       if (pareto.length > 1) {
         const pts = pareto.map(m => `${xPos(blendedPrice(m)).toFixed(1)},${yPos(m.intelligence).toFixed(1)}`).join(' ');
-        out += `<polyline points="${pts}" fill="none" stroke="#9ca3af" stroke-width="1.25" stroke-dasharray="4,4" />`;
+        out += `<polyline points="${pts}" fill="none" stroke="var(--ink-4)" stroke-width="1.25" stroke-dasharray="4,4" />`;
       }
 
       const labeledIds = new Set(['claude-fable-5-2', 'gpt-6-2-astra', 'gemini-4-neon', 'gpt-6-2-sol', 'deepseek-v4-pro', 'deepseek-v4-1-flash', 'qwen4-35b-a3b', 'gpt-6-luna']);
@@ -2276,13 +2413,13 @@
         const col = PROVIDER_COLORS[m.provider] || 'var(--blue)';
         out += `
           <g style="cursor:pointer" onclick="openModelModal('${m.id}')" onmouseenter="showChartTooltip(event, '${m.id}')" onmousemove="showChartTooltip(event, '${m.id}')" onmouseleave="hideChartTooltip()">
-            <circle cx="${cx}" cy="${cy}" r="${m.openWeight ? 7 : 6}" fill="${col}" fill-opacity="0.9" stroke="#ffffff" stroke-width="1.8" />
+            <circle cx="${cx}" cy="${cy}" r="${m.openWeight ? 7 : 6}" fill="${col}" fill-opacity="0.92" stroke="var(--surface)" stroke-width="1.8" />
           </g>
         `;
         if (labeledIds.has(m.id) || models.length <= 7) {
           const off = offsets[m.id] || { dx: 9, dy: 4, anchor: 'start' };
           const shortName = m.name.replace(' (1017)', '').replace(' (0813)', '').replace('Claude ', '');
-          out += `<text x="${cx + off.dx}" y="${cy + off.dy}" text-anchor="${off.anchor}" font-size="11.5" font-weight="500" fill="#111111" pointer-events="none">${escapeHtml(shortName)}</text>`;
+          out += `<text x="${cx + off.dx}" y="${cy + off.dy}" text-anchor="${off.anchor}" font-size="11.5" font-weight="500" fill="var(--ink)" pointer-events="none">${escapeHtml(shortName)}</text>`;
         }
       });
 
@@ -3418,7 +3555,47 @@
       renderSecurityList();
     });
 
-    window.addEventListener('themechange', () => renderFrontierChart());
+    // Theme controller: follows OS prefers-color-scheme by default, with manual Light/Dark override
+    const themeMedia = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
+    function effectiveTheme() {
+      const saved = loadStore('ai_radar_theme_v1', null);
+      if (saved === 'dark' || saved === 'light') return saved;
+      return themeMedia && themeMedia.matches ? 'dark' : 'light';
+    }
+    function syncThemeUI() {
+      const saved = loadStore('ai_radar_theme_v1', null);
+      const root = document.documentElement;
+      if (saved === 'dark' || saved === 'light') root.setAttribute('data-theme', saved);
+      else root.removeAttribute('data-theme');
+
+      const isDark = effectiveTheme() === 'dark';
+      const sun = document.getElementById('themeIconSun');
+      const moon = document.getElementById('themeIconMoon');
+      const lbl = document.getElementById('themeToggleLabel');
+      const btn = document.getElementById('themeToggle');
+      if (sun) sun.classList.toggle('hidden', !isDark);
+      if (moon) moon.classList.toggle('hidden', isDark);
+      if (lbl) lbl.textContent = isDark ? 'Light' : 'Dark';
+      if (btn) {
+        btn.setAttribute('aria-label', isDark ? 'Switch to light mode' : 'Switch to dark mode');
+        btn.title = isDark ? 'Switch to light mode' : 'Switch to dark mode';
+      }
+    }
+    document.getElementById('themeToggle').addEventListener('click', () => {
+      const next = effectiveTheme() === 'dark' ? 'light' : 'dark';
+      saveStore('ai_radar_theme_v1', next);
+      syncThemeUI();
+      renderFrontierChart();
+    });
+    if (themeMedia && themeMedia.addEventListener) {
+      themeMedia.addEventListener('change', () => {
+        syncThemeUI();
+        renderFrontierChart();
+      });
+    }
+    syncThemeUI();
+
+    window.addEventListener('themechange', () => { syncThemeUI(); renderFrontierChart(); });
     rerenderAll();
 
     // Auto-hydrate live data.json when viewing a dev/offline snapshot
